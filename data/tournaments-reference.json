@@ -1,5 +1,45 @@
 [
   {
+    "id": "xmwgxyp5fa",
+    "name": "Aventura Pink",
+    "mode": "knockout",
+    "capacity": 16,
+    "date": "2026-12-07",
+    "end": "2027-01-11",
+    "venue": "",
+    "category": "Singles",
+    "description": "Pink Women's Tournament Direct elimination",
+    "status": "abierto",
+    "stages": [
+      {
+        "id": "xmwgxxgca6",
+        "name": "Octavos de final",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmwgxxgca7",
+        "name": "Cuartos de final",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmwgxxgca8",
+        "name": "Semifinal",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmwgxxgca9",
+        "name": "Final",
+        "kind": "bracket"
+      }
+    ],
+    "groups": [],
+    "participants": [],
+    "requests": [],
+    "matches": [],
+    "groupAssignments": {},
+    "connections": []
+  },
+  {
     "id": "tournament-roundrobin-2026",
     "name": "Men's Singles Round Robin - Groups",
     "mode": "groups",
@@ -237,10 +277,11 @@
         "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
         "b": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 2,
+        "sb": 0,
         "slot": 4,
-        "cardNo": 13
+        "cardNo": 13,
+        "score": "6-2, 7-6"
       },
       {
         "id": "xmw5d3a2xa",
@@ -285,10 +326,11 @@
         "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
         "b": "user-c8b785f6-e933-4736-b352-e3c5132afe61",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 2,
+        "sb": 0,
         "slot": 4,
-        "cardNo": 17
+        "cardNo": 17,
+        "score": "6-4, 6-2"
       },
       {
         "id": "xmw5dh38n2",
@@ -309,10 +351,11 @@
         "a": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
         "b": "user-0243ad0c-dc30-48de-8c76-366be2d7192a",
         "date": "2026-11-08T06:31",
-        "sa": null,
-        "sb": null,
+        "sa": 1,
+        "sb": 2,
         "slot": 10,
-        "cardNo": 19
+        "cardNo": 19,
+        "score": "0-6, 6-3, 6-2"
       },
       {
         "id": "xmw5eer992",
@@ -655,7 +698,8 @@
         "from": "xmw5fxcnvf",
         "to": "xmw5fxk8rg"
       }
-    ]
+    ],
+    "updated": "2026-11-13T19:37:59.996Z"
   },
   {
     "id": "tournament-womens-35-2026",
@@ -715,10 +759,11 @@
         "a": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
         "b": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
         "date": "2026-11-07T05:26",
-        "sa": null,
-        "sb": null,
+        "sa": 0,
+        "sb": 2,
         "slot": 4,
-        "cardNo": 2
+        "cardNo": 2,
+        "score": "6-0, 6-1"
       },
       {
         "id": "xmw5ihmqq5",
@@ -741,6 +786,7 @@
       "user-d09c35f2-579a-4fac-bdb4-18fb5369ff53": "xmw5ibchb1",
       "user-f3607eec-25f4-4775-a46e-bcdc45be58f0": "xmw5ibchb1"
     },
-    "connections": []
+    "connections": [],
+    "updated": "2026-11-13T19:25:05.522Z"
   }
 ]

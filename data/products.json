@@ -1,23 +1,5 @@
 [
   {
-    "id": "book-1",
-    "name": "Estrategia para competir",
-    "price": 1000,
-    "type": "digital",
-    "active": true,
-    "description": "Guía digital\nBook on applied psychology in tennis",
-    "interval": "month"
-  },
-  {
-    "id": "book-2",
-    "name": "Entrenamiento inteligente",
-    "price": 1000,
-    "type": "digital",
-    "active": true,
-    "description": "Guía digital \nBook on tactics for playing doubles",
-    "interval": "month"
-  },
-  {
     "id": "member-1",
     "name": "League Member",
     "price": 2500,
@@ -33,62 +15,57 @@
   {
     "id": "prod-62d49cc2-dca2-451a-9d6c-2aa7f919f1cd",
     "name": "Real tennis the Doubles Game",
-    "price": 1000,
+    "price": 1500,
     "type": "digital",
     "description": "Learn to play doubles",
-    "active": true
-  },
-  {
-    "id": "prod-cc840f03-2adf-4020-ae34-13d5166a8792",
-    "name": "Real tennis the Doubles Game",
-    "price": 1000,
-    "type": "digital",
-    "description": "Learn to play doubles",
-    "active": true
+    "active": true,
+    "category": "",
+    "interval": "year",
+    "image": "/api/uploads/1794569829148-9915.jpg"
   },
   {
     "id": "book-11-volley-tennis",
-    "name": "11 Volley Tennis",
+    "name": "Volley Tennis",
     "price": 1000,
     "type": "digital",
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "/api/books/11-volley-tennis-en.pdf",
-    "url": "/api/books/11-volley-tennis-en.pdf"
+    "interval": "year",
+    "image": "/api/uploads/1794567835340-9898.jpg"
   },
   {
     "id": "book-the-art-of-modern-tennis",
     "name": "The Art of Modern Tennis",
-    "price": 1000,
+    "price": 1500,
     "type": "digital",
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "/api/books/1-the-art-of-modern-tennis-en.pdf",
-    "url": "/api/books/1-the-art-of-modern-tennis-en.pdf"
+    "interval": "year",
+    "image": "/api/uploads/1794568223839-9901.jpg"
   },
   {
     "id": "book-focused-for-tennis",
     "name": "Focused for Tennis",
-    "price": 1000,
+    "price": 2200,
     "type": "digital",
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "",
-    "url": ""
+    "interval": "year",
+    "image": "/api/uploads/1794567983503-9900.jpg"
   },
   {
     "id": "book-mastering-the-art-of-winning-tennis",
     "name": "Mastering the Art of Winning Tennis",
-    "price": 1000,
+    "price": 2400,
     "type": "digital",
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "",
-    "url": ""
+    "interval": "year",
+    "image": "/api/uploads/1794568713020-9905.jpg"
   },
   {
     "id": "book-game-set-match",
@@ -98,8 +75,10 @@
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "",
-    "url": ""
+    "link": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "url": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "interval": "year",
+    "image": "/api/uploads/1794569126842-9907.jpg"
   },
   {
     "id": "book-if-i-m-the-better-player-why-can-t-i-win",
@@ -109,8 +88,10 @@
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "",
-    "url": ""
+    "link": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "url": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "interval": "year",
+    "image": "/api/uploads/1794569288911-9908.jpg"
   },
   {
     "id": "book-maximum-tennis-10-keys",
@@ -120,8 +101,10 @@
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "",
-    "url": ""
+    "link": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "url": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "interval": "year",
+    "image": "/api/uploads/1794569496676-9911.jpg"
   },
   {
     "id": "book-jimmy-connors-how-to-play-tougher-tennis",
@@ -131,52 +114,49 @@
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "",
-    "url": ""
+    "link": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "url": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "interval": "year",
+    "image": "/api/uploads/1794569619343-9912.jpg"
   },
   {
     "id": "book-25-winning-doubles-tactics",
     "name": "25 Winning Doubles Tactics",
-    "price": 1000,
+    "price": 1200,
     "type": "digital",
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "/api/books/ebook-25-winning-doubles-tactics.pdf",
-    "url": "/api/books/ebook-25-winning-doubles-tactics.pdf"
-  },
-  {
-    "id": "book-real-tennis-the-doubles-game",
-    "name": "Real Tennis: The Doubles Game",
-    "price": 1000,
-    "type": "digital",
-    "category": "libros",
-    "active": true,
-    "description": "Libro digital de tenis",
-    "link": "/api/books/real-tennis-the-doubles-game.pdf",
-    "url": "/api/books/real-tennis-the-doubles-game.pdf"
+    "link": "https://buy.stripe.com/14AfZj8iL9JVbBc9chbMQ05",
+    "url": "https://buy.stripe.com/14AfZj8iL9JVbBc9chbMQ05",
+    "interval": "year",
+    "image": "/api/uploads/1794568483397-9903.jpg"
   },
   {
     "id": "book-the-inner-game-of-tennis",
     "name": "The Inner Game of Tennis",
-    "price": 1000,
+    "price": 2200,
     "type": "digital",
     "category": "libros",
     "active": true,
-    "description": "Libro digital de tenis",
-    "link": "/api/books/the-inner-game-of-tennis.pdf",
-    "url": "/api/books/the-inner-game-of-tennis.pdf"
+    "description": "The inner game of tennis",
+    "link": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "url": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "interval": "year",
+    "image": "/api/uploads/1794570101015-9917.jpg"
   },
   {
     "id": "book-el-juego-interior-del-tenis",
     "name": "El Juego Interior del Tenis",
-    "price": 1000,
+    "price": 2200,
     "type": "digital",
     "category": "libros",
     "active": true,
     "description": "Libro digital de tenis",
-    "link": "/api/books/el-juego-interior-del-tenis.pdf",
-    "url": "/api/books/el-juego-interior-del-tenis.pdf"
+    "link": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "url": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
+    "interval": "year",
+    "image": "/api/uploads/1794570013170-9917.jpg"
   },
   {
     "id": "prod-97327c02-9ad8-4dcd-b80d-1451984e93cd",
