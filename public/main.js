@@ -123,9 +123,13 @@ async function login(e) {
     currentUser = data.user;
     closeModal("loginModal");
     closeNavMenu();
+    syncProfileHead();
     updateAuthUI();
     promptPhoneIfNeeded();
     await loadPlayers();
+    if (window.TournamentApp && window.TournamentApp.reload) {
+      await window.TournamentApp.reload();
+    }
     showToast("Bienvenido, " + data.user.name);
     if (paymentNoticeState?.sessionId) {
       await verifyPaymentReturn(paymentNoticeState.sessionId);
@@ -157,9 +161,13 @@ async function register(e) {
     currentUser = data.user;
     closeModal("registerModal");
     closeNavMenu();
+    syncProfileHead();
     updateAuthUI();
     promptPhoneIfNeeded();
     await loadPlayers();
+    if (window.TournamentApp && window.TournamentApp.reload) {
+      await window.TournamentApp.reload();
+    }
     showToast("Cuenta creada. Bienvenido!");
   } catch (error) {
     showNotice("registerNotice", error.message, true);

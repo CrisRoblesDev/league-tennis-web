@@ -59,11 +59,6 @@ export async function onRequestPost(context) {
 
   const productId = `prod-${crypto.randomUUID()}`;
 
-  // Auto-generate download link for digital products if not provided
-  // The download link is the primary link users will use to access the product
-  // For digital products (PDFs, etc.), generate a download path if not provided
-  const downloadLinkValue = linkValue || `/downloads/${productId}.pdf`;
-
   const product = {
     id: productId,
     name: b.name.trim(),
@@ -72,8 +67,8 @@ export async function onRequestPost(context) {
     description: typeof b.description === "string" ? b.description.trim() : "",
     active: b.active !== false,
     ...(typeof b.image === "string" && b.image.trim() ? { image: b.image.trim() } : {}),
-    link: downloadLinkValue,
-    url: downloadLinkValue,
+    link: linkValue,
+    url: linkValue,
     ...(paymentLinkValue ? { paymentLink: paymentLinkValue, paymentUrl: paymentLinkValue } : {}),
     ...(b.type === "subscription" ? { interval: ["month", "year"].includes(b.interval) ? b.interval : "month" } : {}),
     category: typeof b.category === "string" ? b.category : ""

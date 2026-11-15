@@ -54,6 +54,7 @@ export async function onRequestPost(context) {
       zone: user.zone,
       nationality: user.nationality || "",
       phone: user.phone || "",
+      photo: user.photo || "",
       membershipActive: user.membershipActive,
       needsPhone,
       requiresPhone: needsPhone,

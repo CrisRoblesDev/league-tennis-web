@@ -32,5 +32,5 @@ export async function onRequestPost(context) {
   user.phone = phone;
   await gWrite(env, "users", users);
   const needsPhone = false;
-  return jsonResponse({ ok: true, user: { id: user.id, name: user.name, email: user.email, role: user.role, level: user.level, zone: user.zone, phone: user.phone || "", membershipActive: user.membershipActive, needsPhone, requiresPhone: needsPhone, phoneRequired: needsPhone, mustRegisterPhone: needsPhone } });
+  return jsonResponse({ ok: true, user: { id: user.id, name: user.name, email: user.email, role: user.role, level: user.level, zone: user.zone, phone: user.phone || "", photo: user.photo || "", membershipActive: user.membershipActive, needsPhone, requiresPhone: needsPhone, phoneRequired: needsPhone, mustRegisterPhone: needsPhone } });
 }

@@ -276,7 +276,8 @@ export async function onRequestPost({ request, env }) {
   if (!userId) return jsonResponse({ error: "Inicia sesión para continuar" }, 401);
   const users = await gRead(env, "users");
   const user = (Array.isArray(users) ? users : []).find(item => item.id === userId);
-  if (!user || !["member", "admin"].includes(user.role)) {
+  const isMember = !!user && (user.role === "member" || user.role === "admin" || user.membershipActive === true);
+  if (!isMember) {
     return jsonResponse({ error: "Solo los miembros pueden inscribirse en torneos" }, 403);
   }
 
