@@ -334,8 +334,9 @@ export function rankPlayers(players, results) {
 
 // Suma 1 punto al ganador en el Ranking 2026 cada vez que se confirma un
 // resultado. Así la tabla pública queda conectada a los resultados reales.
+// Evita duplicados mediante la bandera rankingPointAwarded en el resultado.
 export async function awardRankingPoint(env, result) {
-  if (!result || result.status !== "confirmed") return;
+  if (!result || result.status !== "confirmed" || result.rankingPointAwarded) return;
   const [ranking, players] = await Promise.all([
     gRead(env, "ranking2026"),
     gRead(env, "players")
@@ -353,6 +354,7 @@ export async function awardRankingPoint(env, result) {
     list.push({ player: winner.name, points: 1 });
   }
   await gWrite(env, "ranking2026", list);
+  result.rankingPointAwarded = true;
 }
 
 // Ranking unificado: 1 punto por victoria. "General" suma los resultados

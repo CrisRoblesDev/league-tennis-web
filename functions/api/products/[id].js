@@ -91,6 +91,31 @@ export async function onRequestPut(context) {
       else delete products[idx][key];
     }
   }
+
+  // Optional payment link (separate from download link)
+  const paymentLinkAliasKeys = ["paymentLink", "paymentUrl", "buyLink", "buyUrl", "purchaseLink", "purchaseUrl", "checkoutUrl", "checkoutLink", "stripeUrl", "stripeLink"];
+  const presentPaymentLinkKeys = paymentLinkAliasKeys.filter(key => Object.prototype.hasOwnProperty.call(updates, key));
+  if (presentPaymentLinkKeys.length) {
+    let paymentLinkValue;
+    for (const key of presentPaymentLinkKeys) {
+      if (!validLink(updates[key])) return jsonResponse({ error: "Enlace de pago inválido" }, 400);
+      if (paymentLinkValue === undefined) {
+        paymentLinkValue = typeof updates[key] === "string" ? updates[key].trim() : "";
+      }
+    }
+    const v = paymentLinkValue || "";
+    if (v) {
+      products[idx].paymentLink = v;
+      products[idx].paymentUrl = v;
+    } else {
+      delete products[idx].paymentLink;
+      delete products[idx].paymentUrl;
+    }
+    for (const key of presentPaymentLinkKeys) {
+      if (v) products[idx][key] = v;
+      else delete products[idx][key];
+    }
+  }
   await gWrite(env, "products", products);
   return jsonResponse(products[idx]);
 }

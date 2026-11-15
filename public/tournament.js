@@ -152,6 +152,52 @@
       if (!el) return;
 
       if (tab === "summary") {
+        // Build enrollment UI for non-admin users — placed prominently in the summary tab
+        let enrollmentUI = "";
+        if (!admin && currentUserId) {
+          const isParticipant = tournament.participants.includes(currentUserId);
+          const isRequested = tournament.requests.includes(currentUserId);
+          const canEnroll = tournament.status === "abierto" && tournament.participants.length < tournament.capacity;
+
+          if (isParticipant) {
+            enrollmentUI = `<div class="enrollment-status enrolled mb-4 p-4 rounded-xl bg-[#f7fbf2] border border-[#dce5d8]">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div><span class="pill open mb-2">Inscrito</span><p class="text-sm muted">Ya estás inscrito en este torneo.</p></div>
+                ${btn("Retirar inscripción", "withdraw", currentUserId, "danger")}
+              </div>
+            </div>`;
+          } else if (isRequested) {
+            enrollmentUI = `<div class="enrollment-status requested mb-4 p-4 rounded-xl bg-[#fffbeb] border border-[#fde68a]">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div><span class="pill mb-2" style="background:#fde68a;color:#92400e">Solicitud pendiente</span><p class="text-sm muted">Tu inscripción está pendiente de aprobación.</p></div>
+                ${btn("Cancelar solicitud", "cancel-request", currentUserId, "danger")}
+              </div>
+            </div>`;
+          } else if (canEnroll) {
+            enrollmentUI = `<div class="enrollment-status enroll mb-4 p-4 rounded-xl bg-[#ecfdf5] border border-[#a7f3d0]">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div><p class="font-medium text-[#065f46]">¡Inscríbete ahora!</p><p class="text-sm muted">Hay ${tournament.capacity - tournament.participants.length} cupos disponibles.</p></div>
+                ${btn("Inscribirse", "enroll", currentUserId, "primary")}
+              </div>
+            </div>`;
+          } else if (tournament.status !== "abierto") {
+            enrollmentUI = `<div class="enrollment-status closed mb-4 p-4 rounded-xl bg-[#fef2f2] border border-[#fecaca]">
+              <p class="text-sm muted">Las inscripciones no están abiertas (estado: ${tournament.status}).</p>
+            </div>`;
+          } else {
+            enrollmentUI = `<div class="enrollment-status full mb-4 p-4 rounded-xl bg-[#fef2f2] border border-[#fecaca]">
+              <p class="text-sm muted">No quedan cupos disponibles.</p>
+            </div>`;
+          }
+        } else if (!admin && !currentUserId) {
+          enrollmentUI = `<div class="enrollment-status login mb-4 p-4 rounded-xl bg-[#f0fdf4] border border-[#bbf7d0]">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <p class="text-sm muted">Inicia sesión para inscribirte en este torneo.</p>
+              <button type="button" class="btn btn-primary" onclick="window.openModal?.('loginModal')">Iniciar sesión</button>
+            </div>
+          </div>`;
+        }
+
         el.innerHTML = `<div class="grid md:grid-cols-[1.3fr_1fr] gap-5"><div class="card p-6"><h3 class="display text-2xl font-bold mb-5">Ficha del torneo</h3><div class="grid grid-cols-2 gap-5 text-sm">${
           [
             ["Formato", (FORMATS[tournament.mode] || FORMATS.knockout).label],
@@ -166,7 +212,7 @@
         }</div></div><div class="card p-6"><h3 class="font-bold mb-3">Estado y accesos</h3>${
           admin
             ? `<label class="label" for="t-status">Estado del torneo</label><select id="t-status" class="field mb-4">${STATUSES.map(status => `<option ${status === tournament.status ? "selected" : ""}>${status}</option>`).join("")}</select>${btn("Editar ficha y fechas", "edit-tournament")}`
-            : '<p class="muted text-sm mb-4">Sigue los participantes, partidos y resultados actualizados.</p>'
+            : enrollmentUI || '<p class="muted text-sm mb-4">Sigue los participantes, partidos y resultados actualizados.</p>'
         }<div class="flex flex-wrap gap-2 mt-4">${btn("Participantes", "tab", "players")}${btn("Partidos", "tab", "matches")}${btn("Main Draw", "tab", "draw")}</div></div></div>`;
       }
 
