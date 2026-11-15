@@ -278,6 +278,14 @@ export async function onRequestPost({ request, env }) {
   const user = (Array.isArray(users) ? users : []).find(item => item.id === userId);
   const isAdmin = user?.role === "admin";
 
+  const tournaments = await gRead(env, "tournamentsReference");
+  const list = Array.isArray(tournaments) ? tournaments : [];
+  const tournamentId = body.tournamentId;
+  const tournament = list.find(item => item.id === tournamentId);
+  if (!tournament) return jsonResponse({ error: "Torneo no encontrado." }, 404);
+  const participants = Array.isArray(tournament.participants) ? tournament.participants : [];
+  const requests = Array.isArray(tournament.requests) ? tournament.requests : [];
+
   if (action === "approve") {
     if (!isAdmin) {
       return jsonResponse({ error: "No autorizado. Solo administradores pueden aprobar." }, 403);
@@ -329,7 +337,8 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ tournament, message: "Solicitud retirada." });
   }
 
-  tournament.participants = participants.filter(id => id !== userId);
+  if (action === "withdraw") {
+    tournament.participants = participants.filter(id => id !== userId);
   tournament.requests = requests.filter(id => id !== userId);
   if (Array.isArray(tournament.matches)) {
     tournament.matches = tournament.matches.filter(match => match.a !== userId && match.b !== userId);

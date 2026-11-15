@@ -152,9 +152,10 @@
       if (!el) return;
 
       if (tab === "summary") {
-        // Build enrollment UI for non-admin users — placed prominently in the summary tab
+        // Build enrollment UI for users — placed prominently in the summary tab
         let enrollmentUI = "";
-        if (!admin && currentUserId) {
+        if (currentUserId) {
+          const isAdmin = adminView();
           const isParticipant = tournament.participants.includes(currentUserId);
           const isRequested = tournament.requests.includes(currentUserId);
           const canEnroll = tournament.status === "abierto" && tournament.participants.length < tournament.capacity;
@@ -189,7 +190,7 @@
               <p class="text-sm muted">No quedan cupos disponibles.</p>
             </div>`;
           }
-        } else if (!admin && !currentUserId) {
+        } else {
           enrollmentUI = `<div class="enrollment-status login mb-4 p-4 rounded-xl bg-[#f0fdf4] border border-[#bbf7d0]">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <p class="text-sm muted">Inicia sesión para inscribirte en este torneo.</p>
