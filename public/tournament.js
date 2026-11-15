@@ -1427,7 +1427,7 @@
         currentUserId = data.currentUserId || currentUserId;
         isAdmin = Boolean(data.isAdmin) || isAdmin;
         if (!selectedUser || !users.some(user => user.id === selectedUser)) {
-          selectedUser = currentUserId || users[0]?.id || null;
+          selectedUser = currentUserId || null;
         }
         render();
       } catch (error) {

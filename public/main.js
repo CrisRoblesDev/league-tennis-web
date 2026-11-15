@@ -473,7 +473,7 @@ function syncHeaderLayout() {
 }
 
 function initWhatsAppPromos() {
-  if (isAdminPage || !whatsappGroupUrl) return;
+  if (isAdminPage || !whatsappGroupUrl || currentUserId) return;
   const fab = document.createElement("a");
   fab.className = "whatsapp-fab";
   fab.href = whatsappGroupUrl;
