@@ -268,7 +268,7 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ tournament });
   }
 
-  if (!["enroll", "withdraw", "cancel-request"].includes(action)) {
+  if (!["enroll", "withdraw", "cancel-request", "approve", "reject"].includes(action)) {
     return jsonResponse({ error: "Acción no válida" }, 400);
   }
 
@@ -276,19 +276,36 @@ export async function onRequestPost({ request, env }) {
   if (!userId) return jsonResponse({ error: "Inicia sesión para continuar" }, 401);
   const users = await gRead(env, "users");
   const user = (Array.isArray(users) ? users : []).find(item => item.id === userId);
-  const isMember = !!user && (user.role === "member" || user.role === "admin" || user.membershipActive === true);
-  if (!isMember) {
-    return jsonResponse({ error: "Solo los miembros pueden inscribirse en torneos" }, 403);
+  const isAdmin = user?.role === "admin";
+
+  if (action === "approve") {
+    if (!isAdmin) {
+      return jsonResponse({ error: "No autorizado. Solo administradores pueden aprobar." }, 403);
+    }
+    if (!requests.includes(userId)) {
+      return jsonResponse({ tournament, message: "La solicitud no existe." });
+    }
+    if (participants.includes(userId)) {
+      return jsonResponse({ tournament, message: "Ya está inscrito en este torneo." });
+    }
+    if (participants.length >= Number(tournament.capacity || 0)) {
+      return jsonResponse({ error: "No quedan cupos disponibles." }, 409);
+    }
+    participants.push(userId);
+    tournament.participants = participants;
+    tournament.requests = requests.filter(id => id !== userId);
+    await gWrite(env, "tournamentsReference", list);
+    return jsonResponse({ tournament, message: "Inscripción aprobada." });
   }
 
-  const tournamentId = typeof body.tournamentId === "string" ? body.tournamentId : "";
-  const tournaments = await gRead(env, "tournamentsReference");
-  const list = Array.isArray(tournaments) ? tournaments : [];
-  const tournament = list.find(item => item.id === tournamentId);
-  if (!tournament) return jsonResponse({ error: "El torneo ya no está disponible" }, 404);
-
-  const participants = Array.isArray(tournament.participants) ? tournament.participants : [];
-  const requests = Array.isArray(tournament.requests) ? tournament.requests : [];
+  if (action === "reject") {
+    if (!isAdmin) {
+      return jsonResponse({ error: "No autorizado. Solo administradores pueden rechazar." }, 403);
+    }
+    tournament.requests = requests.filter(id => id !== userId);
+    await gWrite(env, "tournamentsReference", list);
+    return jsonResponse({ tournament, message: "Solicitud rechazada." });
+  }
 
   if (action === "enroll") {
     if (tournament.status !== "abierto") {

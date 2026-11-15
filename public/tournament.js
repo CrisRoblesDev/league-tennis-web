@@ -117,7 +117,7 @@
         wins: matches.filter(match => winner(match) === id).length
       })).sort((left, right) => right.wins - left.wins || right.played - left.played || name(left.id).localeCompare(name(right.id)));
       return `<div class="overflow-x-auto mt-4"><table class="table"><thead><tr><th>#</th><th>Jugador</th><th>Jugados</th><th>Victorias</th><th>Puntos</th></tr></thead><tbody>${
-        rows.map((row, index) => `<tr><td>${index + 1}</td><td class="font-bold">${esc(name(row.id))}</td><td>${row.played}</td><td>${row.wins}</td><td>${row.wins * 3}</td></tr>`).join("") ||
+        rows.map((row, index) => `<tr><td>${index + 1}</td><td class="font-bold">${esc(name(row.id))}</td><td>${row.played}</td><td>${row.wins}</td><td>${row.wins}</td></tr>`).join("") ||
         '<tr><td colspan="5">Sin participantes.</td></tr>'
       }</tbody></table></div>`;
     }
