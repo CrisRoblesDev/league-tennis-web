@@ -124,7 +124,7 @@
 
     function renderHome() {
       const admin = adminView();
-      const ranking = showRankings ? `<section class="mt-9" aria-label="Rankings"><p class="eyebrow text-[#598044] mb-2">TEMPORADA 2026</p><h2 class="display text-3xl font-bold mb-5">Rankings</h2><div class="grid lg:grid-cols-2 gap-5"><div class="card p-5"><h3 class="font-bold">Ranking general 2026</h3><p class="muted text-sm">3 puntos por victoria registrada.</p>${scoreTable(null)}</div><div class="card p-5"><h3 class="font-bold">Ranking por torneo</h3><label class="label mt-3" for="ranking-tournament">Torneo</label><select id="ranking-tournament" class="field">${tournaments.map(tournament => `<option value="${esc(tournament.id)}">${esc(tournament.name)}</option>`).join("")}</select><div id="ranking-body">${tournaments.length ? scoreTable(tournaments[0]) : '<p class="muted mt-4">Sin torneos.</p>'}</div></div></div></section>` : "";
+      const ranking = showRankings ? `<section class="mt-9" aria-label="Rankings"><p class="eyebrow text-[#598044] mb-2">TEMPORADA 2026</p><h2 class="display text-3xl font-bold mb-5">Rankings</h2><div class="grid lg:grid-cols-2 gap-5"><div class="card p-5"><h3 class="font-bold">Ranking general 2026</h3><p class="muted text-sm">1 punto por victoria registrada.</p>${scoreTable(null)}</div><div class="card p-5"><h3 class="font-bold">Ranking por torneo</h3><label class="label mt-3" for="ranking-tournament">Torneo</label><select id="ranking-tournament" class="field">${tournaments.map(tournament => `<option value="${esc(tournament.id)}">${esc(tournament.name)}</option>`).join("")}</select><div id="ranking-body">${tournaments.length ? scoreTable(tournaments[0]) : '<p class="muted mt-4">Sin torneos.</p>'}</div></div></div></section>` : "";
       app.innerHTML = `<div class="fade"><div class="flex flex-wrap justify-between items-end gap-4 mb-6"><div><p class="eyebrow text-[#598044] mb-2">${admin ? "CENTRO DE CONTROL" : "EN LA CANCHA"}</p><h2 class="display text-3xl md:text-4xl font-bold">${admin ? "Panel de torneos" : "Explora los torneos"}</h2><p class="muted mt-2">${admin ? "Organiza jugadores, partidos y cuadros." : "Consulta los cuadros e inscríbete para jugar."}</p></div>${
         admin
           ? `<div class="flex flex-wrap items-center gap-2"><span class="pill">${tournaments.length} torneos</span>${btn("+ Crear torneo", "wizard-start", "", "light")}</div>`
@@ -178,7 +178,7 @@
             enrollmentUI = `<div class="enrollment-status enroll mb-4 p-4 rounded-xl bg-[#ecfdf5] border border-[#a7f3d0]">
               <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div><p class="font-medium text-[#065f46]">¡Inscríbete ahora!</p><p class="text-sm muted">Hay ${tournament.capacity - tournament.participants.length} cupos disponibles.</p></div>
-                ${btn("Inscribirse", "enroll", currentUserId, "primary")}
+                ${btn("Inscribirse", "enroll", currentUserId, "secondary")}
               </div>
             </div>`;
           } else if (tournament.status !== "abierto") {
@@ -230,7 +230,7 @@
                   ? '<p class="muted">Las inscripciones no están abiertas.</p>'
                   : tournament.participants.length >= tournament.capacity
                     ? '<p class="muted">No quedan cupos.</p>'
-                    : btn("Solicitar inscripción", "enroll", selectedUser, "");
+                    : btn("Solicitar inscripción", "enroll", selectedUser, "secondary");
         el.innerHTML = `<div class="grid md:grid-cols-[1.2fr_1fr] gap-5"><div class="card p-6"><div class="flex justify-between gap-2"><h3 class="display text-2xl font-bold">Participantes</h3><span class="pill">${tournament.participants.length} / ${tournament.capacity}</span></div><p class="muted text-xs mt-2">${admin ? "Arrastra para cambiar el orden de siembra; también puedes usar las flechas." : "Jugadores inscritos en este torneo."}</p><div class="mt-4 space-y-2">${
           tournament.participants.map((id, index) => `<div class="flex justify-between items-center gap-2 rounded-xl border border-[#dce5d8] p-3 text-sm ${admin ? "draggable" : ""}" ${admin ? `draggable="true" data-drag="player" data-id="${esc(id)}" data-drop="player"` : ""}><span><strong class="text-[#679043] mr-3">${String(index + 1).padStart(2, "0")}</strong>${esc(name(id))}</span>${
             admin
@@ -1054,14 +1054,13 @@
         drawConnections();
         return;
       }
-      if (!admin) {
-        if (!["enroll", "withdraw", "cancel-request"].includes(action)) return;
+      if (["enroll", "withdraw", "cancel-request"].includes(action)) {
         if (!currentUserId) {
           notify("Inicia sesión para inscribirte.");
           if (typeof window.openModal === "function") window.openModal("loginModal");
           return;
         }
-        if (id !== currentUserId) {
+        if (!admin && id !== currentUserId) {
           notify("Solo puedes gestionar tu propia inscripción.");
           return;
         }
@@ -1427,9 +1426,8 @@
         }));
         currentUserId = data.currentUserId || currentUserId;
         isAdmin = Boolean(data.isAdmin) || isAdmin;
-        if (!selectedUser || !users.some(user => user.id === selectedUser)) {
-          selectedUser = currentUserId || null;
-        }
+        // Reset selectedUser to currentUserId for proper enrollment flow
+        selectedUser = currentUserId || null;
         render();
       } catch (error) {
         app.innerHTML = `<div class="card p-6"><h3 class="display text-2xl font-bold">No se pudieron cargar los torneos</h3><p class="muted text-sm mt-2">${esc(error.message)}</p><button type="button" class="button mt-4" data-action="retry">Reintentar</button></div>`;

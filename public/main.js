@@ -473,7 +473,7 @@ function syncHeaderLayout() {
 }
 
 function initWhatsAppPromos() {
-  if (isAdminPage || !whatsappGroupUrl || currentUserId) return;
+  if (isAdminPage || !whatsappGroupUrl || currentUser) return;
   const fab = document.createElement("a");
   fab.className = "whatsapp-fab";
   fab.href = whatsappGroupUrl;
@@ -3188,7 +3188,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   syncHeaderLayout();
   HEADER_MOBILE_MEDIA.addEventListener("change", syncHeaderLayout);
   await loadWhatsAppSettings();
-  initWhatsAppPromos();
 
   const nav = document.getElementById("nav");
   nav?.addEventListener("click", event => {
@@ -3200,6 +3199,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   if (!isAdminPage && !isStorePage) handlePaymentReturn();
   await checkAuth();
+  initWhatsAppPromos();
   await loadCountries();
   if (isAdminPage) {
     if (!currentUser) {

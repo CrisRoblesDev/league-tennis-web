@@ -339,10 +339,11 @@ export async function onRequestPost({ request, env }) {
 
   if (action === "withdraw") {
     tournament.participants = participants.filter(id => id !== userId);
-  tournament.requests = requests.filter(id => id !== userId);
-  if (Array.isArray(tournament.matches)) {
-    tournament.matches = tournament.matches.filter(match => match.a !== userId && match.b !== userId);
+    tournament.requests = requests.filter(id => id !== userId);
+    if (Array.isArray(tournament.matches)) {
+      tournament.matches = tournament.matches.filter(match => match.a !== userId && match.b !== userId);
+    }
+    await gWrite(env, "tournamentsReference", list);
+    return jsonResponse({ tournament, message: "Inscripción retirada." });
   }
-  await gWrite(env, "tournamentsReference", list);
-  return jsonResponse({ tournament, message: "Inscripción retirada." });
 }
