@@ -83,7 +83,11 @@ function updateAuthUI() {
   if (!authBtns) return;
 
   if (currentUser) {
+    const avatarHtml = currentUser.photo
+      ? `<img class="nav-avatar" src="${escapeHtml(currentUser.photo)}" alt="">`
+      : `<span class="nav-avatar nav-avatar--initials">${escapeHtml((currentUser.name || "?").trim().charAt(0).toUpperCase())}</span>`;
     authBtns.innerHTML = `
+      ${avatarHtml}
       <span class="user-name">Hola, ${escapeHtml(currentUser.name)}</span>
       <button class="btn btn-sm" onclick="openProfileEditModal()">Mi perfil</button>
       ${!isAdminPage && !players.some(player => player.userId === currentUser.id) ? '<button class="btn btn-sm" onclick="openModal(\'createPlayerModal\')">Crear perfil</button>' : ""}
