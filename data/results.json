@@ -69,7 +69,9 @@
     "score": "6-3, 3-6, 11-9",
     "playedAt": "2026-11-15",
     "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
-    "status": "pending",
-    "created": "2026-11-16T18:04:28.315Z"
+    "status": "confirmed",
+    "created": "2026-11-16T18:04:28.315Z",
+    "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "moderatedAt": "2026-11-16T18:04:35.901Z"
   }
 ]
