@@ -21,7 +21,9 @@
     "active": true,
     "category": "",
     "interval": "year",
-    "image": "/api/uploads/1794569829148-9915.jpg"
+    "image": "/api/uploads/1794569829148-9915.jpg",
+    "file": "real-tennis-the-doubles-game.pdf",
+    "downloadUrl": "/api/books/real-tennis-the-doubles-game.pdf"
   },
   {
     "id": "book-11-volley-tennis",
@@ -32,7 +34,9 @@
     "active": true,
     "description": "Libro digital de tenis",
     "interval": "year",
-    "image": "/api/uploads/1794567835340-9898.jpg"
+    "image": "/api/uploads/1794567835340-9898.jpg",
+    "file": "11-volley-tennis-en.pdf",
+    "downloadUrl": "/api/books/11-volley-tennis-en.pdf"
   },
   {
     "id": "book-the-art-of-modern-tennis",
@@ -43,7 +47,9 @@
     "active": true,
     "description": "Libro digital de tenis",
     "interval": "year",
-    "image": "/api/uploads/1794568223839-9901.jpg"
+    "image": "/api/uploads/1794568223839-9901.jpg",
+    "file": "1-the-art-of-modern-tennis-en.pdf",
+    "downloadUrl": "/api/books/1-the-art-of-modern-tennis-en.pdf"
   },
   {
     "id": "book-focused-for-tennis",
@@ -130,7 +136,9 @@
     "link": "https://buy.stripe.com/14AfZj8iL9JVbBc9chbMQ05",
     "url": "https://buy.stripe.com/14AfZj8iL9JVbBc9chbMQ05",
     "interval": "year",
-    "image": "/api/uploads/1794568483397-9903.jpg"
+    "image": "/api/uploads/1794568483397-9903.jpg",
+    "file": "ebook-25-winning-doubles-tactics.pdf",
+    "downloadUrl": "/api/books/ebook-25-winning-doubles-tactics.pdf"
   },
   {
     "id": "book-the-inner-game-of-tennis",
@@ -143,7 +151,9 @@
     "link": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
     "url": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
     "interval": "year",
-    "image": "/api/uploads/1794570101015-9917.jpg"
+    "image": "/api/uploads/1794570101015-9917.jpg",
+    "file": "the-inner-game-of-tennis.pdf",
+    "downloadUrl": "/api/books/the-inner-game-of-tennis.pdf"
   },
   {
     "id": "book-el-juego-interior-del-tenis",
@@ -156,7 +166,9 @@
     "link": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
     "url": "https://buy.stripe.com/cNiaEZ2YrcW79t4gEJbMQ06",
     "interval": "year",
-    "image": "/api/uploads/1794570013170-9917.jpg"
+    "image": "/api/uploads/1794570013170-9917.jpg",
+    "file": "el-juego-interior-del-tenis.pdf",
+    "downloadUrl": "/api/books/el-juego-interior-del-tenis.pdf"
   },
   {
     "id": "prod-97327c02-9ad8-4dcd-b80d-1451984e93cd",

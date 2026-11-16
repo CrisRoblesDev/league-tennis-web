@@ -19,7 +19,7 @@ body { font-family: 'Inter', 'Helvetica Neue', system-ui, Arial, sans-serif; bac
 /* HEADER */
 .header { background: var(--navy); color: var(--white); padding: 10px 4%; display: flex; align-items: center; justify-content: space-between; gap: 14px; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(0,0,0,0.15); flex-wrap: nowrap; }
 .brand { display: flex; flex-direction: row; align-items: center; gap: 11px; min-width: 0; }
-.brand-logo { display: block; width: 48px; height: 48px; flex: 0 0 48px; border: 2px solid rgba(255,255,255,.72); border-radius: 50%; object-fit: cover; box-shadow: 0 2px 10px rgba(0,0,0,.2); }
+.brand-logo { display: block; width: 56px; height: 56px; flex: 0 0 56px; border: 2px solid rgba(255,255,255,.85); border-radius: 14px; object-fit: contain; background: rgba(255,255,255,.92); padding: 4px; box-shadow: 0 4px 14px rgba(0,0,0,.28); }
 .brand-copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
 .brand-name { font-weight: 800; letter-spacing: 1.5px; font-size: 14px; white-space: nowrap; }
 .brand-accent { color: var(--green); }
@@ -174,6 +174,9 @@ main { max-width: 1200px; margin: auto; padding: 0 5%; }
 .points-table td:last-child { text-align: right; }
 
 /* FILTERS */
+.ranking-gender-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.ranking-gender-tabs button { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.15)); background: transparent; color: inherit; cursor: pointer; font-weight: 600; }
+.ranking-gender-tabs button.active { background: var(--green, #2ecc71); color: #fff; border-color: var(--green, #2ecc71); }
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0; align-items: stretch; }
 .filters select, .filters input { border: 1px solid #d8dee4; background: var(--white); border-radius: var(--radius); padding: 11px 14px; color: var(--navy); font: inherit; min-width: 0; width: 100%; font-size: 14px; }
 .filters select:focus, .filters input:focus { outline: 2px solid var(--green); outline-offset: -1px; }
@@ -447,7 +450,7 @@ form select[multiple] { min-height: 120px; }
   .brand-name { font-size: 12px; }
   .header-actions .btn { padding: 6px 8px; font-size: 10px; white-space: nowrap; }
   .brand-sub { display: none; }
-  .brand-logo { width: 44px; height: 44px; flex-basis: 44px; }
+  .brand-logo { width: 48px; height: 48px; flex-basis: 48px; }
   .language-picker { min-width: 80px; padding: 6px 20px 6px 8px; font-size: 11px; }
   .btn-sm { padding: 6px 10px; font-size: 11px; }
   .section { margin: 36px 0; }
@@ -673,7 +676,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
   .modal-box.auth-modal-box { grid-template-columns: 1fr; min-height: 0; max-height: 92vh; overflow-y: auto; }
   .auth-visual { min-height: 185px; padding: 26px; }
   .auth-logo { top: 16px; left: 22px; width: 54px; height: 54px; }
-  .brand-logo { width: 44px; height: 44px; flex-basis: 44px; }
+  .brand-logo { width: 48px; height: 48px; flex-basis: 48px; }
   .auth-eyebrow { top: 38px; left: 86px; font-size: 8px; }
   .auth-visual h2 { max-width: 270px; margin-top: 50px; font-size: 27px; }
   .auth-visual p { max-width: 290px; font-size: 11px; }
@@ -686,7 +689,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
   .challenge-load-error { align-items: stretch; flex-direction: column; }
   .admin-header-actions #authButtons { gap: 6px; }
   .admin-brand .brand-name { display: none; }
-  .admin-brand .brand-logo { width: 40px; height: 40px; flex-basis: 40px; }
+  .admin-brand .brand-logo { width: 44px; height: 44px; flex-basis: 44px; }
   .admin-header-actions .language-picker { min-width: 76px; }
   .admin-page .header { padding-left: 4%; padding-right: 4%; }
   .membership-plan { padding: 20px; }

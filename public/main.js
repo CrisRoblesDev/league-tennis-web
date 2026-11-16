@@ -317,11 +317,12 @@ function renderProductCard(p) {
   const priceHtml = member && isBook
     ? `<div class="price">Gratis para miembros</div><p class="muted small">Precio de referencia: $${(p.price / 100).toFixed(2)}</p>`
     : `<div class="price">$${(p.price / 100).toFixed(2)}</div>`;
+  const downloadUrl = isBook ? (p.downloadUrl || (p.file ? `/api/books/${encodeURIComponent(p.file)}` : (p.link || p.url || null))) : null;
   const productLink = p.link || p.url;
   const buttonHtml = member && isBook
-    ? (productLink
-        ? `<button class="btn btn-primary" onclick="window.open('${escapeHtml(productLink)}','_blank','noopener,noreferrer')">Descargar</button>`
-        : `<button class="btn btn-secondary" disabled>Incluido en tu membresia</button>`)
+    ? (downloadUrl
+        ? `<button class="btn btn-primary" onclick="window.open('${escapeHtml(downloadUrl)}','_blank','noopener,noreferrer')">Descargar</button>`
+        : `<button class="btn btn-secondary" disabled>Sin archivo</button>`)
     : productLink
       ? `<button class="btn btn-dark" onclick="window.open('${escapeHtml(productLink)}','_blank','noopener,noreferrer')">Comprar</button>`
       : `<button class="btn btn-dark" onclick="checkout('${p.id}')">Comprar</button>`;
@@ -336,7 +337,9 @@ function renderProductCard(p) {
 
 function setStoreTab(tab) {
   document.querySelectorAll("[data-store-tab]").forEach(button => {
-    button.classList.toggle("active", button.dataset.storeTab === tab);
+    const active = button.dataset.storeTab === tab;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-selected", active ? "true" : "false");
   });
   document.querySelectorAll("[data-store-panel]").forEach(panel => {
     panel.hidden = panel.dataset.storePanel !== tab;
@@ -634,9 +637,11 @@ async function renderAdminRanking(scope = adminRankingScope) {
   }
   if (adminRankingScope !== wanted) return;
   fillAdminRankingScope(document.getElementById("adminRankingScope"));
+  const genderFilter = document.getElementById("adminRankingGender")?.value || "";
+  const visibleRanking = genderFilter ? adminRanking.filter(player => (player.gender || "hombres") === genderFilter) : adminRanking;
   let lastPoints = null;
   let lastPos = 0;
-  body.innerHTML = adminRanking.map((player, index) => {
+  body.innerHTML = visibleRanking.map((player, index) => {
     const pos = player.points === lastPoints ? lastPos : index + 1;
     lastPoints = player.points;
     lastPos = pos;
@@ -1392,6 +1397,15 @@ async function onRankingScopeChange(value) {
 
 function renderRanking() {
   loadRanking();
+}
+
+function setRankingGender(value) {
+  const filter = document.getElementById("genderFilter");
+  if (filter) filter.value = value;
+  document.querySelectorAll("[data-ranking-gender]").forEach(button => {
+    button.classList.toggle("active", button.dataset.rankingGender === value);
+  });
+  filterPlayers();
 }
 
 function filterPlayers() {
@@ -2208,7 +2222,7 @@ html += '<button type="button" data-module-btn="members" onclick="setAdminModule
 
   html += '<section class="admin-section admin-module" data-module="players" hidden><h3>Jugadores de la liga</h3><p class="admin-section-help">Administra el nombre, nivel y zona que aparecen en la clasificación. Los perfiles con historial deportivo no se pueden borrar.</p><form id="adminPlayerForm" class="admin-form" hidden><input type="hidden" name="playerId"><label class="full">Cuenta vinculada<select name="accountId" required><option value="">Selecciona una cuenta sin perfil</option>' + playersWithoutProfile.map(function(user) { return '<option value="' + escapeHtml(user.id) + '">' + escapeHtml(user.name) + ' · ' + escapeHtml(user.email) + '</option>'; }).join("") + '</select></label><label>Nombre público<input name="name" maxlength="100" required></label><label>Nivel<select name="level" required>' + levels.map(function(level) { return '<option value="' + level + '">' + level + '</option>'; }).join("") + '</select></label><label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label><label>Modalidad<select name="gender" required><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label><label class="full">Zona<select name="zone" required><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label><div class="admin-form-actions full"><button class="btn btn-primary">Guardar perfil</button><button type="button" class="btn btn-secondary" onclick="resetAdminPlayerForm()">Cancelar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminPlayerForm\', \'Nuevo jugador\')">Nuevo jugador</button><div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Email</th><th>Nivel</th><th>Categoría</th><th>Modalidad</th><th>Zona</th><th>Partidos</th><th>Puntos</th><th>Acciones</th></tr></thead><tbody>' + players.map(function(player) { return '<tr><td>' + escapeHtml(player.name) + '</td><td>' + escapeHtml(player.email || '-') + '</td><td>' + escapeHtml(player.level) + '</td><td>' + escapeHtml(CATEGORY_LABELS[player.category || "singles"] || "Singles") + '</td><td>' + escapeHtml(GENDER_LABELS[player.gender || "hombres"] || "Hombres") + '</td><td>' + escapeHtml(player.zone) + '</td><td>' + Number(player.matches) + '</td><td>' + Number(player.points) + '</td><td><button class="btn btn-sm btn-dark" onclick="editAdminPlayer(\'' + escapeHtml(player.id) + '\')">Editar</button><button class="btn btn-sm btn-danger" onclick="deleteAdminPlayer(\'' + escapeHtml(player.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div></section>';
 
-  html += '<section class="admin-section admin-module" data-module="products" hidden><h3>Tienda y membresías</h3><p class="admin-section-help">Lo que esté marcado como disponible se mostrará en la página principal.</p><form id="adminProductForm" class="admin-form" hidden><input type="hidden" name="id"><label>Nombre<input name="name" maxlength="120" required></label><label>Precio (USD)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Tipo<select name="type"><option value="digital">Producto digital</option><option value="subscription">Suscripción</option></select></label><label>Frecuencia<select name="interval"><option value="month">Mensual</option><option value="year">Anual</option></select></label><label>Categoría<select name="category"><option value="">General</option><option value="libros">Libros digitales</option><option value="ropa">Ropa y accesorios</option></select></label><label class="full">Descripción<textarea name="description" rows="2" maxlength="500"></textarea></label><label class="full">Enlace de compra (opcional)<input name="link" type="url" placeholder="https://..."></label><label class="full">Imagen del producto<input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewProductImageFile(this)"></label><input type="hidden" name="image"><div class="full"><img id="productImagePreview" alt="" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:8px; border:1px solid var(--line);"></div><label class="full"><span><input name="active" type="checkbox" checked> Disponible en la tienda</span></label><div class="admin-form-actions full"><button class="btn btn-primary" type="submit">Guardar producto</button><button class="btn btn-secondary" type="button" onclick="resetProductForm()">Limpiar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminProductForm\', \'Nuevo producto\')">Nuevo producto</button><div class="grid grid-3 admin-records">' + allProducts.map(function(product) { return '<article class="card admin-record"><h4>' + escapeHtml(product.name) + '</h4><p class="muted">$' + (product.price / 100).toFixed(2) + (product.type === "subscription" ? ' /' + (product.interval === "year" ? "año" : "mes") : "") + '</p><span class="tag ' + (product.active ? "" : "tag-red") + '">' + (product.active ? "Activo" : "Inactivo") + '</span><p class="muted">' + escapeHtml(product.description || "") + '</p><div class="admin-form-actions"><button class="btn btn-sm btn-dark" onclick="editProduct(\'' + escapeHtml(product.id) + '\')">Editar</button><button class="btn btn-sm btn-secondary" onclick="toggleProduct(\'' + escapeHtml(product.id) + '\')">' + (product.active ? "Desactivar" : "Activar") + '</button><button class="btn btn-sm btn-secondary" onclick="deleteProduct(\'' + escapeHtml(product.id) + '\')">Eliminar</button></div></article>'; }).join("") + '</div></section>';
+  html += '<section class="admin-section admin-module" data-module="products" hidden><h3>Tienda y membresías</h3><p class="admin-section-help">Lo que esté marcado como disponible se mostrará en la página principal.</p><form id="adminProductForm" class="admin-form" hidden><input type="hidden" name="id"><label>Nombre<input name="name" maxlength="120" required></label><label>Precio (USD)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Tipo<select name="type"><option value="digital">Producto digital</option><option value="subscription">Suscripción</option></select></label><label>Frecuencia<select name="interval"><option value="month">Mensual</option><option value="year">Anual</option></select></label><label>Categoría<select name="category"><option value="">General</option><option value="libros">Libros digitales</option><option value="ropa">Ropa y accesorios</option></select></label><label class="full">Descripción<textarea name="description" rows="2" maxlength="500"></textarea></label><label class="full">Enlace de compra (opcional)<input name="link" type="url" placeholder="https://..."></label><label class="full">Imagen del producto<input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewProductImageFile(this)"></label><input type="hidden" name="image"><label class="full">Archivo del libro (PDF, opcional)<input name="bookFile" type="file" accept="application/pdf" onchange="previewProductBookFile(this)"></label><input type="hidden" name="bookUrl"><div class="full muted small" id="productBookName"></div><div class="full"><img id="productImagePreview" alt="" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:8px; border:1px solid var(--line);"></div><label class="full"><span><input name="active" type="checkbox" checked> Disponible en la tienda</span></label><div class="admin-form-actions full"><button class="btn btn-primary" type="submit">Guardar producto</button><button class="btn btn-secondary" type="button" onclick="resetProductForm()">Limpiar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminProductForm\', \'Nuevo producto\')">Nuevo producto</button><div class="grid grid-3 admin-records">' + allProducts.map(function(product) { return '<article class="card admin-record"><h4>' + escapeHtml(product.name) + '</h4><p class="muted">$' + (product.price / 100).toFixed(2) + (product.type === "subscription" ? ' /' + (product.interval === "year" ? "año" : "mes") : "") + '</p><span class="tag ' + (product.active ? "" : "tag-red") + '">' + (product.active ? "Activo" : "Inactivo") + '</span><p class="muted">' + escapeHtml(product.description || "") + '</p><div class="admin-form-actions"><button class="btn btn-sm btn-dark" onclick="editProduct(\'' + escapeHtml(product.id) + '\')">Editar</button><button class="btn btn-sm btn-secondary" onclick="toggleProduct(\'' + escapeHtml(product.id) + '\')">' + (product.active ? "Desactivar" : "Activar") + '</button><button class="btn btn-sm btn-secondary" onclick="deleteProduct(\'' + escapeHtml(product.id) + '\')">Eliminar</button></div></article>'; }).join("") + '</div></section>';
 
   html += '<section class="admin-section admin-module" data-module="challenges" hidden><h3>Desafíos publicados</h3><p class="admin-section-help">Revisa la actividad de la comunidad, cierra publicaciones resueltas o elimina contenido inválido. Desde un desafío aceptado puedes registrar directamente el resultado del partido.</p><div class="grid grid-3 admin-records">' + allChallenges.map(function(challenge) { return '<article class="card admin-record"><span class="tag ' + (challenge.status === "accepted" ? "tag-blue" : "") + '">' + challengeStatusLabel(challenge.status) + '</span><h4>' + escapeHtml(challenge.playerName) + '</h4><p>' + escapeHtml(challenge.availability || "") + '</p>' + (challenge.acceptedPlayerName ? '<p class="muted">Aceptado por ' + escapeHtml(challenge.acceptedPlayerName) + '</p>' : "") + '<p class="muted">' + (challenge.created ? formatLocalDate(challenge.created) : "") + '</p><div class="admin-form-actions">' + (challenge.status !== "closed" ? '<button class="btn btn-sm btn-dark" onclick="setChallengeStatus(\'' + escapeHtml(challenge.id) + '\',\'closed\')">Cerrar</button>' : "") + (challenge.status === "closed" ? '<button class="btn btn-sm btn-secondary" onclick="setChallengeStatus(\'' + escapeHtml(challenge.id) + '\',\'open\')">Reabrir</button>' : "") + (challenge.status === "accepted" && challenge.acceptedPlayerId ? '<button class="btn btn-sm btn-primary" onclick="openResultModal(\'' + escapeHtml(challenge.playerId) + '\',\'' + escapeHtml(challenge.acceptedPlayerId) + '\')">Registrar resultado</button>' : "") + '<button class="btn btn-sm btn-danger" onclick="deleteAdminChallenge(\'' + escapeHtml(challenge.id) + '\')">Eliminar</button>' + '</div></article>'; }).join("") + '</div></section>';
 
@@ -2216,7 +2230,7 @@ html += '<button type="button" data-module-btn="members" onclick="setAdminModule
 
   html += '<section class="admin-section admin-module" data-module="members" hidden><h3>Gestión de miembros</h3><p class="admin-section-help">Convierte usuarios a miembro y quita la membresía de los miembros actuales cuando sea necesario.</p><div class="admin-stats" style="margin-bottom:16px"><div class="stat-card"><div class="stat-number">' + membersList.length + '</div><div class="stat-label">Miembros</div></div><div class="stat-card"><div class="stat-number">' + nonMembersList.length + '</div><div class="stat-label">Usuarios no miembros</div></div></div><div class="grid grid-2"><div><h4>Convertir a miembro</h4><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Email</th><th>Rol actual</th><th>Acción</th></tr></thead><tbody>' + nonMembersList.map(function(u) { return '<tr><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(u.email) + '</td><td>' + (u.role === "member" ? "Miembro" : u.role === "admin" ? "Administrador" : "Usuario") + '</td><td>' + (u.role === "user" ? '<button class="btn btn-sm btn-primary" style="padding:4px 8px;font-size:12px" onclick="setUserMember(\'' + escapeHtml(u.id) + '\')">Miembro</button>' : '<span class="muted">-</span>') + '</td></tr>'; }).join("") + '</tbody></table></div></div><div><h4>Miembros actuales</h4><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Email</th><th>Nivel</th><th>Zona</th><th>Acción</th></tr></thead><tbody>' + membersList.map(function(u) { return '<tr><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(u.email) + '</td><td>' + escapeHtml(u.level || '-') + '</td><td>' + escapeHtml(u.zone || '-') + '</td><td><button class="btn btn-sm btn-danger" style="padding:4px 8px;font-size:12px" onclick="setUserNonMember(\'' + escapeHtml(u.id) + '\')">Quitar membresía</button></td></tr>'; }).join("") + '</tbody></table></div></div></div></section>';
 
-  html += '<section class="admin-section admin-module" data-module="ranking" hidden><h3>Ranking</h3><p class="admin-section-help">Ajusta la base manual de puntos por jugador. El total suma esa base y los puntos automáticos de victorias confirmadas. Filtra por torneo o general.</p><div class="admin-form" style="margin-bottom:10px"><label>Vista del ranking<select id="adminRankingScope" onchange="renderAdminRanking(this.value)"></select></label></div><div class="table-wrap"><table><thead><tr><th>Pos.</th><th>Jugador</th><th>Nivel</th><th>Partidos</th><th>Puntos manuales</th><th>Total</th></tr></thead><tbody id="adminRankingBody"></tbody></table></div></section>';
+  html += '<section class="admin-section admin-module" data-module="ranking" hidden><h3>Ranking</h3><p class="admin-section-help">Ajusta la base manual de puntos por jugador. El total suma esa base y los puntos automáticos de victorias confirmadas. Filtra por torneo o general.</p><div class="admin-form" style="margin-bottom:10px"><label>Vista del ranking<select id="adminRankingScope" onchange="renderAdminRanking(this.value)"></select></label><label>Modalidad<select id="adminRankingGender" onchange="renderAdminRanking()"><option value="">Todas</option><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label></div><div class="table-wrap"><table><thead><tr><th>Pos.</th><th>Jugador</th><th>Nivel</th><th>Partidos</th><th>Puntos manuales</th><th>Total</th></tr></thead><tbody id="adminRankingBody"></tbody></table></div></section>';
 
   html += '<section class="admin-section admin-module" data-module="settings" hidden><h3>Ajustes del sitio</h3><p class="admin-section-help">Configura el botón de WhatsApp de la página pública. Ingresa solo el número y el mensaje; el enlace se crea automáticamente.</p><form id="adminSettingsForm" class="admin-form"><label>Número de WhatsApp<input name="whatsappPhone" type="tel" placeholder="Ej. +1 305 555 0123"></label><label class="full">Mensaje predeterminado<textarea name="whatsappMessage" rows="2" maxlength="500" placeholder="Hola, quiero información sobre la liga"></textarea></label><label class="full">Enlace generado (opcional, solo lectura)<input name="whatsappUrl" type="url" readonly placeholder="Se genera automáticamente"></label><p class="full muted">Déjalo vacío para ocultar el botón flotante. También puedes pegar un enlace completo de WhatsApp si lo prefieres.</p><div class="admin-form-actions full"><button class="btn btn-primary" type="submit">Guardar ajustes</button></div></form></section>';
   html += '</div>';
@@ -2293,12 +2307,44 @@ function editProduct(productId) {
   imageInput.value = product.image || "";
   const linkInput = form.elements.namedItem("link");
   if (linkInput) linkInput.value = product.link || product.url || "";
+  const bookUrlInput = form.elements.namedItem("bookUrl");
+  if (bookUrlInput) bookUrlInput.value = product.link || product.url || "";
+  const bookNameEl = document.getElementById("productBookName");
+  if (bookNameEl) bookNameEl.textContent = (product.file || product.downloadUrl) ? `Archivo: ${product.file || product.downloadUrl}` : "";
   const preview = document.getElementById("productImagePreview");
   if (preview) {
     preview.style.display = imageInput.value ? "block" : "none";
     if (imageInput.value) preview.src = imageInput.value;
   }
   openAdminDynamicEditModal("adminProductForm", "Editar producto");
+}
+
+function previewProductBookFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const form = input.form;
+  if (form?.elements?.namedItem("bookUrl")) {
+    form.elements.namedItem("bookUrl").value = "";
+  }
+  const nameEl = document.getElementById("productBookName");
+  if (nameEl) nameEl.textContent = `Seleccionado: ${file.name}`;
+}
+
+async function uploadProductBook(form) {
+  const fileInput = form.elements.namedItem("bookFile");
+  const file = fileInput?.files?.[0];
+  if (!file) return form.elements.namedItem("bookUrl")?.value?.trim() || form.elements.namedItem("link")?.value?.trim() || "";
+  const reader = new FileReader();
+  const dataUrl = await new Promise((resolve, reject) => {
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("No se pudo leer el PDF."));
+    reader.readAsDataURL(file);
+  });
+  const uploaded = await api("/api/admin/uploads", {
+    method: "POST",
+    body: JSON.stringify({ image: dataUrl, filename: file.name })
+  });
+  return uploaded.url || "";
 }
 
 function previewProductImageFile(input) {
@@ -2414,6 +2460,10 @@ function resetProductForm() {
   form.elements.namedItem("id").value = "";
   form.elements.namedItem("image").value = "";
   if (form.elements.namedItem("link")) form.elements.namedItem("link").value = "";
+  if (form.elements.namedItem("bookUrl")) form.elements.namedItem("bookUrl").value = "";
+  if (form.elements.namedItem("bookFile")) form.elements.namedItem("bookFile").value = "";
+  const bookNameEl = document.getElementById("productBookName");
+  if (bookNameEl) bookNameEl.textContent = "";
   const preview = document.getElementById("productImagePreview");
   if (preview) preview.style.display = "none";
   form.elements.namedItem("category").value = "";
@@ -2435,6 +2485,17 @@ function resetProductForm() {
     showToast(`No se pudo subir la imagen: ${error.message}`);
     return;
   }
+  let bookUrl = form.elements.namedItem("bookUrl")?.value?.trim() || form.elements.namedItem("link")?.value?.trim() || "";
+  const bookFile = form.elements.namedItem("bookFile")?.files?.[0];
+  if (bookFile) {
+    try {
+      bookUrl = await uploadProductBook(form);
+    } catch (error) {
+      showToast(`No se pudo subir el libro: ${error.message}`);
+      return;
+    }
+  }
+  const isBook = (form.elements.namedItem("category").value === "libros");
   const body = {
     name: form.elements.namedItem("name").value,
     price,
@@ -2443,9 +2504,14 @@ function resetProductForm() {
     category: form.elements.namedItem("category").value,
     description: form.elements.namedItem("description").value,
     image: imageUrl,
-    link: form.elements.namedItem("link")?.value || "",
+    link: form.elements.namedItem("link")?.value?.trim() || "",
+    url: form.elements.namedItem("link")?.value?.trim() || "",
     active: form.elements.namedItem("active").checked
   };
+  if (isBook && bookUrl) {
+    body.downloadUrl = bookUrl;
+    body.file = bookUrl.split("/").pop();
+  }
   const id = form.elements.namedItem("id").value;
   try {
     await api(id ? `/api/products/${encodeURIComponent(id)}` : "/api/products", {

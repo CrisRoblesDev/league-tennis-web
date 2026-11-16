@@ -16,16 +16,16 @@
 <body>
 
 <header class="header" id="header">
-  <div class="brand">
+  <a class="brand" href="/" aria-label="League Tennis Aventura">
     <img class="brand-logo" src="/league-tennis-logo.png" alt="Logo League Tennis Aventura">
     <span class="brand-copy">
       <span class="brand-name">LEAGUE TENNIS <span class="brand-accent">AVENTURA</span></span>
       <span class="brand-sub">MIAMI · LIGA DE TENIS</span>
     </span>
-  </div>
+  </a>
   <nav class="nav" id="nav" aria-label="Secciones">
     <a href="#torneo"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4ZM7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/></svg><span>CAMPEONATOS</span></a>
-    <a href="#ranking"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 21h18M7 17V9M12 17V5M17 17v-6"/></svg><span>Main Draw</span></a>
+    <a href="#ranking"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 21h18M7 17V9M12 17V5M17 17v-6"/></svg><span>MAIN DRAW</span></a>
     <a href="#desafios"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg><span>DESAFÍOS</span></a>
     <a href="/tienda#ropa"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M8 3 4 6l2 3 2-1v13h8V8l2 1 2-3-4-3a4 4 0 0 1-8 0Z"/></svg><span>ROPA</span></a>
     <a href="/tienda#libros"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>LIBROS</span></a>
@@ -54,7 +54,7 @@
   <div class="hero-content">
     <span class="eyebrow">Miami, Florida · Liga de tenis</span>
     <h1>Tu próximo partido<br>empieza aquí.</h1>
-    <p>Compite en Miami. Encuentra torneos por nivel, sigue tu posición en el Main Draw y juega con una comunidad que ama el tenis.</p>
+    <p>Compite en Miami. Encuentra torneos por nivel, sigue tu posición en el MAIN DRAW y juega con una comunidad que ama el tenis.</p>
     <div class="hero-cta">
       <button class="btn btn-primary" onclick="openModal('registerModal')">Únete a la liga</button>
       <button class="btn btn-secondary" onclick="scrollToSection('#torneo')">Explorar campeonatos</button>
@@ -73,7 +73,7 @@
 <main>
   <section class="quick-links" aria-label="Explorar la liga">
     <a href="#torneo"><span class="quick-icon">01</span><span><b>Campeonatos</b><small>Calendario y cuadros</small></span><span class="quick-arrow">↗</span></a>
-    <a href="#ranking"><span class="quick-icon">02</span><span><b>Main Draw</b><small>Jugadores y puntos</small></span><span class="quick-arrow">↗</span></a>
+    <a href="#ranking"><span class="quick-icon">02</span><span><b>MAIN DRAW</b><small>Jugadores y puntos</small></span><span class="quick-arrow">↗</span></a>
     <a href="/tienda"><span class="quick-icon">03</span><span><b>Tienda oficial</b><small>Ropa, accesorios y libros</small></span><span class="quick-arrow">↗</span></a>
   </section>
 
@@ -93,7 +93,7 @@
     <div class="section-head">
       <div>
         <span class="section-kicker">SUBE EN LA ESCALERILLA</span>
-        <h2>Main Draw</h2>
+        <h2>MAIN DRAW</h2>
         <p class="section-sub">Cada partido confirmado cuenta. Encuentra tu posición y el próximo objetivo.</p>
       </div>
       <div class="ranking-head-actions">
@@ -105,6 +105,11 @@
           <button type="button" data-ranking-view="3d" onclick="setRankingView('3d')">3D</button>
         </div>
       </div>
+    </div>
+    <div class="ranking-gender-tabs" role="tablist" aria-label="Modalidad del ranking">
+      <button type="button" class="active" data-ranking-gender="" onclick="setRankingGender('')">Todos</button>
+      <button type="button" data-ranking-gender="hombres" onclick="setRankingGender('hombres')">Hombres</button>
+      <button type="button" data-ranking-gender="mujeres" onclick="setRankingGender('mujeres')">Mujeres</button>
     </div>
     <div class="filters">
       <select id="levelFilter">
@@ -361,7 +366,7 @@
 
 <footer class="footer">
   <div class="footer-brand"><img src="/league-tennis-logo.png" alt=""><span><b>LEAGUE TENNIS AVENTURA</b><br>Miami, Florida · Tu liga, tu juego.</span></div>
-  <div><a href="#torneo">Campeonatos</a> · <a href="#ranking">Main Draw</a> · <a href="#tienda">Tienda</a></div>
+  <div><a href="#torneo">Campeonatos</a> · <a href="#ranking">MAIN DRAW</a> · <a href="#tienda">Tienda</a></div>
 </footer>
 
 <!-- LOGIN MODAL -->

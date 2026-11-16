@@ -39,23 +39,29 @@ export async function onRequestPost(context) {
   const linkAliasKeys = ["link", "url", "purchaseUrl", "purchaseLink", "buyUrl", "buyLink", "href", "productUrl", "externalUrl", "externalLink", "linkUrl"];
   const presentLinkKeys = linkAliasKeys.filter(key => Object.prototype.hasOwnProperty.call(b, key));
   const linkAlias = presentLinkKeys.length ? b[presentLinkKeys[0]] : undefined;
-
-  // Optional payment link (separate from download link)
   const paymentLinkAliasKeys = ["paymentLink", "paymentUrl", "buyLink", "buyUrl", "purchaseLink", "purchaseUrl", "checkoutUrl", "checkoutLink", "stripeUrl", "stripeLink"];
   const presentPaymentLinkKeys = paymentLinkAliasKeys.filter(key => Object.prototype.hasOwnProperty.call(b, key));
   const paymentLinkAlias = presentPaymentLinkKeys.length ? b[presentPaymentLinkKeys[0]] : undefined;
+
+  const downloadLinkAliasKeys = ["downloadUrl", "downloadLink", "fileUrl", "bookUrl", "bookFile"];
+  const presentDownloadLinkKeys = downloadLinkAliasKeys.filter(key => Object.prototype.hasOwnProperty.call(b, key));
+  const downloadLinkAlias = presentDownloadLinkKeys.length ? b[presentDownloadLinkKeys[0]] : undefined;
+  const fileAlias = typeof b.file === "string" ? b.file.trim() : (typeof b.bookFile === "string" ? b.bookFile.trim() : "");
 
   if (typeof b.name !== "string" || !b.name.trim() || !Number.isSafeInteger(b.price) || b.price < 1 ||
       !["digital", "subscription"].includes(b.type || "digital") ||
       (b.category && !PRODUCT_CATEGORIES.includes(b.category)) ||
       (b.image !== undefined && !validImage(b.image)) ||
       (linkAlias !== undefined && !validLink(linkAlias)) ||
-      (paymentLinkAlias !== undefined && !validLink(paymentLinkAlias))) {
+      (paymentLinkAlias !== undefined && !validLink(paymentLinkAlias)) ||
+      (downloadLinkAlias !== undefined && !validLink(downloadLinkAlias))) {
     return jsonResponse({ error: "Nombre, precio entero positivo, tipo y categoría válidos son requeridos" }, 400);
   }
   const products = await gRead(env, "products");
   const linkValue = typeof linkAlias === "string" ? linkAlias.trim() : (linkAlias === null ? "" : "");
   const paymentLinkValue = typeof paymentLinkAlias === "string" ? paymentLinkAlias.trim() : (paymentLinkAlias === null ? "" : "");
+  const downloadLinkValue = typeof downloadLinkAlias === "string" ? downloadLinkAlias.trim() : (downloadLinkAlias === null ? "" : "");
+  const fileValue = fileAlias || "";
 
   const productId = `prod-${crypto.randomUUID()}`;
 
@@ -70,6 +76,8 @@ export async function onRequestPost(context) {
     link: linkValue,
     url: linkValue,
     ...(paymentLinkValue ? { paymentLink: paymentLinkValue, paymentUrl: paymentLinkValue } : {}),
+    ...(downloadLinkValue ? { downloadUrl: downloadLinkValue, downloadLink: downloadLinkValue } : {}),
+    ...(fileValue ? { file: fileValue } : {}),
     ...(b.type === "subscription" ? { interval: ["month", "year"].includes(b.interval) ? b.interval : "month" } : {}),
     category: typeof b.category === "string" ? b.category : ""
   };

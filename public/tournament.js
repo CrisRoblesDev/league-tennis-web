@@ -130,7 +130,7 @@
           ? `<div class="flex flex-wrap items-center gap-2"><span class="pill">${tournaments.length} torneos</span>${btn("+ Crear torneo", "wizard-start", "", "light")}</div>`
           : ""
       }</div><div class="grid md:grid-cols-2 gap-5">${
-        tournaments.map((tournament, index) => `<article class="card overflow-hidden"><div class="p-6"><div class="flex justify-between gap-2 mb-5"><span class="eyebrow text-[#69845b]">TORNEO ${String(index + 1).padStart(2, "0")} · 2026</span>${pill(tournament.status)}</div><h3 class="display text-2xl font-bold mb-2">${esc(tournament.name)}</h3><p class="muted text-sm">${esc(tournament.description)}</p><div class="grid grid-cols-2 gap-3 my-5 py-4 border-y border-[#dce5d8] text-sm"><div><span class="muted block text-xs">Formato</span><strong>${esc((FORMATS[tournament.mode] || FORMATS.knockout).label)}</strong></div><div><span class="muted block text-xs">Inicio</span><strong>${date(tournament.date)}</strong></div><div><span class="muted block text-xs">Jugadores</span><strong>${tournament.participants.length} / ${tournament.capacity}</strong></div><div><span class="muted block text-xs">Sede</span><strong>${esc(tournament.venue || "Por definir")}</strong></div></div><div class="flex flex-wrap gap-2">${btn(admin ? "Gestionar" : "Ver torneo", "open", tournament.id, "")}${btn("Main Draw", "open-draw", tournament.id)}</div></div></article>`).join("")
+        tournaments.map((tournament, index) => `<article class="card overflow-hidden"><div class="p-6"><div class="flex justify-between gap-2 mb-5"><span class="eyebrow text-[#69845b]">TORNEO ${String(index + 1).padStart(2, "0")} · 2026</span>${pill(tournament.status)}</div><h3 class="display text-2xl font-bold mb-2">${esc(tournament.name)}</h3><p class="muted text-sm">${esc(tournament.description)}</p><div class="grid grid-cols-2 gap-3 my-5 py-4 border-y border-[#dce5d8] text-sm"><div><span class="muted block text-xs">Formato</span><strong>${esc((FORMATS[tournament.mode] || FORMATS.knockout).label)}</strong></div><div><span class="muted block text-xs">Inicio</span><strong>${date(tournament.date)}</strong></div><div><span class="muted block text-xs">Jugadores</span><strong>${tournament.participants.length} / ${tournament.capacity}</strong></div><div><span class="muted block text-xs">Sede</span><strong>${esc(tournament.venue || "Por definir")}</strong></div></div><div class="flex flex-wrap gap-2">${btn(admin ? "Gestionar" : "Ver torneo", "open", tournament.id, "")}${btn("MAIN DRAW", "open-draw", tournament.id)}</div></div></article>`).join("")
       }</div>${ranking}</div>`;
     }
 
@@ -138,7 +138,7 @@
       const tournament = tNow();
       const admin = adminView();
       app.innerHTML = `<div class="fade"><button type="button" class="text-sm font-bold text-[#30634b] mb-5" data-action="back">← Todos los torneos</button><div class="card p-5 md:p-7 mb-5"><div class="flex justify-between flex-wrap gap-4"><div><p class="eyebrow text-[#668957] mb-2">${admin ? "ADMINISTRACIÓN" : "VISTA PÚBLICA"} · ${esc(tournament.category)}</p><h2 class="display text-3xl md:text-4xl font-bold">${esc(tournament.name)}</h2><p class="muted mt-2">${esc(tournament.description)}</p></div>${pill(tournament.status)}</div></div>${admin ? "" : `<p class="muted text-xs mb-5">Solo los miembros pueden inscribirse y jugar.</p>`}<nav class="tabs mb-5" aria-label="Secciones del torneo">${
-        [["summary", "Resumen"], ["players", admin ? "Participantes e inscripciones" : "Participantes"], ["matches", "Partidos"], ["draw", "Main Draw"]].map(([key, label]) =>
+        [["summary", "Resumen"], ["players", admin ? "Participantes e inscripciones" : "Participantes"], ["matches", "Partidos"], ["draw", "MAIN DRAW"]].map(([key, label]) =>
           `<button type="button" class="tab ${tab === key ? "active" : ""}" data-action="tab" data-id="${key}" aria-current="${tab === key ? "page" : "false"}">${label}</button>`
         ).join("")
       }</nav><section id="detail-content" aria-label="Contenido del torneo"></section></div>`;
@@ -214,7 +214,7 @@
           admin
             ? `<label class="label" for="t-status">Estado del torneo</label><select id="t-status" class="field mb-4">${STATUSES.map(status => `<option ${status === tournament.status ? "selected" : ""}>${status}</option>`).join("")}</select>${btn("Editar ficha y fechas", "edit-tournament")}`
             : enrollmentUI || '<p class="muted text-sm mb-4">Sigue los participantes, partidos y resultados actualizados.</p>'
-        }<div class="flex flex-wrap gap-2 mt-4">${btn("Participantes", "tab", "players")}${btn("Partidos", "tab", "matches")}${btn("Main Draw", "tab", "draw")}</div></div></div>`;
+        }<div class="flex flex-wrap gap-2 mt-4">${btn("Participantes", "tab", "players")}${btn("Partidos", "tab", "matches")}${btn("MAIN DRAW", "tab", "draw")}</div></div></div>`;
       }
 
       if (tab === "players") {
@@ -457,7 +457,7 @@
         }</div></div>`;
       }).join("");
 
-      return `<div class="bracket-scroll mt-6" aria-label="Main Draw desplazable"><div class="bracket" style="position:relative;">${groups}${columns || '<p class="muted">Añade una etapa de eliminación para mostrar el cuadro.</p>'}<svg class="draw-connectors" aria-hidden="true" style="position:absolute;top:0;left:0;pointer-events:none;z-index:2;"></svg></div></div>${admin ? '<p class="muted text-xs mt-2">Las flechas permiten reordenar sin arrastrar. Para mover un jugador entre grupos, arrástralo sobre la zona "Soltar jugador aquí" del grupo de destino. Para mover un partido entre grupos, arrástralo sobre la zona "Soltar partido aquí" del grupo de destino. Haz clic en "+ Crear partido" para añadir partidos al cuadro. Las líneas conectan cada partido con el de la siguiente etapa.</p>' : ""}`;
+      return `<div class="bracket-scroll mt-6" aria-label="MAIN DRAW desplazable"><div class="bracket" style="position:relative;">${groups}${columns || '<p class="muted">Añade una etapa de eliminación para mostrar el cuadro.</p>'}<svg class="draw-connectors" aria-hidden="true" style="position:absolute;top:0;left:0;pointer-events:none;z-index:2;"></svg></div></div>${admin ? '<p class="muted text-xs mt-2">Las flechas permiten reordenar sin arrastrar. Para mover un jugador entre grupos, arrástralo sobre la zona "Soltar jugador aquí" del grupo de destino. Para mover un partido entre grupos, arrástralo sobre la zona "Soltar partido aquí" del grupo de destino. Haz clic en "+ Crear partido" para añadir partidos al cuadro. Las líneas conectan cada partido con el de la siguiente etapa.</p>' : ""}`;
     }
 
     function applyDrawZoom() {
@@ -845,7 +845,7 @@
       }
 
       if (w.step === 2) {
-        el.innerHTML = `<h3 class="display text-2xl font-bold mb-2">Preview del Main Draw</h3><p class="muted text-sm mb-5">Revisa la estructura antes de crear el torneo.</p><div class="rounded-xl bg-[#edf5e3] p-4 text-sm"><strong>${esc(w.name)}</strong> · ${esc((FORMATS[w.mode] || FORMATS.knockout).label)} · ${w.participants.length}/${w.capacity} jugadores</div>${drawMarkup(w, false)}<div class="flex justify-between mt-7">${btn("← Atrás", "wizard-prev")}${btn("Crear torneo ✓", "wizard-finish", "", "")}</div>`;
+        el.innerHTML = `<h3 class="display text-2xl font-bold mb-2">Preview del MAIN DRAW</h3><p class="muted text-sm mb-5">Revisa la estructura antes de crear el torneo.</p><div class="rounded-xl bg-[#edf5e3] p-4 text-sm"><strong>${esc(w.name)}</strong> · ${esc((FORMATS[w.mode] || FORMATS.knockout).label)} · ${w.participants.length}/${w.capacity} jugadores</div>${drawMarkup(w, false)}<div class="flex justify-between mt-7">${btn("← Atrás", "wizard-prev")}${btn("Crear torneo ✓", "wizard-finish", "", "")}</div>`;
       }
     }
 

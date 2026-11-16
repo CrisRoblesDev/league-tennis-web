@@ -116,6 +116,40 @@ export async function onRequestPut(context) {
       else delete products[idx][key];
     }
   }
+  // Optional download link (book file URL)
+  const downloadLinkAliasKeys = ["downloadUrl", "downloadLink", "fileUrl", "bookUrl", "bookFile"];
+  const presentDownloadLinkKeys = downloadLinkAliasKeys.filter(key => Object.prototype.hasOwnProperty.call(updates, key));
+  if (presentDownloadLinkKeys.length) {
+    let downloadLinkValue;
+    for (const key of presentDownloadLinkKeys) {
+      if (!validLink(updates[key])) return jsonResponse({ error: "Enlace de descarga inválido" }, 400);
+      if (downloadLinkValue === undefined) {
+        downloadLinkValue = typeof updates[key] === "string" ? updates[key].trim() : "";
+      }
+    }
+    const v = downloadLinkValue || "";
+    if (v) {
+      products[idx].downloadUrl = v;
+      products[idx].downloadLink = v;
+    } else {
+      delete products[idx].downloadUrl;
+      delete products[idx].downloadLink;
+    }
+    for (const key of presentDownloadLinkKeys) {
+      if (v) products[idx][key] = v;
+      else delete products[idx][key];
+    }
+  }
+  if (updates.file !== undefined || updates.bookFile !== undefined) {
+    const fv = (updates.file ?? updates.bookFile);
+    if (fv === null || fv === "") {
+      delete products[idx].file;
+    } else if (typeof fv === "string") {
+      products[idx].file = fv.trim();
+    } else {
+      return jsonResponse({ error: "Archivo inválido" }, 400);
+    }
+  }
   await gWrite(env, "products", products);
   return jsonResponse(products[idx]);
 }
