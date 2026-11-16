@@ -19,7 +19,8 @@ body { font-family: 'Inter', 'Helvetica Neue', system-ui, Arial, sans-serif; bac
 
 /* HEADER */
 .header { background: rgba(16,36,58,.95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--white); padding: 10px 4%; display: flex; align-items: center; justify-content: space-between; gap: 14px; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 4px 18px rgba(0,0,0,0.18); flex-wrap: nowrap; }
-.brand { display: flex; flex-direction: row; align-items: center; gap: 11px; min-width: 0; }
+.hamburger { flex-shrink: 0; }
+.brand { display: flex; flex-direction: row; align-items: center; gap: 11px; min-width: 0; flex: 1 1 auto; }
 .brand-logo { display: block; width: 40px; height: 40px; flex: 0 0 40px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 10px; object-fit: contain; background: transparent; padding: 2px; box-shadow: none; }
 .brand-copy { display: flex; min-width: 0; flex-direction: column; gap: 0; }
 .brand-name { font-weight: 900; letter-spacing: 2.5px; font-size: 15px; white-space: nowrap; line-height: 1.1; background: linear-gradient(90deg, #ffffff 0%, var(--green) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
