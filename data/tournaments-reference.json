@@ -148,10 +148,11 @@
         "a": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
         "b": "user-a0105a54-6253-46b6-a266-43b17d35dde5",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 2,
+        "sb": 0,
         "slot": 1,
-        "cardNo": 2
+        "cardNo": 2,
+        "score": "6-0, 6-0"
       },
       {
         "id": "xmw5c6y38h",
@@ -706,7 +707,7 @@
         "to": "xmw5fxk8rg"
       }
     ],
-    "updated": "2026-11-16T18:08:54.453Z"
+    "updated": "2026-11-16T18:10:51.834Z"
   },
   {
     "id": "tournament-womens-35-2026",
