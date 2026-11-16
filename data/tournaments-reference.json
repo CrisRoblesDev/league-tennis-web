@@ -135,10 +135,11 @@
         "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
         "b": "user-c214871c-3e87-483c-864c-d7042443fbbc",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 1,
+        "sb": 2,
         "slot": 11,
-        "cardNo": 1
+        "cardNo": 1,
+        "score": "3-6, 6-2, 10-5"
       },
       {
         "id": "xmw5c6g1ng",
@@ -147,10 +148,11 @@
         "a": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
         "b": "user-a0105a54-6253-46b6-a266-43b17d35dde5",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 2,
+        "sb": 0,
         "slot": 1,
-        "cardNo": 2
+        "cardNo": 2,
+        "score": "6-0, 6-0"
       },
       {
         "id": "xmw5c6y38h",
@@ -341,10 +343,11 @@
         "a": "user-d1f35a4a-b9c6-4b1c-a9d9-3de3b06fe82d",
         "b": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 2,
+        "sb": 1,
         "slot": 5,
-        "cardNo": 18
+        "cardNo": 18,
+        "score": "6-3, 3-6, 11-9"
       },
       {
         "id": "xmw5ee63a1",
@@ -366,10 +369,11 @@
         "a": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
         "b": "user-2f60c373-73b3-43d9-a3ff-fa923487c313",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 0,
+        "sb": 2,
         "slot": 7,
-        "cardNo": 20
+        "cardNo": 20,
+        "score": "6-0, 6-0"
       },
       {
         "id": "xmw5efngu3",
@@ -390,10 +394,11 @@
         "a": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
         "b": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 2,
+        "sb": 0,
         "slot": 6,
-        "cardNo": 22
+        "cardNo": 22,
+        "score": "6-0, 6-0"
       },
       {
         "id": "xmw5egt9h5",
@@ -414,10 +419,11 @@
         "a": "user-0243ad0c-dc30-48de-8c76-366be2d7192a",
         "b": "user-f2c616c5-cb34-417a-9696-e131af91c372",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 2,
+        "sb": 0,
         "slot": 8,
-        "cardNo": 24
+        "cardNo": 24,
+        "score": "6-2, 6-4"
       },
       {
         "id": "xmw5ehpkq7",
@@ -701,7 +707,7 @@
         "to": "xmw5fxk8rg"
       }
     ],
-    "updated": "2026-11-15T21:52:56.844Z"
+    "updated": "2026-11-16T18:10:51.834Z"
   },
   {
     "id": "tournament-womens-35-2026",
