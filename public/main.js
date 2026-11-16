@@ -329,7 +329,7 @@ function renderProductCard(p) {
         : `<button class="btn btn-secondary" disabled>Sin archivo</button>`)
     : productLink
       ? `<button class="btn btn-dark" onclick="window.open('${escapeHtml(productLink)}','_blank','noopener,noreferrer')">Comprar</button>`
-      : `<button class="btn btn-dark" onclick="checkout('${p.id}')">Comprar</button>`;
+      : `<button class="btn btn-secondary" disabled>Sin venta</button>`;
   return `<article class="card book-card">
     ${p.image ? `<div class="book-cover"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy"></div>` : `<div class="book-cover">${escapeHtml(p.name).replace(" ", "<br>")}</div>`}
     <h3>${escapeHtml(p.name)}</h3>
