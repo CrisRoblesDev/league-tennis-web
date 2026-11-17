@@ -6,5 +6,13 @@
     "availability": "Viernes 7 pm founder park",
     "status": "open",
     "created": "2026-11-13T12:41:28.607Z"
+  },
+  {
+    "id": "challenge-2ea41567-18e9-411c-ab1d-3f2bab465d99",
+    "playerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
+    "creatorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "availability": "Tarde 9 pm",
+    "status": "open",
+    "created": "2026-11-17T21:00:50.888Z"
   }
 ]
