@@ -204,11 +204,11 @@
     "phone": null,
     "level": "4.0",
     "zone": "Aventura / Sunny Isles",
-    "role": "user",
+    "role": "member",
     "created": "2026-11-03T02:50:34.510Z",
-    "membershipActive": false,
+    "membershipActive": true,
     "temporary": true,
-    "nationality": null
+    "nationality": "Brasil"
   },
   {
     "id": "user-be1b251f-f2bc-4fc3-9b08-dcb16eb5788a",
