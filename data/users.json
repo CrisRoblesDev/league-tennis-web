@@ -228,12 +228,12 @@
     "name": "Joao figiwara",
     "email": "joaofugiwara@me.com",
     "password": "pbkdf2$100000$W2AuvRkapekyw_gKp1FbNQ$Rk-QoeirZORcOG8v7vPdnfV49zWuCHljzRjbNEe1NpQ",
-    "level": null,
-    "zone": null,
-    "role": "user",
+    "level": "4.0",
+    "zone": "Aventura / Sunny Isles",
+    "role": "member",
     "created": "2026-11-04T16:28:24.271Z",
-    "membershipActive": false,
-    "nationality": null,
+    "membershipActive": true,
+    "nationality": "Brasil",
     "phone": "7862821789"
   },
   {
