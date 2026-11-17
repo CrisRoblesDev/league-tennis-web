@@ -1371,7 +1371,7 @@ async function loadRanking(scope = rankingScope) {
   const tbody = document.getElementById("rankingBody");
   try {
     rankingData = wanted === "all"
-      ? players.slice()
+      ? await api("/api/players")
       : await api(`/api/players?ranking=${encodeURIComponent(wanted)}`);
   } catch (error) {
     rankingData = [];
