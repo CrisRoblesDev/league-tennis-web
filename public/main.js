@@ -2861,18 +2861,47 @@ async function loadProfileMatches() {
   const container = document.getElementById("profileMatchesList");
   if (!container || !currentUser) return;
   const player = players.find(p => p && p.userId === currentUser.id);
-  if (!player) {
-    container.innerHTML = '<p class="empty-note">Crea tu perfil de jugador para ver tus partidos asignados.</p>';
-    return;
-  }
   container.innerHTML = '<p class="empty-note">Cargando partidos…</p>';
   try {
-    const data = await api("/api/tournament");
-    const list = (data.tournaments || []).flatMap(t => {
+    const [legacyResult, referenceResult] = await Promise.allSettled([
+      api("/api/tournament"),
+      api("/api/tournaments")
+    ]);
+    if (legacyResult.status === "rejected" && referenceResult.status === "rejected") {
+      throw new Error(referenceResult.reason?.message || legacyResult.reason?.message || "No se pudieron cargar los partidos.");
+    }
+    const legacyData = legacyResult.status === "fulfilled" ? legacyResult.value : { tournaments: [] };
+    const referenceData = referenceResult.status === "fulfilled" ? referenceResult.value : { tournaments: [], users: [] };
+    const legacyList = player ? (legacyData.tournaments || []).flatMap(t => {
       const matches = (t.matches || []).filter(m =>
         m.playerAId === player.id || m.playerBId === player.id);
       return matches.map(m => ({ ...m, tournament: t.title || t.month || "Torneo" }));
+    }) : [];
+    const usersById = new Map((referenceData.users || []).map(user => [user.id, user.name]));
+    const referenceList = (referenceData.tournaments || []).flatMap(t => {
+      const stagesById = new Map((t.stages || []).map(stage => [stage.id, stage.name]));
+      const groupsById = new Map((t.groups || []).map(group => [group.id, group.name]));
+      const matches = (t.matches || []).filter(m =>
+        m.a === currentUser.id || m.b === currentUser.id);
+      return matches.map(m => {
+        const hasScore = Number.isInteger(m.sa) && Number.isInteger(m.sb) && m.sa !== m.sb;
+        const score = typeof m.score === "string" && m.score.trim()
+          ? m.score
+          : hasScore ? `${m.sa}-${m.sb}` : "";
+        return {
+          tournament: t.name || "Torneo",
+          status: t.status || "-",
+          round: stagesById.get(m.stageId) || groupsById.get(m.groupId) || "Partido",
+          playerAId: m.a,
+          playerBId: m.b,
+          playerAName: usersById.get(m.a) || "Por definir",
+          playerBName: usersById.get(m.b) || "Por definir",
+          winnerId: hasScore ? (m.sa > m.sb ? m.a : m.b) : null,
+          score
+        };
+      });
     });
+    const list = [...referenceList, ...legacyList];
     if (!list.length) {
       container.innerHTML = '<p class="empty-note">No tienes partidos asignados en ningún torneo.</p>';
       return;
