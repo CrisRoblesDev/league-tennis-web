@@ -44,7 +44,20 @@
       "user-e9b6d508-100b-4a74-810a-ed08b966b83c"
     ],
     "requests": [],
-    "matches": [],
+    "matches": [
+      {
+        "id": "xmwl7570m1",
+        "stageId": "xmwl6ki126",
+        "groupId": null,
+        "a": "user-c8b785f6-e933-4736-b352-e3c5132afe61",
+        "b": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+        "date": "2026-10-10T16:20",
+        "sa": null,
+        "sb": null,
+        "slot": null,
+        "cardNo": 1
+      }
+    ],
     "groupAssignments": {},
     "connections": []
   },
