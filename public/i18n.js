@@ -472,7 +472,22 @@
       "No se pudo guardar la configuración:": "לא ניתן לשמור את ההגדרות:",
       "No se pudo cargar la configuración:": "לא ניתן לטעון את ההגדרות:",
       "El cuadro se publicará cuando se programen los partidos.": "ההגרלה תפורסם כשהמשחקים יתוזמנו.",
-      "Por jugar": "טרם שוחק", "Cancelado": "בוטל"
+      "Por jugar": "טרם שוחק", "Cancelado": "בוטל",
+      "Encuentra tu partner": "Find your partner",
+      "Inscríbete al campeonato mensual y sigue jugando en Encuentra tu partner.": "Enter the monthly tournament and keep playing in Find your partner.",
+      "Aún no hay desafíos publicados. ¡Publica el primero y encuentra tu rival!": "No challenges published yet. Be the first to post and find an opponent!",
+      "Sin campeonatos disponibles": "No tournaments available",
+      "Próximamente": "Coming soon",
+      "Consulta los campeonatos disponibles en la liga.": "Browse the tournaments available in the league.",
+      "Ranking general": "General ranking",
+      "Tienda oficial": "Official shop",
+      "Ropa, accesorios y libros": "Clothing, accessories and books",
+      "Ir a la tienda": "Go to the shop",
+      "Reglamento & FAQ": "Rules & FAQ",
+      "Aventura Tennis League — Todo lo que necesitas saber para competir.": "Aventura Tennis League — Everything you need to know to compete.",
+      "¡Bienvenidos a nuestra comunidad de tenis en Miami! Conoce las reglas, modalidades y condiciones de participación.": "Welcome to our tennis community in Miami! Learn the rules, formats, and participation conditions.",
+      "LEAGUE MEMBER": "LEAGUE MEMBER",
+      "YOUR TENNIS. YOUR PROFILE. YOUR COMMUNITY.": "YOUR TENNIS. YOUR PROFILE. YOUR COMMUNITY."
     },
     ru: {
       "CAMPEONATOS": "ТУРНИРЫ", "CLASIFICACIÓN": "РЕЙТИНГ", "DESAFÍOS": "ВЫЗОВЫ",
