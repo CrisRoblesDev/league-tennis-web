@@ -822,10 +822,11 @@ async function loadPlayers() {
     players = await api("/api/players");
     renderRanking();
     updateAuthUI();
-    await Promise.all([loadResults(), loadChallenges()]);
+    await loadResults();
   } catch (error) {
     showToast(`No se pudo cargar el ranking: ${error.message}`);
   }
+  try { await loadChallenges(); } catch { /* no bloquear */ }
 }
 
 async function loadResults() {
@@ -1370,9 +1371,11 @@ async function loadRanking(scope = rankingScope) {
   rankingScope = wanted;
   const tbody = document.getElementById("rankingBody");
   try {
-    rankingData = wanted === "all"
+    const freshPlayers = wanted === "all"
       ? await api("/api/players")
       : await api(`/api/players?ranking=${encodeURIComponent(wanted)}`);
+    rankingData = freshPlayers;
+    if (wanted === "all") players = freshPlayers.slice();
   } catch (error) {
     rankingData = [];
     if (tbody) {
