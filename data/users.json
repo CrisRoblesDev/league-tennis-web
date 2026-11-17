@@ -371,7 +371,7 @@
     "name": "Luis Ureta",
     "email": "luis.ureta@temp.aventuratennisleague.com",
     "password": "pbkdf2$100000$QiBd82Y62HihL4pHmaT6mA$SjFtEnAJs9H4-0ki9hZpC2YVSAE3bqeVqPkB3SjWAQQ",
-    "role": "user",
+    "role": "member",
     "nationality": null,
     "created": "2026-11-06T19:37:11.124Z",
     "membershipActive": false,
