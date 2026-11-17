@@ -52,9 +52,9 @@
         "a": "user-c8b785f6-e933-4736-b352-e3c5132afe61",
         "b": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
         "date": "2026-10-10T16:20",
-        "sa": null,
-        "sb": null,
-        "slot": null,
+        "sa": 0,
+        "sb": 2,
+        "slot": 0,
         "cardNo": 1
       },
       {
