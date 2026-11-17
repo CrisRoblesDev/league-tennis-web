@@ -19,7 +19,7 @@ body { font-family: 'Inter', 'Helvetica Neue', system-ui, Arial, sans-serif; bac
 
 /* HEADER */
 .header { background: rgba(16,36,58,.95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--white); padding: 10px 4%; display: flex; align-items: center; justify-content: space-between; gap: 14px; position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 4px 18px rgba(0,0,0,0.18); flex-wrap: nowrap; }
-.hamburger { flex-shrink: 0; }
+.hamburger { display: none; flex-shrink: 0; }
 .brand { display: flex; flex-direction: row; align-items: center; gap: 11px; min-width: 0; flex: 1 1 auto; }
 .brand-logo { display: block; width: 40px; height: 40px; flex: 0 0 40px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 10px; object-fit: contain; background: transparent; padding: 2px; box-shadow: none; }
 .brand-copy { display: flex; min-width: 0; flex-direction: column; gap: 0; }
@@ -44,8 +44,8 @@ body { font-family: 'Inter', 'Helvetica Neue', system-ui, Arial, sans-serif; bac
 .payment-return-notice small { margin-inline-start: auto; color: var(--muted); overflow-wrap: anywhere; }
 .payment-return-notice.is-error { border-color: #efc5bf; background: #fff5f3; color: #8e3028; }
 .payment-return-notice.is-info { border-color: #cbd9e6; background: #f1f6fa; color: var(--navy); }
-.header-actions #authButtons .nav-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.6); flex: 0 0 34px; }
-.header-actions #authButtons .nav-avatar--initials { display: grid; place-items: center; background: var(--green); color: var(--navy); font-weight: 900; font-size: 14px; }
+#authButtons .nav-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.6); flex: 0 0 34px; }
+#authButtons .nav-avatar--initials { display: grid; place-items: center; background: var(--green); color: var(--navy); font-weight: 900; font-size: 14px; }
 .hamburger span { display: block; width: 24px; height: 2px; background: var(--white); border-radius: 2px; }
 
 /* BUTTONS */
@@ -591,8 +591,8 @@ form select[multiple] { min-height: 120px; }
 .admin-page .header { position: sticky; top: 0; z-index: 100; }
 .admin-brand { text-decoration: none; color: #fff; flex: 0 0 auto; min-width: 0; max-width: 220px; }
 .admin-brand .brand-logo { width: 40px !important; height: 40px !important; max-width: 40px !important; max-height: 40px !important; }
-.header-actions #authButtons .nav-avatar { width: 34px !important; height: 34px !important; max-width: 34px !important; max-height: 34px !important; }
-.header-actions #authButtons .nav-avatar--initials { width: 34px !important; height: 34px !important; max-width: 34px !important; max-height: 34px !important; font-size: 14px !important; }
+#authButtons .nav-avatar { width: 34px !important; height: 34px !important; max-width: 34px !important; max-height: 34px !important; }
+#authButtons .nav-avatar--initials { width: 34px !important; height: 34px !important; max-width: 34px !important; max-height: 34px !important; font-size: 14px !important; }
 .admin-header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
 .admin-header-actions #authButtons { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
 .admin-header-actions .btn { white-space: nowrap; }
