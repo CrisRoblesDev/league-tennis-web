@@ -332,12 +332,12 @@
     "name": "Simome matamalla",
     "email": "simonefranco2007@gmail.com",
     "password": "pbkdf2$100000$1eYD4fvBUMVK_9yj0AHLbQ$GRUv_kUwfU65vjcrkXPR0XJGIMcXm2WVxbxmQP-mJSU",
-    "level": null,
-    "zone": null,
-    "role": "user",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "role": "member",
     "created": "2026-11-04T16:28:24.429Z",
     "membershipActive": false,
-    "nationality": null,
+    "nationality": "Brasil",
     "phone": null
   },
   {
