@@ -68,6 +68,18 @@
         "sb": null,
         "slot": null,
         "cardNo": 2
+      },
+      {
+        "id": "xmwl768i03",
+        "stageId": "xmwl6ki126",
+        "groupId": null,
+        "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
+        "b": "user-9b9b2373-bf4b-47fc-9857-8afd9f3efef8",
+        "date": "2026-10-16T16:21",
+        "sa": null,
+        "sb": null,
+        "slot": null,
+        "cardNo": 3
       }
     ],
     "groupAssignments": {},
