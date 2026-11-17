@@ -2716,6 +2716,7 @@ async function deleteAdminChallenge(challengeId) {
 
 // ============ UI HELPERS ============
 function openModal(id) {
+  closeNavMenu();
   document.getElementById(id).classList.add("open");
   document.body.style.overflow = "hidden";
 }
