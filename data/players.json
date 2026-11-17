@@ -73,18 +73,6 @@
     "created": "2026-11-03T02:50:34.510Z"
   },
   {
-    "id": "player-796d1776-6eb6-42ba-9a11-b1c110109485",
-    "userId": "user-ce4c01a9-fa20-4033-9c47-884d3a754602",
-    "name": "Alison Friedman",
-    "level": "3.5",
-    "zone": "Aventura / Sunny Isles",
-    "category": "singles",
-    "gender": "mujeres",
-    "matches": 0,
-    "points": 0,
-    "created": "2026-11-03T02:50:34.510Z"
-  },
-  {
     "id": "player-76298acf-664b-4115-a7ab-b07211d56106",
     "userId": "user-56b60b3d-8236-46d5-aaa2-542d5ca0586b",
     "name": "Laurie Milgrim",
@@ -372,12 +360,12 @@
     "userId": "user-069497f2-7431-41c5-ae25-01121d8dfa17",
     "name": "Kelly ruller",
     "level": "3.0",
-    "zone": "",
+    "zone": "Aventura / Sunny Isles",
     "matches": 0,
     "points": 0,
     "manualPoints": 0,
     "category": "singles",
-    "gender": "hombres",
+    "gender": "mujeres",
     "created": "2026-11-13T03:31:39.678Z"
   },
   {
@@ -385,12 +373,12 @@
     "userId": "user-d09c35f2-579a-4fac-bdb4-18fb5369ff53",
     "name": "Anastasia filipova",
     "level": "3.0",
-    "zone": "",
+    "zone": "Aventura / Sunny Isles",
     "matches": 0,
     "points": 0,
     "manualPoints": 0,
     "category": "singles",
-    "gender": "hombres",
+    "gender": "mujeres",
     "created": "2026-11-13T03:31:39.678Z"
   },
   {
@@ -416,7 +404,7 @@
     "points": 0,
     "manualPoints": 0,
     "category": "singles",
-    "gender": "hombres",
+    "gender": "mujeres",
     "created": "2026-11-13T19:22:58.469Z"
   },
   {
