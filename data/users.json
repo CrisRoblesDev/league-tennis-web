@@ -280,12 +280,12 @@
     "name": "Rodrigo perez",
     "email": "rdjsscc@icloud.com",
     "password": "pbkdf2$100000$AeHeryGT48JyXmh47rTHwA$AUVjVxDs3OBw5ab43wVtbzu7s_AQgcYBYaltarAbMy4",
-    "level": null,
-    "zone": null,
-    "role": "user",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "role": "member",
     "created": "2026-11-04T16:28:24.362Z",
     "membershipActive": false,
-    "nationality": null,
+    "nationality": "Chile",
     "phone": null
   },
   {
