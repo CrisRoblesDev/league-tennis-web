@@ -425,10 +425,10 @@
     "email": "nicolegi2001@hotmail.com",
     "password": "pbkdf2$100000$KtGOR8OLLivOgnD4iuNIvQ$kl5_5XaYGB2vxc86_6SkwWLkt6bJG_H-yvehl5Vlfec",
     "phone": "+13059272221",
-    "level": "4.0",
+    "level": "3.5",
     "zone": "Aventura / Sunny Isles",
     "nationality": "Argentina",
-    "role": "user",
+    "role": "member",
     "created": "2026-11-18T20:17:59.029Z",
     "membershipActive": false
   },
