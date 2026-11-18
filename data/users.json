@@ -227,12 +227,12 @@
     "name": "Diego weisvein",
     "email": "diegoweisvein@gmail.com",
     "password": "pbkdf2$100000$QRhQoeOmG6ZxM5aIzNUIJw$oXwjf_lEkOhfWd03VvZDl1F4BZuD7WkGDdXHbTXIqJ4",
-    "level": null,
-    "zone": null,
-    "role": "user",
+    "level": "4.0",
+    "zone": "Aventura / Sunny Isles",
+    "role": "member",
     "created": "2026-11-04T16:28:24.294Z",
-    "membershipActive": false,
-    "nationality": null,
+    "membershipActive": true,
+    "nationality": "Argentina",
     "phone": null
   },
   {
