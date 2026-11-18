@@ -281,9 +281,9 @@
         "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
         "b": "user-c214871c-3e87-483c-864c-d7042443fbbc",
         "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
+        "sa": 1,
+        "sb": 2,
+        "score": "6-3, 2-6, 10-5",
         "slot": 0,
         "cardNo": 1
       },
@@ -437,9 +437,9 @@
         "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
         "b": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
         "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
+        "sa": 2,
+        "sb": 1,
+        "score": "3-6, 6-3, 11-9",
         "slot": 4,
         "cardNo": 13
       },
@@ -502,9 +502,9 @@
         "a": "user-d1f35a4a-b9c6-4b1c-a9d9-3de3b06fe82d",
         "b": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
         "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
+        "sa": 2,
+        "sb": 1,
+        "score": "6-3, 3-6, 11-9",
         "slot": 5,
         "cardNo": 18
       },
@@ -580,9 +580,9 @@
         "a": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
         "b": "user-f2c616c5-cb34-417a-9696-e131af91c372",
         "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
+        "sa": 2,
+        "sb": 0,
+        "score": "6-2, 6-4",
         "slot": 8,
         "cardNo": 24
       },
@@ -719,7 +719,7 @@
         "to": "xmwmfnvkn14"
       }
     ],
-    "updated": "2026-11-18T18:56:56.649Z"
+    "updated": "2026-11-18T19:05:54.908Z"
   },
   {
     "id": "tournament-womens-35-2026",
