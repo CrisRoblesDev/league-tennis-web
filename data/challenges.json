@@ -17,13 +17,5 @@
     "availability": "Night 9 pm saturday, Wednesday",
     "status": "open",
     "created": "2026-11-18T03:38:48.277Z"
-  },
-  {
-    "id": "challenge-cc839cdc-c179-4037-bf7d-8a7775bfa9ce",
-    "playerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
-    "creatorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
-    "availability": "Night 9 pm",
-    "status": "open",
-    "created": "2026-11-18T23:13:17.404Z"
   }
 ]
