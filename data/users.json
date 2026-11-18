@@ -419,5 +419,18 @@
     "phone": "(786) 532-3163",
     "photo": "/api/uploads/1794540561901-profile-user-f08feace-5626-4a93-bc35-3c49498090e9.jpg",
     "country": "Otro"
+  },
+  {
+    "id": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+    "name": "Roberto Estrugo",
+    "email": "restrugo@gmail.com",
+    "password": "pbkdf2$100000$5ueYXuYUKsvAyeapznCu_Q$9HL-OVKpRUcwrSkzj9k_Z2URkCVGhp75uelpqN8AjvQ",
+    "phone": "19174955376",
+    "level": "4.0",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "USA",
+    "role": "user",
+    "created": "2026-11-18T01:19:54.135Z",
+    "membershipActive": false
   }
 ]
