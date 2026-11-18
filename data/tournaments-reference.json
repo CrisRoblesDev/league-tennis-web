@@ -856,10 +856,11 @@
         "a": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
         "b": "user-56b60b3d-8236-46d5-aaa2-542d5ca0586b",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 0,
+        "sb": 2,
         "slot": 0,
-        "cardNo": 1
+        "cardNo": 1,
+        "score": "6-0, 6-3"
       },
       {
         "id": "xmw5ih9kx4",
@@ -908,6 +909,6 @@
       "user-f3607eec-25f4-4775-a46e-bcdc45be58f0": "xmw5ibchb1"
     },
     "connections": [],
-    "updated": "2026-11-18T03:11:07.932Z"
+    "updated": "2026-11-18T03:21:15.067Z"
   }
 ]
