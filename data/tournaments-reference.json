@@ -267,7 +267,6 @@
       "user-d1f35a4a-b9c6-4b1c-a9d9-3de3b06fe82d",
       "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
       "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
-      "user-0243ad0c-dc30-48de-8c76-366be2d7192a",
       "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
       "user-2f60c373-73b3-43d9-a3ff-fa923487c313",
       "user-f2c616c5-cb34-417a-9696-e131af91c372"
@@ -284,8 +283,7 @@
         "sa": 1,
         "sb": 2,
         "slot": 11,
-        "cardNo": 1,
-        "score": "3-6, 6-2, 10-5"
+        "cardNo": 1
       },
       {
         "id": "xmw5c6g1ng",
@@ -297,8 +295,7 @@
         "sa": 2,
         "sb": 0,
         "slot": 1,
-        "cardNo": 2,
-        "score": "6-0, 6-0"
+        "cardNo": 2
       },
       {
         "id": "xmw5c6y38h",
@@ -310,8 +307,7 @@
         "sa": 2,
         "sb": 0,
         "slot": 0,
-        "cardNo": 3,
-        "score": "6-0, 6-0"
+        "cardNo": 3
       },
       {
         "id": "xmw5c7vvqi",
@@ -431,8 +427,7 @@
         "sa": 2,
         "sb": 0,
         "slot": 4,
-        "cardNo": 13,
-        "score": "6-2, 7-6"
+        "cardNo": 13
       },
       {
         "id": "xmw5d3a2xa",
@@ -456,8 +451,7 @@
         "sa": 2,
         "sb": 0,
         "slot": 4,
-        "cardNo": 15,
-        "score": "6-0, 6-1"
+        "cardNo": 15
       },
       {
         "id": "xmw5d552ec",
@@ -481,8 +475,7 @@
         "sa": 0,
         "sb": 2,
         "slot": 4,
-        "cardNo": 17,
-        "score": "6-3, 6-3"
+        "cardNo": 17
       },
       {
         "id": "xmw5dh38n2",
@@ -494,21 +487,7 @@
         "sa": 2,
         "sb": 1,
         "slot": 5,
-        "cardNo": 18,
-        "score": "6-3, 3-6, 11-9"
-      },
-      {
-        "id": "xmw5ee63a1",
-        "stageId": "xmw5bts432",
-        "groupId": null,
-        "a": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
-        "b": "user-0243ad0c-dc30-48de-8c76-366be2d7192a",
-        "date": "2026-11-08T06:31",
-        "sa": 1,
-        "sb": 2,
-        "slot": 10,
-        "cardNo": 19,
-        "score": "0-6, 6-3, 6-2"
+        "cardNo": 18
       },
       {
         "id": "xmw5eer992",
@@ -520,8 +499,7 @@
         "sa": 0,
         "sb": 2,
         "slot": 7,
-        "cardNo": 20,
-        "score": "6-0, 6-0"
+        "cardNo": 20
       },
       {
         "id": "xmw5efngu3",
@@ -545,8 +523,7 @@
         "sa": 2,
         "sb": 0,
         "slot": 6,
-        "cardNo": 22,
-        "score": "6-0, 6-0"
+        "cardNo": 22
       },
       {
         "id": "xmw5egt9h5",
@@ -561,19 +538,6 @@
         "cardNo": 23
       },
       {
-        "id": "xmw5eh4b96",
-        "stageId": "xmw5bttgr3",
-        "groupId": null,
-        "a": "user-0243ad0c-dc30-48de-8c76-366be2d7192a",
-        "b": "user-f2c616c5-cb34-417a-9696-e131af91c372",
-        "date": "",
-        "sa": 2,
-        "sb": 0,
-        "slot": 8,
-        "cardNo": 24,
-        "score": "6-2, 6-4"
-      },
-      {
         "id": "xmw5ehpkq7",
         "stageId": "xmw5bu0b75",
         "groupId": null,
@@ -584,19 +548,6 @@
         "sb": null,
         "slot": 6,
         "cardNo": 25
-      },
-      {
-        "id": "xmw5ei2yz8",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-0243ad0c-dc30-48de-8c76-366be2d7192a",
-        "b": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
-        "date": "",
-        "sa": 2,
-        "sb": 0,
-        "slot": 7,
-        "cardNo": 26,
-        "score": "6-0, 6-0"
       },
       {
         "id": "xmw5eiebg9",
@@ -709,31 +660,18 @@
       "user-d1f35a4a-b9c6-4b1c-a9d9-3de3b06fe82d": "xmw5bzegxd",
       "user-b6fa3c18-dff4-458b-947d-a86cc9dba534": "xmw5bzegxd",
       "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf": "xmw5bzkage",
-      "user-0243ad0c-dc30-48de-8c76-366be2d7192a": "xmw5bzkage",
       "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac": "xmw5bzkage",
       "user-2f60c373-73b3-43d9-a3ff-fa923487c313": "xmw5bzkage",
       "user-f2c616c5-cb34-417a-9696-e131af91c372": "xmw5bzkage"
     },
     "connections": [
       {
-        "from": "xmw5ee63a1",
-        "to": "xmw5egaq44"
-      },
-      {
         "from": "xmw5eer992",
         "to": "xmw5egt9h5"
       },
       {
         "from": "xmw5efngu3",
-        "to": "xmw5eh4b96"
-      },
-      {
-        "from": "xmw5efngu3",
         "to": "xmw5egaq44"
-      },
-      {
-        "from": "xmw5ee63a1",
-        "to": "xmw5eh4b96"
       },
       {
         "from": "xmw5c5x6tf",
@@ -788,14 +726,6 @@
         "to": "xmw5eiebg9"
       },
       {
-        "from": "xmw5eh4b96",
-        "to": "xmw5ehpkq7"
-      },
-      {
-        "from": "xmw5egt9h5",
-        "to": "xmw5ei2yz8"
-      },
-      {
         "from": "xmw5cmm3a1",
         "to": "xmw5eimoza"
       },
@@ -821,10 +751,6 @@
       },
       {
         "from": "xmw5ehpkq7",
-        "to": "xmw5fwppwd"
-      },
-      {
-        "from": "xmw5ei2yz8",
         "to": "xmw5fwppwd"
       },
       {
@@ -855,8 +781,7 @@
         "from": "xmw5fxcnvf",
         "to": "xmw5fxk8rg"
       }
-    ],
-    "updated": "2026-11-18T03:03:38.188Z"
+    ]
   },
   {
     "id": "tournament-womens-35-2026",
