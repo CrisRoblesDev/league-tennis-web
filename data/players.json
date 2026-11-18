@@ -358,5 +358,20 @@
     "points": 0,
     "created": "2026-11-18T19:58:41.496Z",
     "manualPoints": 7
+  },
+  {
+    "id": "player-04bd9057-7162-479f-b96b-25abb71f80e1",
+    "userId": "user-f2301a9c-bae0-4aba-8c87-c9e193f05042",
+    "name": "Nicole Gitter",
+    "level": "4.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-18T22:33:15.117Z"
   }
 ]
