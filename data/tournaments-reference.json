@@ -203,11 +203,6 @@
         "id": "xmw5bubzw9",
         "name": "SEMIFINAL",
         "kind": "bracket"
-      },
-      {
-        "id": "xmw5bx0p5a",
-        "name": "FINAL",
-        "kind": "bracket"
       }
     ],
     "groups": [
@@ -274,19 +269,6 @@
         "score": "",
         "slot": 1,
         "cardNo": 33
-      },
-      {
-        "id": "xmw5fxk8rg",
-        "stageId": "xmw5bx0p5a",
-        "groupId": null,
-        "a": null,
-        "b": null,
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 0,
-        "cardNo": 34
       }
     ],
     "groupAssignments": {
@@ -308,16 +290,7 @@
       "user-f2c616c5-cb34-417a-9696-e131af91c372": "xmw5bzkage",
       "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5": "xmw5bzkage"
     },
-    "connections": [
-      {
-        "from": "xmw5fx5yte",
-        "to": "xmw5fxk8rg"
-      },
-      {
-        "from": "xmw5fxcnvf",
-        "to": "xmw5fxk8rg"
-      }
-    ]
+    "connections": []
   },
   {
     "id": "tournament-womens-35-2026",
