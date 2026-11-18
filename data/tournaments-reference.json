@@ -283,6 +283,7 @@
         "date": "",
         "sa": 1,
         "sb": 2,
+        "score": "",
         "slot": 11,
         "cardNo": 1
       },
@@ -295,6 +296,7 @@
         "date": "",
         "sa": 2,
         "sb": 0,
+        "score": "",
         "slot": 1,
         "cardNo": 2
       },
@@ -307,6 +309,7 @@
         "date": "",
         "sa": 2,
         "sb": 0,
+        "score": "",
         "slot": 0,
         "cardNo": 3
       },
@@ -319,6 +322,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 1,
         "cardNo": 4
       },
@@ -331,6 +335,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 0,
         "cardNo": 5
       },
@@ -343,6 +348,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 1,
         "cardNo": 6
       },
@@ -355,6 +361,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 2,
         "cardNo": 7
       },
@@ -367,6 +374,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 3,
         "cardNo": 8
       },
@@ -379,6 +387,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 2,
         "cardNo": 9
       },
@@ -391,6 +400,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 3,
         "cardNo": 10
       },
@@ -403,6 +413,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 2,
         "cardNo": 11
       },
@@ -415,6 +426,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 3,
         "cardNo": 12
       },
@@ -427,6 +439,7 @@
         "date": "",
         "sa": 2,
         "sb": 0,
+        "score": "",
         "slot": 4,
         "cardNo": 13
       },
@@ -439,6 +452,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 5,
         "cardNo": 14
       },
@@ -451,6 +465,7 @@
         "date": "",
         "sa": 2,
         "sb": 0,
+        "score": "",
         "slot": 4,
         "cardNo": 15
       },
@@ -463,6 +478,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 5,
         "cardNo": 16
       },
@@ -475,6 +491,7 @@
         "date": "",
         "sa": 0,
         "sb": 2,
+        "score": "",
         "slot": 4,
         "cardNo": 17
       },
@@ -487,6 +504,7 @@
         "date": "",
         "sa": 2,
         "sb": 1,
+        "score": "",
         "slot": 5,
         "cardNo": 18
       },
@@ -499,6 +517,7 @@
         "date": "",
         "sa": 0,
         "sb": 2,
+        "score": "",
         "slot": 7,
         "cardNo": 20
       },
@@ -511,6 +530,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 8,
         "cardNo": 21
       },
@@ -523,6 +543,7 @@
         "date": "",
         "sa": 2,
         "sb": 0,
+        "score": "",
         "slot": 6,
         "cardNo": 22
       },
@@ -535,6 +556,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 7,
         "cardNo": 23
       },
@@ -547,6 +569,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 6,
         "cardNo": 25
       },
@@ -559,6 +582,7 @@
         "date": "",
         "sa": 2,
         "sb": 0,
+        "score": "",
         "slot": 8,
         "cardNo": 27
       },
@@ -571,6 +595,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 0,
         "cardNo": 28
       },
@@ -583,6 +608,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 1,
         "cardNo": 29
       },
@@ -595,6 +621,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 2,
         "cardNo": 30
       },
@@ -607,6 +634,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 3,
         "cardNo": 31
       },
@@ -619,6 +647,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 0,
         "cardNo": 32
       },
@@ -631,6 +660,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 1,
         "cardNo": 33
       },
@@ -643,6 +673,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 0,
         "cardNo": 34
       },
@@ -655,6 +686,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 12,
         "cardNo": 35
       },
@@ -667,6 +699,7 @@
         "date": "",
         "sa": 2,
         "sb": 0,
+        "score": "",
         "slot": 8,
         "cardNo": 36
       },
@@ -679,6 +712,7 @@
         "date": "",
         "sa": null,
         "sb": null,
+        "score": "",
         "slot": 9,
         "cardNo": 37
       }
@@ -699,8 +733,7 @@
       "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf": "xmw5bzkage",
       "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac": "xmw5bzkage",
       "user-2f60c373-73b3-43d9-a3ff-fa923487c313": "xmw5bzkage",
-      "user-f2c616c5-cb34-417a-9696-e131af91c372": "xmw5bzkage",
-      "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5": "xmw5bzkage"
+      "user-f2c616c5-cb34-417a-9696-e131af91c372": "xmw5bzkage"
     },
     "connections": [
       {
