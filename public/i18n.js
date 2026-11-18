@@ -255,7 +255,13 @@
       "Aventura Tennis League — Todo lo que necesitas saber para competir.": "Aventura Tennis League — Everything you need to know to compete.",
       "¡Bienvenidos a nuestra comunidad de tenis en Miami! Conoce las reglas, modalidades y condiciones de participación.": "Welcome to our tennis community in Miami! Learn the rules, formats, and participation conditions.",
       "LEAGUE MEMBER": "LEAGUE MEMBER",
-      "YOUR TENNIS. YOUR PROFILE. YOUR COMMUNITY.": "YOUR TENNIS. YOUR PROFILE. YOUR COMMUNITY."
+      "YOUR TENNIS. YOUR PROFILE. YOUR COMMUNITY.": "YOUR TENNIS. YOUR PROFILE. YOUR COMMUNITY.",
+      "no definida": "not set", "Resultado": "Result", "Resultado:": "Result:", "Fecha:": "Date:",
+      "Resultado pendiente": "Result pending", "Seleccionar tarjeta del main draw": "Select a MAIN DRAW card",
+      "Seleccionar torneo": "Select tournament", "No hay tarjetas en el main draw": "No cards in the main draw",
+      "Selecciona una tarjeta del MAIN DRAW.": "Select a MAIN DRAW card.",
+      "Selecciona una tarjeta del MAIN DRAW para registrar el resultado.": "Select a MAIN DRAW card to register the result.",
+      "Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.": "Select a MAIN DRAW card with both players."
     },
     ruExtra: {
       "Idioma": "Язык", "MIAMI · LIGA DE TENIS": "МАЙАМИ · ТЕННИСНАЯ ЛИГА",
@@ -600,7 +606,13 @@
       "ENCUENTRA TU PARTNER": "НАЙДИ СВОЕГО ПАРТНЁРА",
       "Eliminar torneo": "Удалить турнир",
       "Se eliminará el torneo y toda su información. Esta acción no se puede deshacer.": "Турнир и вся его информация будут удалены. Это действие нельзя отменить.",
-      "Aceptar": "Принять"
+      "Aceptar": "Принять",
+      "no definida": "не определена", "Resultado": "Результат", "Resultado:": "Результат:", "Fecha:": "Дата:",
+      "Resultado pendiente": "Результат ожидается", "Seleccionar tarjeta del main draw": "Выберите карточку MAIN DRAW",
+      "Seleccionar torneo": "Выберите турнир", "No hay tarjetas en el main draw": "Нет карточек в основной сетке",
+      "Selecciona una tarjeta del MAIN DRAW.": "Выберите карточку MAIN DRAW.",
+      "Selecciona una tarjeta del MAIN DRAW para registrar el resultado.": "Выберите карточку MAIN DRAW для регистрации результата.",
+      "Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.": "Выберите карточку MAIN DRAW с двумя игроками."
     },
     he: {
       "CAMPEONATOS": "טורנירים", "CLASIFICACIÓN": "דירוג", "DESAFÍOS": "אתגרים",
@@ -711,7 +723,13 @@
       "ENCUENTRA TU PARTNER": "מצא את השותף שלך",
       "Eliminar torneo": "מחיקת טורניר",
       "Se eliminará el torneo y toda su información. Esta acción no se puede deshacer.": "הטורניר וכל המידע שלו יימחקו. לא ניתן לבטל פעולה זו.",
-      "Aceptar": "אישור"
+      "Aceptar": "אישור",
+      "no definida": "לא הוגדר", "Resultado": "תוצאה", "Resultado:": "תוצאה:", "Fecha:": "תאריך:",
+      "Resultado pendiente": "תוצאה ממתינה", "Seleccionar tarjeta del main draw": "בחר כרטיס MAIN DRAW",
+      "Seleccionar torneo": "בחר טורניר", "No hay tarjetas en el main draw": "אין כרטיסים ב-main draw",
+      "Selecciona una tarjeta del MAIN DRAW.": "בחר כרטיס MAIN DRAW.",
+      "Selecciona una tarjeta del MAIN DRAW para registrar el resultado.": "בחר כרטיס MAIN DRAW כדי לרשום תוצאה.",
+      "Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.": "בחר כרטיס MAIN DRAW עם שני שחקנים."
     }
   };
 

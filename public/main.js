@@ -900,116 +900,166 @@ function tournamentLabel(tournament) {
   return tournament.name || tournament.title || tournament.month || "Torneo";
 }
 
+// result-card-helpers:start
+function drawCardEntries(tournament) {
+  const stages = Array.isArray(tournament?.stages) ? tournament.stages : [];
+  const groups = Array.isArray(tournament?.groups) ? tournament.groups : [];
+  const stageIndex = new Map(stages.map((stage, index) => [stage.id, index]));
+  const groupIndex = new Map(groups.map((group, index) => [group.id, index]));
+  return (Array.isArray(tournament?.matches) ? tournament.matches : [])
+    .map((match, order) => {
+      if (!match || !match.a || !match.b) return null;
+      if (!match.groupId && (match.slot === null || match.slot === undefined)) return null;
+      const stage = stages.find(item => item.id === match.stageId) || { id: match.stageId, name: match.stageId || "Etapa" };
+      const group = match.groupId
+        ? (groups.find(item => item.id === match.groupId) || { id: match.groupId, name: match.groupId })
+        : null;
+      return {
+        match,
+        stage,
+        group,
+        order: [
+          stageIndex.has(stage.id) ? stageIndex.get(stage.id) : stages.length,
+          group ? (groupIndex.has(group.id) ? groupIndex.get(group.id) : groups.length) : groups.length,
+          order
+        ]
+      };
+    })
+    .filter(Boolean)
+    .sort((left, right) => left.order[0] - right.order[0] || left.order[1] - right.order[1] || left.order[2] - right.order[2])
+    .map(({ match, stage, group }) => ({ match, stage, group }));
+}
+
+function resolveDrawSides(match, userList = resultUsers, playerList = players) {
+  const side = id => {
+    if (!id) return { id: "", name: "Por definir" };
+    const profile = (playerList || []).find(player => player.id === id || player.userId === id);
+    if (profile) return { id: profile.id, name: profile.name || "Por definir" };
+    const user = (userList || []).find(item => item.id === id);
+    return { id: user ? user.id : id, name: (user && (user.name || user.email)) || "Por definir" };
+  };
+  const a = side(match?.a ?? match?.playerAId);
+  const b = side(match?.b ?? match?.playerBId);
+  return { aId: a.id, bId: b.id, aName: a.name, bName: b.name };
+}
+
+function resultLabelForCard(match, userList = resultUsers, playerList = players) {
+  const sides = resolveDrawSides(match, userList, playerList);
+  const noDate = typeof translate === "function" ? translate("no definida") : "no definida";
+  const pending = typeof translate === "function" ? translate("Resultado pendiente") : "Resultado pendiente";
+  const score = String(match?.score || "").trim();
+  const result = score || (match?.sa != null && match?.sb != null && match.sa !== match.sb
+    ? `${match.sa}-${match.sb}`
+    : pending);
+  return `#${match?.cardNo ?? "?"} · ${sides.aName} vs ${sides.bName} · ${formDate(match?.date) || noDate} · ${result}`;
+}
+
+function editorSetsForCard(match) {
+  const sets = window.TennisScore?.parseScoreString(match?.score || "");
+  if (!Array.isArray(sets) || !sets.length) return [];
+  return match?.sb > match?.sa ? sets.map(([setA, setB]) => [setB, setA]) : sets;
+}
+
+function formDate(value) {
+  return String(value || "").slice(0, 10);
+}
+// result-card-helpers:end
+
 // Deja lista una cascada torneo → partido → jugadores automáticos.
-// config: { tournamentSelect, matchSelect, nameA, nameB, manualWrap, manualA, manualB,
-//           hiddenWinner, hiddenLoser, onPlayers({playerAId, playerBId, playerAName, playerBName, match, tournament}) }
-// Devuelve { setTournaments(list), applyMatch(matchId) }.
+// config: { tournamentSelect, matchSelect, nameA, nameB, dateInput,
+//           hiddenWinner, hiddenLoser, onPlayers(payload | null) }
+// Devuelve { setTournaments({tournaments, users}), applyMatch(matchId), selectTournament(id) }.
 function setupResultCascade(config) {
   const tournamentSelect = config.tournamentSelect;
   const matchSelect = config.matchSelect;
   let tournamentsData = [];
   if (!tournamentSelect || !matchSelect) return { setTournaments() {}, applyMatch() {} };
 
-  // Devuelve un nombre legible de etapa/ronda para un partido.
-  // Prioridad: match.round (nombre real de ronda) → match.stage → match.etapa →
-  // nombre de stage desde tournament.stages → etiquetas conocidas de stageId → "Partido".
-  function stageLabel(match, tournament) {
-    if (match.round && String(match.round).trim()) return String(match.round).trim();
-    if (match.stage && String(match.stage).trim()) return String(match.stage).trim();
-    if (match.etapa && String(match.etapa).trim()) return String(match.etapa).trim();
-    if (match.stageId && tournament) {
-      const stage = Array.isArray(tournament.stages) ? tournament.stages.find(s => s.id === match.stageId) : null;
-      if (stage && stage.name) return stage.name;
-      const known = { groups: "Fase de grupos", playoff: "Eliminatorias", knockout: "Cuadro", final: "Final" };
-      if (known[match.stageId]) return known[match.stageId];
-      return match.stageId;
-    }
-    return "Partido";
-  }
-
-  function normalizedMatches(tournament) {
-    return (tournament.matches || []).map(match => {
-      const resolved = window.TennisScore.resolvePlayers(match, resultPlayerMaps());
-      // Resolver jugador A: players (perfil, tiene playerId y userId) o resultUsers (cuenta, tiene id y name).
-      const playerA = players.find(p => p.id === match.playerAId || p.userId === match.a || p.userId === match.playerAId);
-      const userA = resultUsers.find(u => u.id === match.a || u.id === match.playerAId);
-      // Resolver jugador B.
-      const playerB = players.find(p => p.id === match.playerBId || p.userId === match.b || p.userId === match.playerBId);
-      const userB = resultUsers.find(u => u.id === match.b || u.id === match.playerBId);
-      // Prioridad de nombres: admin API ya resueltos → players → resultUsers → resolvePlayers → fallback.
-      const playerAName = match.playerAName || (playerA && playerA.name) || (userA && userA.name) || resolved.playerAName || "Jugador A";
-      const playerBName = match.playerBName || (playerB && playerB.name) || (userB && userB.name) || resolved.playerBName || "Jugador B";
-      // playerAId/playerBId: preferir playerId (perfil). Si no existe perfil para el
-      // participante (torneos de referencia), usar el userId como identificador para
-      // que el backend pueda auto-crear el perfil al guardar el resultado.
-      const playerAId = (playerA && playerA.id) || resolved.playerAId || match.playerAId || match.a || null;
-      const playerBId = (playerB && playerB.id) || resolved.playerBId || match.playerBId || match.b || null;
-      return { match, resolved: { playerAId, playerBId, playerAName, playerBName, match, tournament } };
-    });
-  }
-
-  function playerOptions() {
-    return players.map(player => {
-      const categoryLabel = CATEGORY_LABELS[player.category || "singles"] || "Singles";
-      return `<option value="${escapeHtml(player.id)}">${escapeHtml(player.name)} · ${escapeHtml(player.level)} · ${escapeHtml(categoryLabel)}</option>`;
-    }).join("");
-  }
-
   function applyPlayers(payload) {
     if (config.nameA) config.nameA.textContent = payload ? payload.playerAName : "—";
     if (config.nameB) config.nameB.textContent = payload ? payload.playerBName : "—";
     if (config.hiddenWinner) config.hiddenWinner.value = payload ? payload.playerAId : "";
     if (config.hiddenLoser) config.hiddenLoser.value = payload ? payload.playerBId : "";
-    // Los jugadores se colocan automáticamente al elegir el partido.
-    // No hay selección manual de Jugador A / Jugador B.
-    if (config.manualWrap) config.manualWrap.style.display = "none";
-    if (config.manualA) config.manualA.disabled = true;
-    if (config.manualB) config.manualB.disabled = true;
-    if (payload && config.onPlayers) config.onPlayers(payload);
+    if (config.onPlayers) config.onPlayers(payload || null);
   }
 
   function applyMatch(matchId, tournamentId) {
     if (!matchId) { applyPlayers(null); return; }
     const tournament = tournamentsData.find(item => item.id === (tournamentId || tournamentSelect.value));
-    const item = tournament ? normalizedMatches(tournament).find(entry => String(entry.match.id) === String(matchId)) : null;
-    if (!item) { applyPlayers(null); return; }
-    const resolved = item.resolved;
-    applyPlayers({ playerAId: resolved.playerAId, playerBId: resolved.playerBId, playerAName: resolved.playerAName, playerBName: resolved.playerBName, match: item.match, tournament });
+    const entry = tournament
+      ? drawCardEntries(tournament).find(item => String(item.match.id) === String(matchId))
+      : null;
+    if (!entry) { applyPlayers(null); return; }
+    const sides = resolveDrawSides(entry.match);
+    const playedAt = formDate(entry.match.date);
+    if (config.dateInput && playedAt) config.dateInput.value = playedAt;
+    applyPlayers({
+      ...sides,
+      match: entry.match,
+      tournament,
+      playedAt,
+      sets: editorSetsForCard(entry.match),
+      score: String(entry.match.score || "")
+    });
   }
 
   function fillMatchSelect(tournamentId) {
     const tournament = tournamentsData.find(item => item.id === tournamentId);
-    const list = tournament ? normalizedMatches(tournament) : [];
-    matchSelect.innerHTML = '<option value="">Seleccionar partido (opcional)</option>' +
-      list.map(({ match, resolved }) => {
-        const etapa = stageLabel(match, tournament);
-        const label = `${escapeHtml(etapa)} · ${escapeHtml(resolved.playerAName)} vs ${escapeHtml(resolved.playerBName)}`;
-        return `<option value="${escapeHtml(match.id)}">${label}</option>`;
-      }).join("");
-    matchSelect.disabled = !tournamentId;
+    const entries = tournament ? drawCardEntries(tournament) : [];
+    if (!entries.length) {
+      matchSelect.innerHTML = '<option value="">No hay tarjetas en el main draw</option>';
+      matchSelect.disabled = true;
+      return;
+    }
+    const groups = new Map();
+    for (const entry of entries) {
+      const key = `${entry.stage.id || ""}|${entry.group?.id || ""}`;
+      if (!groups.has(key)) {
+        groups.set(key, {
+          label: entry.group ? `${entry.stage.name} · ${entry.group.name}` : entry.stage.name,
+          entries: []
+        });
+      }
+      groups.get(key).entries.push(entry);
+    }
+    matchSelect.disabled = false;
+    matchSelect.innerHTML = '<option value="">Seleccionar tarjeta del main draw</option>' +
+      [...groups.values()].map(group =>
+        `<optgroup label="${escapeHtml(group.label)}">` +
+        group.entries.map(({ match }) =>
+          `<option value="${escapeHtml(match.id)}">${escapeHtml(resultLabelForCard(match))}</option>`
+        ).join("") +
+        "</optgroup>"
+      ).join("");
   }
 
   matchSelect.disabled = true;
   tournamentSelect.onchange = function() {
     fillMatchSelect(this.value);
-    if (!this.value) applyPlayers(null);
+    applyPlayers(null);
   };
   matchSelect.onchange = function() { applyMatch(this.value); };
-  // Estado inicial: sin torneo/partido → jugadores manuales visibles y cargados.
   applyPlayers(null);
 
   return {
-    setTournaments(list) {
-      tournamentsData = Array.isArray(list) ? list : [];
-      tournamentSelect.innerHTML = '<option value="">Seleccionar torneo (opcional)</option>' +
+    setTournaments(input) {
+      const payload = input && !Array.isArray(input) && typeof input === "object"
+        ? input
+        : { tournaments: input, users: null };
+      tournamentsData = Array.isArray(payload.tournaments) ? payload.tournaments : [];
+      if (Array.isArray(payload.users)) resultUsers = payload.users;
+      tournamentSelect.innerHTML = '<option value="">Seleccionar torneo</option>' +
         tournamentsData.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(tournamentLabel(t))}</option>`).join("");
+      tournamentSelect.disabled = !tournamentsData.length;
+      fillMatchSelect(tournamentSelect.value);
+      applyPlayers(null);
     },
     getTournaments() { return tournamentsData; },
     applyMatch,
     selectTournament(tournamentId) {
       tournamentSelect.value = tournamentId || "";
       fillMatchSelect(tournamentSelect.value);
-      if (!tournamentSelect.value) applyPlayers(null);
+      applyPlayers(null);
     }
   };
 }
@@ -1018,8 +1068,8 @@ function mountResultEditor(form, editorHostId, initial) {
   const el = document.getElementById(editorHostId);
   if (!el || !window.TennisScore) return null;
   return window.TennisScore.createEditor(el, {
-    playerAName: initial && initial.a ? initial.a : "Jugador A",
-    playerBName: initial && initial.b ? initial.b : "Jugador B",
+    playerAName: initial && initial.a ? initial.a : "—",
+    playerBName: initial && initial.b ? initial.b : "—",
     initialSets: initial && initial.sets ? initial.sets : [],
     onChange(api) {
       const hidden = form && form.querySelector ? form.querySelector('input[name="score"]') : null;
@@ -1043,20 +1093,19 @@ function buildResultScoreString() {
 }
 
 async function loadResultTournaments() {
-  // Fuente primaria: /api/tournaments (reference). Fallback: globales.
   try {
     const data = await api("/api/tournaments");
-    const list = (data && data.tournaments) || [];
-    // Guardar usuarios para resolver nombres reales (referencia usa a/b = userId).
-    if (Array.isArray(data && data.users)) resultUsers = data.users;
-    if (list.length) return list;
-  } catch { /* fallback abajo */ }
-  const fallback = (adminTournaments || []).filter(item => !isMonthlyTournament(item));
-  if (fallback.length) return fallback;
-  return (tournaments || []).filter(item => !isMonthlyTournament(item));
+    const users = Array.isArray(data && data.users) ? data.users : [];
+    const list = Array.isArray(data && data.tournaments) ? data.tournaments : [];
+    resultUsers = users;
+    return { tournaments: list, users };
+  } catch {
+    resultUsers = [];
+    return { tournaments: [], users: [] };
+  }
 }
 
-async function openResultModal(presetWinnerId, presetLoserId) {
+async function openResultModal() {
   if (!currentUser) {
     openModal("loginModal");
     showToast("Inicia sesión para registrar un resultado.");
@@ -1084,90 +1133,46 @@ async function openResultModal(presetWinnerId, presetLoserId) {
   form.date.value = new Date().toISOString().slice(0, 10);
   principalResultPlayers = null;
 
-  const cascade = setupResultCascade({
+  principalResultEditor = mountResultEditor(form, "resultScoreEditor");
+  principalResultCascade = setupResultCascade({
     tournamentSelect,
     matchSelect,
     nameA: document.getElementById("resultPlayerAName"),
     nameB: document.getElementById("resultPlayerBName"),
-    manualWrap: document.getElementById("resultManualPlayers"),
-    manualA: form.elements.namedItem("winnerA"),
-    manualB: form.elements.namedItem("loserB"),
+    dateInput: form.elements.namedItem("date"),
     hiddenWinner: document.getElementById("resultWinnerHidden"),
     hiddenLoser: document.getElementById("resultLoserHidden"),
     onPlayers(payload) {
       principalResultPlayers = payload;
-      if (principalResultEditor) principalResultEditor.setNames(payload.playerAName, payload.playerBName);
+      if (!principalResultEditor) return;
+      principalResultEditor.setNames(payload?.playerAName || "—", payload?.playerBName || "—");
+      principalResultEditor.setSets(payload?.sets || []);
+      const hidden = document.getElementById("resultScoreHidden");
+      if (hidden) hidden.value = payload?.score || "";
     }
   });
-  principalResultCascade = cascade;
-  principalResultEditor = mountResultEditor(form, "resultScoreEditor");
-  // Manual fallback: si el usuario elige A/B sin partido, sincroniza hiddens.
-  const manualA = form.elements.namedItem("winnerA");
-  const manualB = form.elements.namedItem("loserB");
-  const hiddenWinner = document.getElementById("resultWinnerHidden");
-  const hiddenLoser = document.getElementById("resultLoserHidden");
-  const syncManual = () => {
-    principalResultPlayers = null;
-    if (hiddenWinner) hiddenWinner.value = manualA ? manualA.value : "";
-    if (hiddenLoser) hiddenLoser.value = manualB ? manualB.value : "";
-    const nameAEl = document.getElementById("resultPlayerAName");
-    const nameBEl = document.getElementById("resultPlayerBName");
-    if (manualA && manualA.value && nameAEl) nameAEl.textContent = manualA.options[manualA.selectedIndex]?.textContent || "—";
-    if (manualB && manualB.value && nameBEl) nameBEl.textContent = manualB.options[manualB.selectedIndex]?.textContent || "—";
-    if (principalResultEditor && manualA && manualB && manualA.value && manualB.value) {
-      principalResultEditor.setNames(nameAEl?.textContent || "Jugador A", nameBEl?.textContent || "Jugador B");
-    }
-  };
-  if (manualA) manualA.onchange = syncManual;
-  if (manualB) manualB.onchange = syncManual;
-
-  const tournamentsData = await loadResultTournaments();
-  cascade.setTournaments(tournamentsData);
+  principalResultCascade.setTournaments(await loadResultTournaments());
 
   showNotice("resultNotice", "", false);
-
-  // Preselección desde desafíos admin: jugadores ya elegidos.
-  if (presetWinnerId || presetLoserId) {
-    try {
-      const playerA = players.find(item => item.id === presetWinnerId);
-      const playerB = players.find(item => item.id === presetLoserId);
-      if (manualA && manualB) {
-        if (presetWinnerId) manualA.value = presetWinnerId;
-        if (presetLoserId) manualB.value = presetLoserId;
-        syncManual();
-      }
-      if (hiddenWinner && playerA) hiddenWinner.value = playerA.id;
-      if (hiddenLoser && playerB) hiddenLoser.value = playerB.id;
-      if (principalResultEditor && playerA && playerB) {
-        principalResultPlayers = { playerAId: playerA.id, playerBId: playerB.id, playerAName: playerA.name, playerBName: playerB.name };
-        principalResultEditor.setNames(playerA.name, playerB.name);
-      }
-    } catch { /* no bloquear */ }
-  }
-
   openModal("resultModal");
 }
 
 async function submitResult(event) {
   event.preventDefault();
   const form = event.target;
-  // Jugadores: del partido elegido (automáticos) o del fallback manual.
-  // Re-sincronizar desde el partido seleccionado por si applyMatch no se disparó.
   const selectedMatchId = form.elements.namedItem("matchId")?.value;
   const selectedTournamentId = form.elements.namedItem("tournamentId")?.value;
-  if (selectedMatchId && principalResultCascade) {
-    try { principalResultCascade.applyMatch(selectedMatchId, selectedTournamentId || ""); } catch { /* ignore */ }
+  if (!selectedTournamentId || !selectedMatchId) {
+    showNotice("resultNotice", "Selecciona una tarjeta del MAIN DRAW para registrar el resultado.", true);
+    return;
   }
-  let playerAId = document.getElementById("resultWinnerHidden")?.value || "";
-  let playerBId = document.getElementById("resultLoserHidden")?.value || "";
-  if (!principalResultPlayers) {
-    const manualA = form.elements.namedItem("winnerA");
-    const manualB = form.elements.namedItem("loserB");
-    if (manualA && manualB && manualA.value && manualB.value) { playerAId = manualA.value; playerBId = manualB.value; }
+  if (principalResultCascade) {
+    try { principalResultCascade.applyMatch(selectedMatchId, selectedTournamentId); } catch { /* ignore */ }
   }
-  if (principalResultPlayers) { playerAId = principalResultPlayers.playerAId; playerBId = principalResultPlayers.playerBId; }
+  const playerAId = principalResultPlayers?.playerAId || "";
+  const playerBId = principalResultPlayers?.playerBId || "";
   if (!playerAId || !playerBId || playerAId === playerBId) {
-    showNotice("resultNotice", "Elige el partido (sus 2 jugadores se colocan solos) o selecciona Jugador A y Jugador B.", true);
+    showNotice("resultNotice", "Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.", true);
     return;
   }
   if (!principalResultEditor) {
@@ -1190,8 +1195,8 @@ async function submitResult(event) {
         winnerId,
         loserId,
         category: form.elements.namedItem("category").value,
-        tournamentId: form.elements.namedItem("tournamentId").value || null,
-        matchId: form.elements.namedItem("matchId").value || null,
+        tournamentId: selectedTournamentId,
+        matchId: selectedMatchId,
         score,
         playedAt: form.date.value
       })
@@ -1201,8 +1206,8 @@ async function submitResult(event) {
     const ts = document.getElementById("resultTournamentSelect");
     const ms = document.getElementById("resultMatchSelect");
     if (ts) ts.value = "";
-    if (ms) ms.innerHTML = '<option value="">Seleccionar partido (opcional)</option>';
-    if (principalResultEditor) { principalResultEditor.setSets([]); principalResultEditor.setNames("Jugador A", "Jugador B"); }
+    if (ms) ms.innerHTML = '<option value="">Seleccionar tarjeta del main draw</option>';
+    if (principalResultEditor) { principalResultEditor.setSets([]); principalResultEditor.setNames("—", "—"); }
     principalResultPlayers = null;
     const nameAEl = document.getElementById("resultPlayerAName");
     const nameBEl = document.getElementById("resultPlayerBName");
@@ -2225,13 +2230,13 @@ html += '<button type="button" data-module-btn="members" onclick="setAdminModule
 
   html += '<section class="admin-section admin-module" data-module="results" hidden><h3>Resultados de partidos</h3><p class="admin-section-help">Confirma, rechaza o elimina un reporte. Los resultados confirmados impactan el ranking.</p><button class="btn btn-primary" type="button" style="margin-bottom:10px" onclick="openAdminResultForm()">Registrar resultado nuevo</button><div class="grid grid-2 admin-records">' + (pendingResults.length ? pendingResults.map(function(r) {
     return '<article class="card admin-record"><span class="tag ' + (r.status === "disputed" ? "tag-red" : "") + '">' + (r.status === "disputed" ? "En disputa" : "Pendiente") + '</span><h4>' + escapeHtml(r.winnerName) + ' vs ' + escapeHtml(r.loserName) + '</h4><p class="muted">' + escapeHtml(r.score) + '</p><div class="admin-form-actions"><button class="btn btn-primary" onclick="moderateResult(\'' + escapeHtml(r.id) + '\',\'confirm\')">Confirmar</button><button class="btn btn-secondary" onclick="moderateResult(\'' + escapeHtml(r.id) + '\',\'reject\')">Rechazar</button><button class="btn btn-danger" onclick="deleteAdminResult(\'' + escapeHtml(r.id) + '\')">Eliminar</button></div></article>';
-  }).join("") : '<p class="muted">No hay resultados pendientes.</p>') + '</div><details class="admin-history"><summary>Historial de resultados (' + results.length + ')</summary><div class="table-wrap"><table><thead><tr><th>Partido</th><th>Marcador</th><th>Estado</th><th>Fecha</th><th></th></tr></thead><tbody>' + results.map(function(r) { return '<tr><td>' + escapeHtml(r.winnerName) + ' vs ' + escapeHtml(r.loserName) + '</td><td>' + escapeHtml(r.score) + '</td><td>' + r.status + '</td><td>' + (r.playedAt ? formatLocalDate(r.playedAt) : '-') + '</td><td><button class="btn btn-sm btn-danger" onclick="deleteAdminResult(\'' + escapeHtml(r.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div></details>' + '<form id="adminResultForm" class="admin-form admin-result-form" hidden><h4 class="full admin-form-title" id="adminResultFormTitle">Registrar resultado nuevo</h4><p class="full muted" id="adminResultFormDesc">Al guardar, volverá a estado pendiente para que el rival confirme el cambio. Elige el torneo, luego el partido: los 2 jugadores se colocan solos.</p><label>Torneo<select name="tournamentId"><option value="">Seleccionar torneo (opcional)</option>' + (allTournaments || []).map(function(t) { return '<option value="' + escapeHtml(t.id) + '">' + escapeHtml(t.title || t.month || "Torneo") + '</option>'; }).join("") + '</select></label><label>Elige el partido<select name="matchId" size="6"><option value="">Seleccionar partido (opcional)</option></select></label><div class="result-players full"><div class="result-player"><b id="adminPlayerAName">—</b><small>Elige un partido del torneo…</small></div><span class="result-vs">vs</span><div class="result-player"><b id="adminPlayerBName">—</b><small>Los 2 jugadores se colocan solos</small></div></div><div class="full" id="adminManualPlayers" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"><label style="display:flex; flex-direction:column; gap:6px;">Jugador A<select name="winnerA"><option value="">Seleccionar</option>' + allPlayers.map(function(player) { return '<option value="' + escapeHtml(player.id) + '">' + escapeHtml(player.name) + '</option>'; }).join("") + '</select></label><label style="display:flex; flex-direction:column; gap:6px;">Jugador B<select name="loserB"><option value="">Seleccionar</option>' + allPlayers.map(function(player) { return '<option value="' + escapeHtml(player.id) + '">' + escapeHtml(player.name) + '</option>'; }).join("") + '</select></label></div><input type="hidden" name="winnerId" id="adminWinnerHidden"><input type="hidden" name="loserId" id="adminLoserHidden"><input type="hidden" name="score" id="adminScoreHidden"><div class="full" id="adminScoreEditor"></div><label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label><label>Fecha<input name="playedAt" type="date" required></label><div class="admin-form-actions full"><button class="btn btn-primary">Guardar y solicitar confirmación</button><button type="button" class="btn btn-secondary" onclick="cancelAdminResultEdit()">Cancelar</button></div></form></section>';
+  }).join("") : '<p class="muted">No hay resultados pendientes.</p>') + '</div><details class="admin-history"><summary>Historial de resultados (' + results.length + ')</summary><div class="table-wrap"><table><thead><tr><th>Partido</th><th>Marcador</th><th>Estado</th><th>Fecha</th><th></th></tr></thead><tbody>' + results.map(function(r) { return '<tr><td>' + escapeHtml(r.winnerName) + ' vs ' + escapeHtml(r.loserName) + '</td><td>' + escapeHtml(r.score) + '</td><td>' + r.status + '</td><td>' + (r.playedAt ? formatLocalDate(r.playedAt) : '-') + '</td><td><button class="btn btn-sm btn-danger" onclick="deleteAdminResult(\'' + escapeHtml(r.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div></details>' + '<form id="adminResultForm" class="admin-form admin-result-form" hidden><h4 class="full admin-form-title" id="adminResultFormTitle">Registrar resultado nuevo</h4><p class="full muted" id="adminResultFormDesc">Al guardar, volverá a estado pendiente para que el rival confirme el cambio. Elige el torneo, luego el partido: los 2 jugadores se colocan solos.</p><label>Torneo<select name="tournamentId" required><option value="">Seleccionar torneo</option></select></label><label>Elige el partido<select name="matchId" size="6" required><option value="">Seleccionar tarjeta del main draw</option></select></label><div class="result-players full"><div class="result-player"><b id="adminPlayerAName">—</b><small>Elige un partido del torneo…</small></div><span class="result-vs">vs</span><div class="result-player"><b id="adminPlayerBName">—</b><small>Los 2 jugadores se colocan solos</small></div></div><input type="hidden" name="winnerId" id="adminWinnerHidden"><input type="hidden" name="loserId" id="adminLoserHidden"><input type="hidden" name="score" id="adminScoreHidden"><div class="full" id="adminScoreEditor"></div><label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label><label>Fecha<input name="playedAt" type="date" required></label><div class="admin-form-actions full"><button class="btn btn-primary">Guardar y solicitar confirmación</button><button type="button" class="btn btn-secondary" onclick="cancelAdminResultEdit()">Cancelar</button></div></form></section>';
 
   html += '<section class="admin-section admin-module" data-module="players" hidden><h3>Jugadores de la liga</h3><p class="admin-section-help">Administra el nombre, nivel y zona que aparecen en la clasificación. Los perfiles con historial deportivo no se pueden borrar.</p><form id="adminPlayerForm" class="admin-form" hidden><input type="hidden" name="playerId"><label class="full">Cuenta vinculada<select name="accountId" required><option value="">Selecciona una cuenta sin perfil</option>' + playersWithoutProfile.map(function(user) { return '<option value="' + escapeHtml(user.id) + '">' + escapeHtml(user.name) + ' · ' + escapeHtml(user.email) + '</option>'; }).join("") + '</select></label><label>Nombre público<input name="name" maxlength="100" required></label><label>Nivel<select name="level" required>' + levels.map(function(level) { return '<option value="' + level + '">' + level + '</option>'; }).join("") + '</select></label><label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label><label>Modalidad<select name="gender" required><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label><label class="full">Zona<select name="zone" required><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label><div class="admin-form-actions full"><button class="btn btn-primary">Guardar perfil</button><button type="button" class="btn btn-secondary" onclick="resetAdminPlayerForm()">Cancelar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminPlayerForm\', \'Nuevo jugador\')">Nuevo jugador</button><div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Email</th><th>Nivel</th><th>Categoría</th><th>Modalidad</th><th>Zona</th><th>Partidos</th><th>Puntos</th><th>Acciones</th></tr></thead><tbody>' + players.map(function(player) { return '<tr><td>' + escapeHtml(player.name) + '</td><td>' + escapeHtml(player.email || '-') + '</td><td>' + escapeHtml(player.level) + '</td><td>' + escapeHtml(CATEGORY_LABELS[player.category || "singles"] || "Singles") + '</td><td>' + escapeHtml(GENDER_LABELS[player.gender || "hombres"] || "Hombres") + '</td><td>' + escapeHtml(player.zone) + '</td><td>' + Number(player.matches) + '</td><td>' + Number(player.points) + '</td><td><button class="btn btn-sm btn-dark" onclick="editAdminPlayer(\'' + escapeHtml(player.id) + '\')">Editar</button><button class="btn btn-sm btn-danger" onclick="deleteAdminPlayer(\'' + escapeHtml(player.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div></section>';
 
   html += '<section class="admin-section admin-module" data-module="products" hidden><h3>Tienda y membresías</h3><p class="admin-section-help">Lo que esté marcado como disponible se mostrará en la página principal.</p><form id="adminProductForm" class="admin-form" hidden><input type="hidden" name="id"><label>Nombre<input name="name" maxlength="120" required></label><label>Precio (USD)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Tipo<select name="type"><option value="digital">Producto digital</option><option value="subscription">Suscripción</option></select></label><label>Frecuencia<select name="interval"><option value="month">Mensual</option><option value="year">Anual</option></select></label><label>Categoría<select name="category"><option value="">General</option><option value="libros">Libros digitales</option><option value="ropa">Ropa y accesorios</option></select></label><label class="full">Descripción<textarea name="description" rows="2" maxlength="500"></textarea></label><label class="full">Enlace de compra (opcional)<input name="link" type="url" placeholder="https://..."></label><label class="full">Imagen del producto<input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewProductImageFile(this)"></label><input type="hidden" name="image"><label class="full">Archivo del libro (PDF, opcional)<input name="bookFile" type="file" accept="application/pdf" onchange="previewProductBookFile(this)"></label><input type="hidden" name="bookUrl"><div class="full muted small" id="productBookName"></div><div class="full"><img id="productImagePreview" alt="" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:8px; border:1px solid var(--line);"></div><label class="full"><span><input name="active" type="checkbox" checked> Disponible en la tienda</span></label><div class="admin-form-actions full"><button class="btn btn-primary" type="submit">Guardar producto</button><button class="btn btn-secondary" type="button" onclick="resetProductForm()">Limpiar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminProductForm\', \'Nuevo producto\')">Nuevo producto</button><div class="grid grid-3 admin-records">' + allProducts.map(function(product) { return '<article class="card admin-record"><h4>' + escapeHtml(product.name) + '</h4><p class="muted">$' + (product.price / 100).toFixed(2) + (product.type === "subscription" ? ' /' + (product.interval === "year" ? "año" : "mes") : "") + '</p><span class="tag ' + (product.active ? "" : "tag-red") + '">' + (product.active ? "Activo" : "Inactivo") + '</span><p class="muted">' + escapeHtml(product.description || "") + '</p><div class="admin-form-actions"><button class="btn btn-sm btn-dark" onclick="editProduct(\'' + escapeHtml(product.id) + '\')">Editar</button><button class="btn btn-sm btn-secondary" onclick="toggleProduct(\'' + escapeHtml(product.id) + '\')">' + (product.active ? "Desactivar" : "Activar") + '</button><button class="btn btn-sm btn-secondary" onclick="deleteProduct(\'' + escapeHtml(product.id) + '\')">Eliminar</button></div></article>'; }).join("") + '</div></section>';
 
-  html += '<section class="admin-section admin-module" data-module="challenges" hidden><h3>Desafíos publicados</h3><p class="admin-section-help">Revisa la actividad de la comunidad, cierra publicaciones resueltas o elimina contenido inválido. Desde un desafío aceptado puedes registrar directamente el resultado del partido.</p><div class="grid grid-3 admin-records">' + allChallenges.map(function(challenge) { return '<article class="card admin-record"><span class="tag ' + (challenge.status === "accepted" ? "tag-blue" : "") + '">' + challengeStatusLabel(challenge.status) + '</span><h4>' + escapeHtml(challenge.playerName) + '</h4><p>' + escapeHtml(challenge.availability || "") + '</p>' + (challenge.acceptedPlayerName ? '<p class="muted">Aceptado por ' + escapeHtml(challenge.acceptedPlayerName) + '</p>' : "") + '<p class="muted">' + (challenge.created ? formatLocalDate(challenge.created) : "") + '</p><div class="admin-form-actions">' + (challenge.status !== "closed" ? '<button class="btn btn-sm btn-dark" onclick="setChallengeStatus(\'' + escapeHtml(challenge.id) + '\',\'closed\')">Cerrar</button>' : "") + (challenge.status === "closed" ? '<button class="btn btn-sm btn-secondary" onclick="setChallengeStatus(\'' + escapeHtml(challenge.id) + '\',\'open\')">Reabrir</button>' : "") + (challenge.status === "accepted" && challenge.acceptedPlayerId ? '<button class="btn btn-sm btn-primary" onclick="openResultModal(\'' + escapeHtml(challenge.playerId) + '\',\'' + escapeHtml(challenge.acceptedPlayerId) + '\')">Registrar resultado</button>' : "") + '<button class="btn btn-sm btn-danger" onclick="deleteAdminChallenge(\'' + escapeHtml(challenge.id) + '\')">Eliminar</button>' + '</div></article>'; }).join("") + '</div></section>';
+  html += '<section class="admin-section admin-module" data-module="challenges" hidden><h3>Desafíos publicados</h3><p class="admin-section-help">Revisa la actividad de la comunidad, cierra publicaciones resueltas o elimina contenido inválido. Desde un desafío aceptado puedes registrar directamente el resultado del partido.</p><div class="grid grid-3 admin-records">' + allChallenges.map(function(challenge) { return '<article class="card admin-record"><span class="tag ' + (challenge.status === "accepted" ? "tag-blue" : "") + '">' + challengeStatusLabel(challenge.status) + '</span><h4>' + escapeHtml(challenge.playerName) + '</h4><p>' + escapeHtml(challenge.availability || "") + '</p>' + (challenge.acceptedPlayerName ? '<p class="muted">Aceptado por ' + escapeHtml(challenge.acceptedPlayerName) + '</p>' : "") + '<p class="muted">' + (challenge.created ? formatLocalDate(challenge.created) : "") + '</p><div class="admin-form-actions">' + (challenge.status !== "closed" ? '<button class="btn btn-sm btn-dark" onclick="setChallengeStatus(\'' + escapeHtml(challenge.id) + '\',\'closed\')">Cerrar</button>' : "") + (challenge.status === "closed" ? '<button class="btn btn-sm btn-secondary" onclick="setChallengeStatus(\'' + escapeHtml(challenge.id) + '\',\'open\')">Reabrir</button>' : "") + (challenge.status === "accepted" && challenge.acceptedPlayerId ? '<button class="btn btn-sm btn-primary" onclick="openAdminResultForm()">Registrar resultado</button>' : "") + '<button class="btn btn-sm btn-danger" onclick="deleteAdminChallenge(\'' + escapeHtml(challenge.id) + '\')">Eliminar</button>' + '</div></article>'; }).join("") + '</div></section>';
 
   html += '<section class="admin-section admin-module" data-module="users" hidden><h3>Cuentas registradas</h3><p class="admin-section-help">Crea cuentas, gestiona emails y contraseñas, permisos y membresías. Por seguridad, las contraseñas nunca se muestran.</p><label class="admin-search">Buscar usuario<input id="adminUserSearch" type="search" placeholder="Nombre o email"></label><div class="grid grid-2"><label>Rol<select id="adminUserRoleFilter"><option value="all">Todos</option><option value="user">Usuario</option><option value="member">Miembro</option><option value="admin">Administrador</option></select></label><label>Teléfono<select id="adminUserPhoneFilter"><option value="all">Todos</option><option value="with">Con teléfono</option><option value="without">Sin teléfono</option></select></label></div><form id="adminUserForm" class="admin-form" hidden><input type="hidden" name="userId"><label>Nombre<input name="name" maxlength="100"></label><label>Email<input name="email" type="email" required></label><label>Contraseña<input name="password" type="password" minlength="8" maxlength="128" placeholder="Dejar vacío para no cambiar (editar) / Mínimo 8 caracteres (nuevo)"></label><label>Rol<select name="role"><option value="user">Usuario</option><option value="member">Miembro</option><option value="admin">Administrador</option></select></label><label>Nivel<select name="level"><option value="">Sin nivel</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label><label>Zona<select name="zone"><option value="">Sin zona</option><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label><label>Teléfono<input name="phone" type="tel" placeholder="Ej. +1 305 555 0123"></label><label>Nacionalidad<input name="nationality" maxlength="60" placeholder="Ej. Argentina"></label><label class="full"><span><input name="membershipActive" type="checkbox"> Membresía activa</span></label><div class="admin-form-actions full"><button class="btn btn-primary" type="submit">Guardar usuario</button><button type="button" class="btn btn-secondary" onclick="resetAdminUserForm()">Cancelar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminUserForm\', \'Nuevo usuario\')">Nuevo usuario</button><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Email</th><th>Teléfono</th><th>Rol</th><th>Nivel</th><th>Zona</th><th>Membresía</th><th>Acciones</th></tr></thead><tbody id="adminUsersBody">' + users.map(function(u) { return '<tr data-role="' + (u.role || "user") + '" data-has-phone="' + (u.phone ? "true" : "false") + '"><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(u.email) + '</td><td>' + escapeHtml(u.phone || '-') + '</td><td><span class="tag ' + (u.role === "admin" ? "tag-blue" : "") + '">' + (u.role === "admin" ? "Administrador" : u.role === "member" ? "Miembro" : "Usuario") + '</span></td><td>' + escapeHtml(u.level || '-') + '</td><td>' + escapeHtml(u.zone || '-') + '</td><td>' + (u.membershipActive ? "Activa" : "-") + '</td><td><button class="btn btn-sm btn-dark" onclick="editAdminUser(\'' + escapeHtml(u.id) + '\')">Editar</button> <button class="btn btn-sm btn-danger" onclick="deleteAdminUser(\'' + escapeHtml(u.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div></section>';
 
@@ -2255,37 +2260,25 @@ html += '<button type="button" data-module-btn="members" onclick="setAdminModule
   const adminResultFormEl = document.getElementById("adminResultForm");
   if (adminResultFormEl) {
     adminResultPlayers = null;
+    adminResultEditor = mountResultEditor(adminResultFormEl, "adminScoreEditor");
     adminResultCascade = setupResultCascade({
       tournamentSelect: adminResultFormEl.elements.namedItem("tournamentId"),
       matchSelect: adminResultFormEl.elements.namedItem("matchId"),
       nameA: document.getElementById("adminPlayerAName"),
       nameB: document.getElementById("adminPlayerBName"),
-      manualWrap: document.getElementById("adminManualPlayers"),
-      manualA: adminResultFormEl.elements.namedItem("winnerA"),
-      manualB: adminResultFormEl.elements.namedItem("loserB"),
+      dateInput: adminResultFormEl.elements.namedItem("playedAt"),
       hiddenWinner: document.getElementById("adminWinnerHidden"),
       hiddenLoser: document.getElementById("adminLoserHidden"),
       onPlayers(payload) {
         adminResultPlayers = payload;
-        if (adminResultEditor) adminResultEditor.setNames(payload.playerAName, payload.playerBName);
+        if (!adminResultEditor) return;
+        adminResultEditor.setNames(payload?.playerAName || "—", payload?.playerBName || "—");
+        adminResultEditor.setSets(payload?.sets || []);
+        const hidden = document.getElementById("adminScoreHidden");
+        if (hidden) hidden.value = payload?.score || "";
       }
     });
-    adminResultCascade.setTournaments(adminTournaments || []);
-    adminResultEditor = mountResultEditor(adminResultFormEl, "adminScoreEditor");
-    const syncAdminManual = () => {
-      adminResultPlayers = null;
-      const hiddenWinner = document.getElementById("adminWinnerHidden");
-      const hiddenLoser = document.getElementById("adminLoserHidden");
-      const manualA = adminResultFormEl.elements.namedItem("winnerA");
-      const manualB = adminResultFormEl.elements.namedItem("loserB");
-      if (hiddenWinner) hiddenWinner.value = manualA ? manualA.value : "";
-      if (hiddenLoser) hiddenLoser.value = manualB ? manualB.value : "";
-      if (adminResultEditor && manualA && manualB && manualA.value && manualB.value) {
-        adminResultEditor.setNames(manualA.options[manualA.selectedIndex]?.textContent || "Jugador A", manualB.options[manualB.selectedIndex]?.textContent || "Jugador B");
-      }
-    };
-    adminResultFormEl.elements.namedItem("winnerA")?.addEventListener("change", syncAdminManual);
-    adminResultFormEl.elements.namedItem("loserB")?.addEventListener("change", syncAdminManual);
+    adminResultCascade.setTournaments({ tournaments: [], users: resultUsers });
   }
 document.getElementById("adminOrderForm")?.addEventListener("submit", saveAdminOrder);
   document.getElementById("adminSettingsForm")?.addEventListener("submit", saveAdminSettings);
@@ -2580,44 +2573,21 @@ async function moderateResult(resultId, action) {
 async function openAdminResultForm() {
   const form = document.getElementById("adminResultForm");
   if (!form) return;
-  // Asegurar que los datos estén cargados (torneos reference + jugadores)
-  try {
-    if (!adminTournaments || adminTournaments.length === 0) {
-      const data = await api("/api/tournaments");
-      adminTournaments = Array.isArray(data.tournaments) ? data.tournaments : (Array.isArray(data) ? data : []);
-    }
-    if (!players || players.length === 0) {
-      players = await api("/api/admin/players");
-    }
-  } catch { /* no bloquear, se usará lo que haya */ }
+  const data = await loadResultTournaments();
+  if (!players || players.length === 0) {
+    try { players = await api("/api/players"); } catch { /* no bloquear */ }
+  }
   form.reset();
   adminResultPlayers = null;
-  const nameAEl = document.getElementById("adminPlayerAName");
-  const nameBEl = document.getElementById("adminPlayerBName");
-  if (nameAEl) nameAEl.textContent = "—";
-  if (nameBEl) nameBEl.textContent = "—";
-  const hiddenWinner = document.getElementById("adminWinnerHidden");
-  const hiddenLoser = document.getElementById("adminLoserHidden");
-  if (hiddenWinner) hiddenWinner.value = "";
-  if (hiddenLoser) hiddenLoser.value = "";
+  const dateInput = form.elements.namedItem("playedAt");
+  if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
   const titleEl = document.getElementById("adminResultFormTitle");
   const descEl = document.getElementById("adminResultFormDesc");
   if (titleEl) titleEl.textContent = "Registrar resultado nuevo";
-  if (descEl) descEl.textContent = "Elige el torneo, luego el partido: los 2 jugadores se colocan solos. Al guardar, el resultado queda pendiente hasta que el rival lo confirme (salvo que lo guarde un administrador, que se confirma directo).";
+  if (descEl) descEl.textContent = "Elige una tarjeta del MAIN DRAW: etapa, jugadores, fecha y resultado se toman de esa tarjeta. El resultado queda pendiente hasta que el rival lo confirme.";
   if (adminResultCascade) {
-    adminResultCascade.setTournaments(adminTournaments || []);
-    adminResultCascade.selectTournament("");
-  }
-  const manualWrap = document.getElementById("adminManualPlayers");
-  // Jugadores se colocan automáticamente al elegir el partido: sin selección manual.
-  if (manualWrap) manualWrap.style.display = "none";
-  const manualA = form.elements.namedItem("winnerA");
-  const manualB = form.elements.namedItem("loserB");
-  if (manualA) manualA.value = "";
-  if (manualB) manualB.value = "";
-  if (adminResultEditor) {
-    adminResultEditor.setNames("Jugador A", "Jugador B");
-    adminResultEditor.setSets([]);
+    adminResultCascade.setTournaments(data);
+    if (data.tournaments.length) adminResultCascade.selectTournament(data.tournaments[0].id);
   }
   openAdminDynamicEditModal("adminResultForm", "Registrar resultado nuevo");
 }
@@ -2627,19 +2597,17 @@ async function saveAdminResult(event) {
   const form = event.target;
   const selectedMatchId = form.elements.namedItem("matchId")?.value;
   const selectedTournamentId = form.elements.namedItem("tournamentId")?.value;
-  if (selectedMatchId && adminResultCascade) {
-    try { adminResultCascade.applyMatch(selectedMatchId, selectedTournamentId || ""); } catch { /* ignore */ }
+  if (!selectedTournamentId || !selectedMatchId) {
+    showToast("Selecciona una tarjeta del MAIN DRAW para registrar el resultado.");
+    return;
   }
-  let playerAId = document.getElementById("adminWinnerHidden")?.value || "";
-  let playerBId = document.getElementById("adminLoserHidden")?.value || "";
-  if (!adminResultPlayers) {
-    const manualA = form.elements.namedItem("winnerA");
-    const manualB = form.elements.namedItem("loserB");
-    if (manualA && manualB && manualA.value && manualB.value) { playerAId = manualA.value; playerBId = manualB.value; }
+  if (adminResultCascade) {
+    try { adminResultCascade.applyMatch(selectedMatchId, selectedTournamentId); } catch { /* ignore */ }
   }
-  if (adminResultPlayers) { playerAId = adminResultPlayers.playerAId; playerBId = adminResultPlayers.playerBId; }
+  const playerAId = adminResultPlayers?.playerAId || "";
+  const playerBId = adminResultPlayers?.playerBId || "";
   if (!playerAId || !playerBId || playerAId === playerBId) {
-    showToast("Elige el partido (sus 2 jugadores se colocan solos) o selecciona Jugador A y Jugador B.");
+    showToast("Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.");
     return;
   }
   const check = adminResultEditor ? adminResultEditor.validate() : { ok: false, error: "Ingresa el marcador completo (mínimo 2 sets)." };
@@ -2658,8 +2626,8 @@ async function saveAdminResult(event) {
         winnerId,
         loserId,
         category: form.elements.namedItem("category").value,
-        tournamentId: form.elements.namedItem("tournamentId").value || null,
-        matchId: form.elements.namedItem("matchId").value || null,
+        tournamentId: selectedTournamentId,
+        matchId: selectedMatchId,
         score,
         playedAt: form.elements.namedItem("playedAt").value
       })
@@ -2667,7 +2635,7 @@ async function saveAdminResult(event) {
     await Promise.all([loadPlayers(), loadResults()]);
     await loadTournaments();
     await showAdminPanel();
-    if (adminResultEditor) { adminResultEditor.setSets([]); adminResultEditor.setNames("Jugador A", "Jugador B"); }
+    if (adminResultEditor) { adminResultEditor.setSets([]); adminResultEditor.setNames("—", "—"); }
     adminResultPlayers = null;
     closeAdminDynamicEditModal();
     showToast("Resultado enviado; el rival debe confirmarlo para actualizar el ranking.");
@@ -3016,46 +2984,26 @@ async function initProfileResultForm() {
   const tournamentSelect = form.elements.namedItem("tournamentId");
   const matchSelect = form.elements.namedItem("matchId");
   profileResultPlayers = null;
-  const cascade = setupResultCascade({
+  profileResultEditor = mountResultEditor(form, "profileScoreEditor");
+  profileResultCascade = setupResultCascade({
     tournamentSelect,
     matchSelect,
     nameA: document.getElementById("profilePlayerAName"),
     nameB: document.getElementById("profilePlayerBName"),
-    manualWrap: document.getElementById("profileManualPlayers"),
-    manualA: form.elements.namedItem("winnerA"),
-    manualB: form.elements.namedItem("loserB"),
+    dateInput: form.elements.namedItem("date"),
     hiddenWinner: document.getElementById("profileWinnerHidden"),
     hiddenLoser: document.getElementById("profileLoserHidden"),
     onPlayers(payload) {
       profileResultPlayers = payload;
-      if (profileResultEditor) profileResultEditor.setNames(payload.playerAName, payload.playerBName);
+      if (!profileResultEditor) return;
+      profileResultEditor.setNames(payload?.playerAName || "—", payload?.playerBName || "—");
+      profileResultEditor.setSets(payload?.sets || []);
+      const hidden = document.getElementById("profileScoreHidden");
+      if (hidden) hidden.value = payload?.score || "";
     }
   });
-  profileResultCascade = cascade;
-  profileResultEditor = mountResultEditor(form, "profileScoreEditor");
-  const manualA = form.elements.namedItem("winnerA");
-  const manualB = form.elements.namedItem("loserB");
-  const hiddenWinner = document.getElementById("profileWinnerHidden");
-  const hiddenLoser = document.getElementById("profileLoserHidden");
-  const syncManual = () => {
-    profileResultPlayers = null;
-    if (hiddenWinner) hiddenWinner.value = manualA ? manualA.value : "";
-    if (hiddenLoser) hiddenLoser.value = manualB ? manualB.value : "";
-    if (profileResultEditor && manualA && manualB && manualA.value && manualB.value) {
-      const aName = manualA.options[manualA.selectedIndex]?.textContent || "Jugador A";
-      const bName = manualB.options[manualB.selectedIndex]?.textContent || "Jugador B";
-      const aEl = document.getElementById("profilePlayerAName");
-      const bEl = document.getElementById("profilePlayerBName");
-      if (aEl) aEl.textContent = aName;
-      if (bEl) bEl.textContent = bName;
-      profileResultEditor.setNames(aName, bName);
-    }
-  };
-  if (manualA) manualA.onchange = syncManual;
-  if (manualB) manualB.onchange = syncManual;
   // Torneos: misma fuente y cascada que la página principal.
-  const tournamentsData = await loadResultTournaments();
-  cascade.setTournaments(tournamentsData);
+  profileResultCascade.setTournaments(await loadResultTournaments());
 }
 
 document.querySelectorAll(".modal").forEach(m => {
@@ -3226,19 +3174,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     const notice = document.getElementById("profileResultNotice");
     const selectedMatchId = form.elements.namedItem("matchId")?.value;
     const selectedTournamentId = form.elements.namedItem("tournamentId")?.value;
-    if (selectedMatchId && profileResultCascade) {
-      try { profileResultCascade.applyMatch(selectedMatchId, selectedTournamentId || ""); } catch { /* ignore */ }
+    if (!selectedTournamentId || !selectedMatchId) {
+      if (notice) notice.textContent = "Selecciona una tarjeta del MAIN DRAW para registrar el resultado.";
+      return;
     }
-    let playerAId = document.getElementById("profileWinnerHidden")?.value || "";
-    let playerBId = document.getElementById("profileLoserHidden")?.value || "";
-    if (!profileResultPlayers) {
-      const manualA = form.elements.namedItem("winnerA");
-      const manualB = form.elements.namedItem("loserB");
-      if (manualA && manualB && manualA.value && manualB.value) { playerAId = manualA.value; playerBId = manualB.value; }
+    if (profileResultCascade) {
+      try { profileResultCascade.applyMatch(selectedMatchId, selectedTournamentId); } catch { /* ignore */ }
     }
-    if (profileResultPlayers) { playerAId = profileResultPlayers.playerAId; playerBId = profileResultPlayers.playerBId; }
+    const playerAId = profileResultPlayers?.playerAId || "";
+    const playerBId = profileResultPlayers?.playerBId || "";
     if (!playerAId || !playerBId || playerAId === playerBId) {
-      if (notice) notice.textContent = "Elige el partido (sus 2 jugadores se colocan solos) o selecciona Jugador A y Jugador B.";
+      if (notice) notice.textContent = "Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.";
       return;
     }
     const check = profileResultEditor ? profileResultEditor.validate() : { ok: false, error: "Ingresa el marcador completo (mínimo 2 sets)." };
@@ -3255,14 +3201,14 @@ document.addEventListener("DOMContentLoaded", async () => {
           winnerId,
           loserId,
           category: form.elements.namedItem("category").value,
-          tournamentId: form.elements.namedItem("tournamentId").value || null,
-          matchId: form.elements.namedItem("matchId").value || null,
+          tournamentId: selectedTournamentId,
+          matchId: selectedMatchId,
           score: profileResultEditor.score(),
           playedAt: form.elements.namedItem("date").value
         })
       });
       form.reset();
-      if (profileResultEditor) { profileResultEditor.setSets([]); profileResultEditor.setNames("Jugador A", "Jugador B"); }
+      if (profileResultEditor) { profileResultEditor.setSets([]); profileResultEditor.setNames("—", "—"); }
       profileResultPlayers = null;
       const pNameA = document.getElementById("profilePlayerAName");
       const pNameB = document.getElementById("profilePlayerBName");
@@ -3284,6 +3230,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("profileResultResetBtn")?.addEventListener("click", () => {
     const form = document.getElementById("profileResultForm");
     if (form) form.reset();
+    if (profileResultCascade) profileResultCascade.selectTournament("");
+    if (profileResultEditor) { profileResultEditor.setSets([]); profileResultEditor.setNames("—", "—"); }
+    profileResultPlayers = null;
     const notice = document.getElementById("profileResultNotice");
     if (notice) notice.textContent = "";
   });

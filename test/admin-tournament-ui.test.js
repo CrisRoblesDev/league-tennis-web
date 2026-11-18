@@ -38,6 +38,19 @@ test("las traducciones MAYÚSCULAS están en su diccionario de idioma", () => {
     assert.equal(translations[`${locale}Extra`]?.[label], undefined);
     assert.equal(translations[`${locale}Extra`]?.[step], undefined);
   }
+
+  const expected = {
+    en: ["not set", "Result", "Date", "Result pending", "Select a MAIN DRAW card"],
+    ru: ["не определена", "Результат", "Дата", "Результат ожидается", "Выберите карточку MAIN DRAW"],
+    he: ["לא הוגדר", "תוצאה", "תאריך", "תוצאה ממתינה", "בחר כרטיס MAIN DRAW"]
+  };
+  const keys = ["no definida", "Resultado", "Fecha", "Resultado pendiente", "Seleccionar tarjeta del main draw"];
+  for (const locale of ["en", "ru", "he"]) {
+    keys.forEach((key, index) => {
+      assert.equal(translations[locale][key], expected[locale][index], `Falta la traducción de "${key}" en ${locale}`);
+      assert.equal(translations[`${locale}Extra`]?.[key], undefined);
+    });
+  }
 });
 
 test("el botón de borrar torneo pide Aceptar o Cancelar", () => {
@@ -115,6 +128,38 @@ function loadDrawMarkupHarness() {
   );
 }
 
+function drawFixture() {
+  return {
+    stages: [
+      { id: "group-stage", name: "Grupo", kind: "groups" },
+      { id: "stage-1", name: "Final", kind: "bracket" }
+    ],
+    groups: [{ id: "group-1", name: "Grupo A" }],
+    matches: [
+      {
+        id: "group-match-1", a: "p1", b: "p2", cardNo: "1", stageId: "group-stage", groupId: "group-1",
+        date: "", sa: 2, sb: 0, score: "6-4, 6-2"
+      },
+      {
+        id: "bracket-match-1", a: "p1", b: "p2", slot: 0, cardNo: "2", stageId: "stage-1",
+        date: "2026-10-10T16:20", sa: null, sb: null, score: ""
+      }
+    ]
+  };
+}
+
+function drawDependencies(tournament) {
+  return [
+    () => [{ stage: { id: "stage-1", name: "Final" } }],
+    () => ["p1", "p2"],
+    () => [tournament.matches[0]],
+    () => null,
+    id => id,
+    value => String(value ?? ""),
+    (text, action, id = "") => `<button data-action="${action}" data-id="${id}">${text}</button>`
+  ];
+}
+
 test("el main draw admin muestra una x sutil en cada partido creado", () => {
   const source = read("../public/tournament.js");
   assert.match(source, /class="match-delete" data-action="delete-match"/);
@@ -125,28 +170,8 @@ test("el main draw admin muestra una x sutil en cada partido creado", () => {
   assert.match(css, /\.tournament-app \.match-delete \{/);
   assert.match(css, /background: transparent;/);
 
-  const harness = loadDrawMarkupHarness();
-  const tournament = {
-    stages: [
-      { id: "group-stage", name: "Grupo", kind: "groups" },
-      { id: "stage-1", name: "Final", kind: "bracket" }
-    ],
-    groups: [{ id: "group-1", name: "Grupo A" }],
-    matches: [
-      { id: "group-match-1", a: "p1", b: "p2", cardNo: "1", stageId: "group-stage", groupId: "group-1" },
-      { id: "bracket-match-1", a: "p1", b: "p2", slot: 0, cardNo: "2", stageId: "stage-1" }
-    ]
-  };
-  const dependencies = [
-    () => [{ stage: { id: "stage-1", name: "Final" } }],
-    () => ["p1", "p2"],
-    () => [tournament.matches[0]],
-    () => null,
-    id => id,
-    value => String(value ?? ""),
-    (text, action, id = "") => `<button data-action="${action}" data-id="${id}">${text}</button>`
-  ];
-  const render = admin => harness(...dependencies).drawMarkup(tournament, admin);
+  const tournament = drawFixture();
+  const render = admin => loadDrawMarkupHarness()(...drawDependencies(tournament)).drawMarkup(tournament, admin);
 
   const adminHtml = render(true);
   assert.equal(adminHtml.match(/class="match-delete"/g)?.length, 2);
@@ -154,4 +179,109 @@ test("el main draw admin muestra una x sutil en cada partido creado", () => {
   assert.match(adminHtml, /data-action="delete-match" data-id="bracket-match-1"/);
 
   assert.doesNotMatch(render(false), /class="match-delete"/);
+});
+
+test("cada tarjeta del draw muestra fecha y resultado reales", () => {
+  const tournament = drawFixture();
+  const render = admin => loadDrawMarkupHarness()(...drawDependencies(tournament)).drawMarkup(tournament, admin);
+
+  for (const html of [render(true), render(false)]) {
+    assert.match(html, /Fecha: <span>no definida<\/span>/);
+    assert.match(html, /Fecha: <span>10-10-2026<\/span>/);
+    assert.match(html, /Resultado: <span>6-4, 6-2<\/span>/);
+    assert.equal((html.match(/Resultado:/g) || []).length, 2);
+  }
+});
+
+function runEditMatch(match, editorBehavior = {}) {
+  const source = read("../public/tournament.js");
+  const start = source.indexOf("function editMatch(");
+  const end = source.indexOf("\n    function wizardSave()", start);
+  assert.notEqual(start, -1, "No se encontró editMatch en public/tournament.js");
+  assert.notEqual(end, -1, "No se encontró el final de editMatch en public/tournament.js");
+  const harness = new Function(
+    "tNow", "rounds", "modal", "uid", "nextCardNo", "esc", "field", "btn", "name",
+    "notify", "refresh", "document", "window", "setTimeout",
+    `${source.slice(start, end)}\n return { editMatch };`
+  );
+
+  const tournament = {
+    stages: [{ id: "stage-1", name: "Final", kind: "bracket" }],
+    groups: [],
+    participants: ["p1", "p2"],
+    matches: [match]
+  };
+  const captured = {};
+  const editor = {
+    isEmpty: () => editorBehavior.empty !== false,
+    validate: () => ({ ok: true, setsWon: editorBehavior.setsWon || [0, 2] }),
+    setNames: () => {},
+    score: () => editorBehavior.score || "4-6, 2-6"
+  };
+  const windowStub = {
+    TennisScore: {
+      createEditor: (host, options) => {
+        captured.options = options;
+        return editor;
+      },
+      parseScoreString: value => String(value || "").split(",").map(part => {
+        const found = part.trim().match(/^(\d{1,2})\s*-\s*(\d{1,2})\*?$/);
+        return found ? [Number(found[1]), Number(found[2])] : null;
+      }).filter(Boolean)
+    }
+  };
+  const elements = {
+    "modal-stage": { value: "stage-1", addEventListener: () => {} },
+    "modal-group-container": { innerHTML: "", addEventListener: () => {} },
+    "modal-a": { value: match.a, addEventListener: () => {} },
+    "modal-b": { value: match.b, addEventListener: () => {} },
+    "match-modal-hint": { textContent: "" },
+    "modal-score-editor": {}
+  };
+  let onSubmit = null;
+  const api = harness(
+    () => tournament,
+    () => [{ stage: tournament.stages[0] }],
+    (title, html, callback) => { onSubmit = callback; },
+    () => "new-id",
+    () => 3,
+    value => String(value ?? ""),
+    () => "",
+    () => "",
+    id => ({ p1: "Ana", p2: "Beto" })[id] || id,
+    () => {},
+    () => {},
+    { getElementById: id => elements[id] || { addEventListener: () => {} } },
+    windowStub,
+    callback => callback()
+  );
+  api.editMatch(match.id);
+  return { captured, onSubmit, match };
+}
+
+test("precarga del resultado real en el editor del partido", () => {
+  const withScore = {
+    id: "m1", stageId: "stage-1", slot: 0, a: "p1", b: "p2",
+    date: "2026-10-10T16:20", sa: 0, sb: 2, score: "6-4, 6-2"
+  };
+  const first = runEditMatch(withScore);
+  assert.deepEqual(first.captured.options.initialSets, [[4, 6], [2, 6]]);
+  assert.equal(first.captured.options.playerAName, "Ana");
+  assert.equal(first.captured.options.playerBName, "Beto");
+
+  const countsOnly = { ...withScore, id: "m2", sa: 2, sb: 0, score: "" };
+  const second = runEditMatch(countsOnly, { setsWon: [2, 0], score: "6-4, 6-2" });
+  assert.deepEqual(second.captured.options.initialSets, []);
+
+  const form = new FormData();
+  form.set("stage", "stage-1");
+  form.set("a", "p1");
+  form.set("b", "p2");
+  form.set("date", "2026-10-10T16:20");
+  assert.notEqual(second.onSubmit(form), false);
+  assert.equal(second.match.sa, 2);
+  assert.equal(second.match.sb, 0);
+
+  const source = read("../public/tournament.js");
+  assert.doesNotMatch(source, /sa: sa === "" \? null : \+sa/);
 });

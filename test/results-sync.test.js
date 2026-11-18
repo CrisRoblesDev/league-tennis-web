@@ -4,7 +4,7 @@ import {
   syncTournamentMatch,
   validateMatchScore
 } from "../functions/_helpers.js";
-import { onRequestPatch as patchResults } from "../functions/api/results.js";
+import { onRequestPatch as patchResults, onRequestPost as postResults } from "../functions/api/results.js";
 import { onRequestPatch as patchAdminResults } from "../functions/api/admin/results.js";
 
 function githubMock(seed) {
@@ -307,4 +307,105 @@ test("validateMatchScore accepts 2 to 5 sets with majority winner", () => {
   assert.equal(validateMatchScore("4-6, 6-4, 4-6, 4-6")?.winnerIndex, 1);
   assert.equal(validateMatchScore("6-4"), null);
   assert.equal(validateMatchScore("6-4, 4-6, 6-4, 4-6, 6-4, 6-4"), null);
+});
+
+function seedWithOutsider() {
+  const seed = seedData();
+  seed["users.json"].push({ id: "u3", name: " outsider", email: "c@example.com", password: "hash", role: "user" });
+  seed["players.json"].push({ id: "p3", userId: "u3", name: "Outsider", level: "3.0", matches: 0, points: 0 });
+  return seed;
+}
+
+function seedWithSecondTournament() {
+  const seed = seedData();
+  seed["tournaments-reference.json"].push({
+    id: "ref-t2",
+    name: "Otro torneo",
+    month: "2026-12",
+    matches: [{ id: "m2", stageId: "groups", a: "u1", b: "u2", score: "" }]
+  });
+  return seed;
+}
+
+async function withPostHarness(seed, run) {
+  const originalFetch = globalThis.fetch;
+  const github = githubMock(seed);
+  globalThis.fetch = github.fetch;
+  try {
+    return await run(github);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+}
+
+async function postResult(github, cookie, overrides = {}) {
+  const body = {
+    winnerId: "p1",
+    loserId: "p2",
+    category: "singles",
+    tournamentId: "ref-t1",
+    matchId: "m1",
+    score: "6-4, 6-2",
+    playedAt: "2026-11-18",
+    ...overrides
+  };
+  return postResults({
+    request: new Request("https://league.example/api/results", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie },
+      body: JSON.stringify(body)
+    }),
+    env
+  });
+}
+
+async function userCookie() {
+  return (await setUserSession(env, "u1")).cookie;
+}
+
+test("POST /api/results rechaza un resultado sin tarjeta del main draw", async () => {
+  await withPostHarness(seedData(), async github => {
+    const cookie = await userCookie();
+    const response = await postResult(github, cookie, { matchId: undefined });
+    assert.equal(response.status, 400);
+    assert.match((await response.json()).error, /tarjeta|partido/i);
+  });
+});
+
+test("POST /api/results rechaza una tarjeta que no pertenece al torneo elegido", async () => {
+  await withPostHarness(seedWithSecondTournament(), async github => {
+    const cookie = await userCookie();
+    const response = await postResult(github, cookie, { matchId: "m2" });
+    assert.equal(response.status, 400);
+  });
+});
+
+test("POST /api/results rechaza jugadores ajenos a la tarjeta", async () => {
+  await withPostHarness(seedWithOutsider(), async github => {
+    const cookie = await userCookie();
+    const response = await postResult(github, cookie, { loserId: "p3" });
+    assert.equal(response.status, 400);
+  });
+});
+
+test("POST /api/results rechaza un segundo resultado pendiente de la misma tarjeta", async () => {
+  await withPostHarness(seedData(), async github => {
+    const cookie = await userCookie();
+    const results = [{ id: "result-previo", status: "pending", tournamentId: "ref-t1", matchId: "m1",
+      winnerId: "p2", loserId: "p1", score: "4-6, 2-6", reportedBy: "u2", created: new Date().toISOString() }];
+    github.files.set("results.json", JSON.stringify(results));
+    const response = await postResult(github, cookie);
+    assert.equal(response.status, 409);
+  });
+});
+
+test("POST /api/results acepta un resultado de la tarjeta ref-t1/m1", async () => {
+  await withPostHarness(seedData(), async github => {
+    const cookie = await userCookie();
+    const response = await postResult(github, cookie);
+    assert.equal(response.status, 201);
+    const body = await response.json();
+    assert.equal(body.result.tournamentId, "ref-t1");
+    assert.equal(body.result.matchId, "m1");
+  });
 });

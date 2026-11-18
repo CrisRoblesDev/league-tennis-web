@@ -407,6 +407,19 @@
       const deleteControl = matchId => admin
         ? `<button type="button" class="match-delete" data-action="delete-match" data-id="${esc(matchId)}" draggable="false" title="Eliminar partido" aria-label="Eliminar partido">×</button>`
         : "";
+      const matchDateLabel = value => {
+        if (!value) return "no definida";
+        const date = new Date(typeof value === "string" && value.length === 10 ? `${value}T12:00:00` : value);
+        return Number.isNaN(date.getTime()) ? "no definida" : date.toLocaleDateString("es-CL");
+      };
+      const matchResultLabel = match => {
+        const score = String(match.score || "").trim();
+        if (score) return score;
+        if (match.sa !== null && match.sa !== undefined && match.sb !== null && match.sb !== undefined && match.sa !== match.sb) {
+          return `${match.sa}-${match.sb}`;
+        }
+        return "no definida";
+      };
       const allRounds = rounds(tournament);
       const groupStage = tournament.stages.find(stage => stage.kind === "groups");
       const groups = groupStage
@@ -428,8 +441,9 @@
                 return `<div class="match-node group-match ${mWin ? "win" : ""}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido de ${esc(group.name)}"` : ""}>
                   <div class="flex justify-between gap-2 text-[10px] muted mb-1">
                     <span>${esc(group.name)}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span>
-                    <span class="flex items-center gap-2">${match.date ? new Date(match.date).toLocaleDateString("es-CL") : "Por programar"}${deleteControl(match.id)}</span>
+                    <span class="flex items-center gap-2">Fecha: <span>${esc(matchDateLabel(match.date))}</span>${deleteControl(match.id)}</span>
                   </div>
+                  <div class="match-result">Resultado: <span>${esc(matchResultLabel(match))}</span></div>
                   ${[match.a, match.b].map((id, i) => `<div class="slot ${mWin === id && id ? "winner" : ""}" ${admin ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${id ? esc(name(id)) : "— Por definir"}</div>`).join("")}
                   ${admin ? '<span class="muted text-[10px]">Clic para editar · arrastra para mover</span>' : ""}
                   ${admin ? `<button type="button" class="button light small" style="margin-top:6px;" data-action="unir-linea" data-match-id="${esc(match.id)}" draggable="false" title="unir linea">Unir linea</button>` : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;margin-left:4px;" data-action="desunir-linea" data-match-id="${esc(match.id)}" draggable="false" title="desunir linea">Desunir linea</button>` : ""}
@@ -453,7 +467,7 @@
           realMatches.map(match => {
             const win = winner(match);
             const [a, b] = [match.a, match.b];
-            return `<div class="match-node ${last ? "last" : ""} ${win ? "win" : ""}" data-slot="${match.slot}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido ${match.slot + 1} de ${esc(round.stage.name)}"` : ""}><div class="flex justify-between gap-2 text-[10px] muted mb-1"><span>PARTIDO ${match.slot + 1}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span><span class="flex items-center gap-2">${match.date ? new Date(match.date).toLocaleDateString("es-CL") : "Por programar"}${deleteControl(match.id)}</span></div>${
+            return `<div class="match-node ${last ? "last" : ""} ${win ? "win" : ""}" data-slot="${match.slot}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido ${match.slot + 1} de ${esc(round.stage.name)}"` : ""}><div class="flex justify-between gap-2 text-[10px] muted mb-1"><span>PARTIDO ${match.slot + 1}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span><span class="flex items-center gap-2">Fecha: <span>${esc(matchDateLabel(match.date))}</span>${deleteControl(match.id)}</span></div><div class="match-result">Resultado: <span>${esc(matchResultLabel(match))}</span></div>${
               [a, b].map(id => `<div class="slot ${win === id && id ? "winner" : ""}" ${admin && roundIndex === 0 && id ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${id ? esc(name(id)) : "— Por definir"}</div>`).join("")
             }${admin ? '<span class="muted text-[10px]">Clic para editar · arrastra para mover</span>' : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;" data-action="unir-linea" data-match-id="${esc(match.id)}" draggable="false" title="unir linea">Unir linea</button>` : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;margin-left:4px;" data-action="desunir-linea" data-match-id="${esc(match.id)}" draggable="false" title="desunir linea">Desunir linea</button>` : ""}</div>`;
           }).join("")
@@ -663,6 +677,11 @@
       const a = match?.a || "";
       const b = match?.b || "";
       const existingGroupId = match?.groupId || preGroupId;
+      const initialSetsForMatch = current => {
+        const sets = window.TennisScore?.parseScoreString(current?.score || "");
+        if (!Array.isArray(sets) || !sets.length) return [];
+        return current?.sb > current?.sa ? sets.map(([setA, setB]) => [setB, setA]) : sets;
+      };
 
       // Stage selector for moving matches between stages
       const stageSelect = `<div><label class="label" for="modal-stage">Etapa</label><select class="field" id="modal-stage" name="stage"><option value="">Seleccionar etapa</option>${tournament.stages.map(s => `<option value="${esc(s.id)}" ${(match?.stageId || stage?.id) === s.id ? "selected" : ""}>${esc(s.name)} (${s.kind})</option>`).join("")}</select></div>`;
@@ -683,16 +702,20 @@
       const groupContainerHtml = showGroupSelector ? `<div><label class="label" for="modal-group">Grupo <span class="text-red-500">*</span></label><select id="modal-group" name="group" class="field" required><option value="">Seleccionar grupo</option>${tournament.groups.map(group => `<option value="${esc(group.id)}" ${existingGroupId === group.id ? "selected" : ""}>${esc(group.name)}</option>`).join("")}</select></div>` : "";
 
       let matchScoreEditor = null;
-      const existingSetsNote = (match && match.sa !== null && match.sb !== null)
-        ? `<p class="muted text-xs">Hay un resultado guardado (${esc(match.sa)}-${esc(match.sb)} sets). Completa el editor solo si quieres corregirlo.</p>` : "";
+      const existingSetsNote = (match && (match.score || match.sa != null || match.sb != null))
+        ? `<p class="muted text-xs">El editor muestra el resultado guardado${match.sa != null && match.sb != null ? ` (${esc(match.sa)}-${esc(match.sb)} sets)` : ""}; edítalo si necesitas corregirlo.</p>` : "";
       modal(match ? "Editar partido" : "Asignar partido", `<p class="muted text-sm mb-4">${esc(stage?.name || "Etapa")} ${slot !== null ? `· partido ${slot + 1}` : ""}</p><div class="space-y-3"><div class="grid grid-cols-2 gap-3">${stageSelect}<div id="modal-group-container">${groupContainerHtml}</div></div><div class="grid grid-cols-2 gap-3">${select("a", a, "Jugador A")}${select("b", b, "Jugador B")}</div><div class="grid grid-cols-2 gap-3">${field("Fecha y hora", "date", match?.date || "", "datetime-local")}<div></div></div><div id="modal-score-editor" class="score-editor-root"></div>${existingSetsNote}</div><p class="muted text-xs mt-3" id="match-modal-hint">${showGroupSelector && !existingGroupId ? "Selecciona un grupo para ver sus jugadores" : ""}</p>`, form => {
         // Resultado: el editor de sets deriva los conteos sa/sb. Si queda vacío
         // se conserva el conteo guardado (o null si nunca se cargó resultado).
+        let sa = match?.sa ?? null;
+        let sb = match?.sb ?? null;
+        let score = match?.score || "";
         if (matchScoreEditor && !matchScoreEditor.isEmpty()) {
           const check = matchScoreEditor.validate();
           if (!check.ok) { notify(check.error); return false; }
-          form.set("sa", String(check.setsWon[0]));
-          form.set("sb", String(check.setsWon[1]));
+          sa = check.setsWon[0];
+          sb = check.setsWon[1];
+          score = matchScoreEditor.score();
         }
         const newStageId = form.get("stage");
         const newStage = tournament.stages.find(s => s.id === newStageId);
@@ -704,8 +727,6 @@
 
         const x = (newIsBracket && !match && slot !== null) ? a : form.get("a");
         const y = (newIsBracket && !match && slot !== null) ? b : form.get("b");
-        const sa = form.get("sa");
-        const sb = form.get("sb");
         // For group matches, require group and players from that group
         if (!newIsBracket && !groupId) {
           notify("Los partidos de fase de grupos requieren seleccionar un grupo.");
@@ -724,8 +745,9 @@
           a: x || null,
           b: y || null,
           date: form.get("date"),
-          sa: sa === "" ? null : +sa,
-          sb: sb === "" ? null : +sb,
+          sa,
+          sb,
+          score,
           slot: newIsBracket
             ? (slot !== null && slot !== undefined
                 ? slot
@@ -780,12 +802,13 @@
         if (window.TennisScore) {
           const host = document.getElementById("modal-score-editor");
           matchScoreEditor = window.TennisScore.createEditor(host, {
-            playerAName: playerA?.value ? name(playerA.value) : "Jugador A",
-            playerBName: playerB?.value ? name(playerB.value) : "Jugador B"
+            playerAName: a ? name(a) : "— Por definir",
+            playerBName: b ? name(b) : "— Por definir",
+            initialSets: initialSetsForMatch(match)
           });
           const syncEditorNames = () => {
-            const nextA = playerA?.value ? name(playerA.value) : "Jugador A";
-            const nextB = playerB?.value ? name(playerB.value) : "Jugador B";
+            const nextA = playerA?.value ? name(playerA.value) : "— Por definir";
+            const nextB = playerB?.value ? name(playerB.value) : "— Por definir";
             matchScoreEditor?.setNames(nextA, nextB);
           };
           playerA?.addEventListener("change", syncEditorNames);

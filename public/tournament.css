@@ -121,6 +121,12 @@
   color: #a8422b;
 }
 
+.tournament-app .match-result {
+  color: var(--muted);
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+
 .tournament-app .field {
   width: 100%;
   min-height: 42px;

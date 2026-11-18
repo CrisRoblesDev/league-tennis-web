@@ -44,10 +44,15 @@ export async function onRequestPost(context) {
       body.winnerId === body.loserId || !scoreResult) {
     return jsonResponse({ error: "Ingresa un marcador válido al mejor de 3 sets (por ejemplo 6-4, 4-6, 10-7)." }, 400);
   }
+  if (typeof body.tournamentId !== "string" || !body.tournamentId.trim() ||
+      typeof body.matchId !== "string" || !body.matchId.trim()) {
+    return jsonResponse({ error: "Selecciona una tarjeta del MAIN DRAW para registrar el resultado." }, 400);
+  }
 
-  const [players, results] = await Promise.all([
+  const [players, results, tournaments] = await Promise.all([
     gRead(env, "players"),
-    gRead(env, "challenges")
+    gRead(env, "challenges"),
+    gRead(env, "tournamentsReference")
   ]);
   // Resolver (o auto-crear) el perfil de jugador para cada participante.
   // Los torneos de referencia usan userId (a/b) que pueden no tener perfil de
@@ -77,6 +82,21 @@ export async function onRequestPost(context) {
   const winner = findOrCreatePlayer(body.winnerId);
   const loser = findOrCreatePlayer(body.loserId);
   if (!winner || !loser) return jsonResponse({ error: "Jugador no encontrado" }, 404);
+
+  // El resultado debe provenir de una tarjeta real del MAIN DRAW: el torneo y el
+  // partido deben existir y sus jugadores deben ser exactamente los de la tarjeta.
+  const tournament = (Array.isArray(tournaments) ? tournaments : [])
+    .find(item => item.id === body.tournamentId);
+  const match = tournament && Array.isArray(tournament.matches)
+    ? tournament.matches.find(item => item.id === body.matchId)
+    : null;
+  if (!match || !match.a || !match.b || match.a === match.b ||
+      ![match.a, match.b].includes(winner.userId) ||
+      ![match.a, match.b].includes(loser.userId) ||
+      winner.userId === loser.userId) {
+    return jsonResponse({ error: "Los jugadores no coinciden con la tarjeta del MAIN DRAW seleccionada." }, 400);
+  }
+
   // Persistir perfiles recién creados (solo si hubo alguno nuevo).
   if (players.length > playersBefore) {
     await gWrite(env, "players", players);
@@ -89,10 +109,10 @@ export async function onRequestPost(context) {
   }
   if (results.some(result =>
     result.status === "pending" &&
-    [result.winnerId, result.loserId].includes(winner.id) &&
-    [result.winnerId, result.loserId].includes(loser.id)
+    result.tournamentId === body.tournamentId &&
+    result.matchId === body.matchId
   )) {
-    return jsonResponse({ error: "Ya existe un resultado pendiente entre estos jugadores" }, 409);
+    return jsonResponse({ error: "Ya existe un resultado pendiente para esta tarjeta del MAIN DRAW." }, 409);
   }
 
   const result = {

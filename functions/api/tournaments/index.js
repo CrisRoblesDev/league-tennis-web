@@ -130,6 +130,7 @@ function normalizeTournament(raw, userById) {
         date: cleanDateTime(match.date),
         sa: hasResult && sa !== sb ? sa : null,
         sb: hasResult && sa !== sb ? sb : null,
+        score: hasResult ? cleanText(match.score, 80) : "",
         slot,
         cardNo
       });
