@@ -197,6 +197,63 @@
   font-weight: 700;
 }
 
+.tournament-app .injury-bubble {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: #f3c775;
+  color: #6d4708;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.tournament-app .injury-bubble::before {
+  content: "!";
+}
+
+.tournament-app .injury-tip {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #3b2a12;
+  color: #fff8ec;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tournament-app .injury-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: #3b2a12;
+}
+
+.tournament-app .injury-bubble:hover .injury-tip,
+.tournament-app .injury-bubble:focus-visible .injury-tip {
+  opacity: 1;
+  visibility: visible;
+}
+
 .tournament-app .tabs {
   display: flex;
   gap: 7px;
@@ -335,6 +392,7 @@
 
 .tournament-app .slot {
   display: block;
+  position: relative;
   width: 100%;
   padding: 4px 6px;
   border: 0;

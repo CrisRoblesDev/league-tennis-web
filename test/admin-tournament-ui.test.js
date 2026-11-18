@@ -123,7 +123,7 @@ function loadDrawMarkupHarness() {
     "name",
     "esc",
     "btn",
-    "injuryNote",
+    "injuryBubble",
     `${source.slice(start, end)}
      return { drawMarkup };`
   );

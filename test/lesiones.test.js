@@ -115,7 +115,7 @@ function loadInjuryHelpers() {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[character]));
   const name = id => ({ u1: "Joao Figiwara", u2: "Ana Torres" }[id] || "Por asignar");
-  return new Function("esc", "name", `${source.slice(start, end)} return { injuredList, isInjured, matchHasResult, fullScore, injuryNote };`)(esc, name);
+  return new Function("esc", "name", `${source.slice(start, end)} return { injuredList, isInjured, matchHasResult, fullScore, injuryNote, injuryBubble };`)(esc, name);
 }
 
 test("el aviso de jugador lesionado solo aparece en partidos sin resultado", () => {
@@ -134,6 +134,24 @@ test("el aviso de jugador lesionado solo aparece en partidos sin resultado", () 
   assert.match(note, /Joao Figiwara/);
   assert.equal(helpers.injuryNote(tournament, played), "");
   assert.equal(helpers.injuryNote({ injured: [] }, pending), "");
+});
+
+test("en el MAIN DRAW la lesión es una burbuja sobre el jugador que solo dice Jugador lesionado", () => {
+  const helpers = loadInjuryHelpers();
+  const tournament = { injured: ["u1"] };
+
+  const bubble = helpers.injuryBubble(tournament, "u1");
+  assert.match(bubble, /class="injury-bubble"/);
+  assert.match(bubble, /<span class="injury-tip">Jugador lesionado<\/span>/);
+  assert.doesNotMatch(bubble, /Joao Figiwara/);
+  assert.doesNotMatch(bubble, /injury-note/);
+  assert.equal(helpers.injuryBubble(tournament, "u2"), "");
+  assert.equal(helpers.injuryBubble({}, "u1"), "");
+
+  const source = read("../public/tournament.js");
+  const draw = source.slice(source.indexOf("function drawMarkup("), source.indexOf("\n    function applyDrawZoom()"));
+  assert.match(draw, /injuryBubble\(tournament, id\)/);
+  assert.doesNotMatch(draw, /injuryNote\(tournament, match\)/);
 });
 
 test("el marcador completo prefiere la cadena de sets y cae a sa-sb", () => {
@@ -180,5 +198,5 @@ test("los textos de lesiones están traducidos", () => {
 
 test("las páginas cargan la versión nueva de tournament.js", () => {
   const admin = read("../public/admin.html");
-  assert.match(admin, /tournament\.js\?v=29/);
+  assert.match(admin, /tournament\.js\?v=30/);
 });
