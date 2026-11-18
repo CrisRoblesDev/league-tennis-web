@@ -474,6 +474,9 @@
       "El cuadro se publicará cuando se programen los partidos.": "ההגרלה תפורסם כשהמשחקים יתוזמנו.",
       "Por jugar": "טרם שוחק", "Cancelado": "בוטל",
       "Encuentra tu partner": "Find your partner",
+      "Eliminar torneo": "Delete tournament",
+      "Se eliminará el torneo y toda su información. Esta acción no se puede deshacer.": "The tournament and all its information will be deleted. This cannot be undone.",
+      "Aceptar": "Accept",
       "Inscríbete al campeonato mensual y sigue jugando en Encuentra tu partner.": "Enter the monthly tournament and keep playing in Find your partner.",
       "Aún no hay desafíos publicados. ¡Publica el primero y encuentra tu rival!": "No challenges published yet. Be the first to post and find an opponent!",
       "Sin campeonatos disponibles": "No tournaments available",
@@ -594,7 +597,11 @@
       "Jugador A": "Игрок A", "Jugador B": "Игрок B", "Ronda": "Раунд", "Ganador": "Победитель",
       "Cancha": "Корт", "Guardar partido": "Сохранить матч", "Agregar jugador inscrito": "Добавить участника",
       "Agregar participante": "Добавить участника", "Retirar": "Убрать", "Sin inscritos": "Нет участников",
-      "Reintentar": "Повторить", "No disponible": "Недоступно"
+      "Reintentar": "Повторить", "No disponible": "Недоступно",
+      "Encuentra tu partner": "Найди своего партнёра",
+      "Eliminar torneo": "Удалить турнир",
+      "Se eliminará el torneo y toda su información. Esta acción no se puede deshacer.": "Турнир и вся его информация будут удалены. Это действие нельзя отменить.",
+      "Aceptar": "Принять"
     },
     he: {
       "CAMPEONATOS": "טורנירים", "CLASIFICACIÓN": "דירוג", "DESAFÍOS": "אתגרים",
@@ -701,7 +708,11 @@
       "Jugador A": "שחקן א׳", "Jugador B": "שחקן ב׳", "Ronda": "סיבוב", "Ganador": "מנצח",
       "Cancha": "מגרש", "Guardar partido": "שמירת משחק", "Agregar jugador inscrito": "הוספת שחקן רשום",
       "Agregar participante": "הוספת משתתף", "Retirar": "הסרה", "Sin inscritos": "אין נרשמים",
-      "Reintentar": "ניסיון חוזר", "No disponible": "לא זמין"
+      "Reintentar": "ניסיון חוזר", "No disponible": "לא זמין",
+      "Encuentra tu partner": "מצא את השותף שלך",
+      "Eliminar torneo": "מחיקת טורניר",
+      "Se eliminará el torneo y toda su información. Esta acción no se puede deshacer.": "הטורניר וכל המידע שלו יימחקו. לא ניתן לבטל פעולה זו.",
+      "Aceptar": "אישור"
     }
   };
 
