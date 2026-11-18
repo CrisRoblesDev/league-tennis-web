@@ -1,20 +1,5 @@
 [
   {
-    "id": "result-35eb04c0-3e14-48ad-b93a-9ad2aa04f3ff",
-    "winnerId": "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b",
-    "loserId": "player-99183ac7-a450-456a-a359-6f32efb90402",
-    "category": "singles",
-    "tournamentId": "tournament-roundrobin-2026",
-    "matchId": "xmw5dh38n2",
-    "score": "6-3, 3-6, 11-9",
-    "playedAt": "2026-11-15",
-    "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
-    "status": "confirmed",
-    "created": "2026-11-16T18:04:28.315Z",
-    "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
-    "moderatedAt": "2026-11-16T18:04:35.901Z"
-  },
-  {
     "id": "result-3a280956-cd27-4bc3-bd01-517387b247b7",
     "winnerId": "player-171c8501-6929-494b-917d-f25368ad7e17",
     "loserId": "player-0d10cf64-24f7-4722-bb75-f99877df373d",
