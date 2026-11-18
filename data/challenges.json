@@ -4,8 +4,11 @@
     "playerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
     "creatorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
     "availability": "Tarde 9 pm",
-    "status": "open",
-    "created": "2026-11-17T21:00:50.888Z"
+    "status": "accepted",
+    "created": "2026-11-17T21:00:50.888Z",
+    "acceptedBy": "user-2f60c373-73b3-43d9-a3ff-fa923487c313",
+    "acceptedPlayerId": "player-171c8501-6929-494b-917d-f25368ad7e17",
+    "acceptedAt": "2026-11-18T18:20:34.483Z"
   },
   {
     "id": "challenge-2d741eaa-d1bb-4008-93da-03b7d3a9b34e",
