@@ -418,5 +418,18 @@
     "role": "member",
     "created": "2026-11-18T01:19:54.135Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-f2301a9c-bae0-4aba-8c87-c9e193f05042",
+    "name": "Nicole gitter",
+    "email": "nicolegi2001@hotmail.com",
+    "password": "pbkdf2$100000$KtGOR8OLLivOgnD4iuNIvQ$kl5_5XaYGB2vxc86_6SkwWLkt6bJG_H-yvehl5Vlfec",
+    "phone": "+13059272221",
+    "level": "4.0",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Argentina",
+    "role": "user",
+    "created": "2026-11-18T20:17:59.029Z",
+    "membershipActive": false
   }
 ]
