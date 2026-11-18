@@ -32,7 +32,7 @@
     "name": "Diana Sanchez",
     "email": "dianacristel84@gmail.com",
     "password": "pbkdf2$100000$-vih_zu1Y9_OlFRGHeL-7w$YvKGkRKNROCxEu2aBghPeSxV7fn2jMC64kppRnymoeA",
-    "phone": "+56933465843",
+    "phone": null,
     "level": "3.0",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
@@ -46,7 +46,7 @@
     "name": "Laurie Milgrim",
     "email": "lauriemilgrim@gmail.com",
     "password": "pbkdf2$100000$AFu7YtRQlqroPe2fyQrBwQ$Y-CRkOWQPmWIOhS6Qe3dUOy_L3rAv9E6R3xSxsGbpUw",
-    "phone": null,
+    "phone": "+1 (954) 483-4875",
     "level": "3.5",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
@@ -173,7 +173,7 @@
     "name": "Aidan Vela",
     "email": "aidanjvela@gmail.com",
     "password": "pbkdf2$100000$OCMl3O6bCn30tWI-qBciCQ$-kt8_rE6RCOxf1Xq8wWr1vWzFmf12E_UGDDCtQyd7DY",
-    "phone": null,
+    "phone": "+1 (808) 351-1599",
     "level": "3.0",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
@@ -252,7 +252,7 @@
     "id": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
     "name": "Andrii Melnick",
     "email": "am160284@gmail.com",
-    "password": "pbkdf2$100000$9s_W_gv9jXM4g3qre5_JcA$9WU1YK0awi9LJBpYHdllc_3eC0uwyoPlIfCef_q-qiM",
+    "password": "pbkdf2$100000$sjl5QR5dbDD8u0D4HwvWyw$9NZ5Ek3gNMEqOUEk_w1ZB1ZVXFVstL26aBD-xb7C5qk",
     "level": "4.0",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
@@ -284,21 +284,21 @@
     "role": "member",
     "created": "2026-11-04T16:28:24.378Z",
     "membershipActive": true,
-    "nationality": "Argentina",
+    "nationality": "Brasil",
     "phone": "+13057474522"
   },
   {
     "id": "user-d09c35f2-579a-4fac-bdb4-18fb5369ff53",
     "name": "Anastasia filipova",
     "email": "filippova.ap83@gmail.com",
-    "password": "pbkdf2$100000$bm7OmjsplqD_tgR7OmW5EA$x789sAw_4xwoTI47OMaKOMxLTZqN0HyeILXqG0gYX_o",
+    "password": "pbkdf2$100000$W4Kb7bbSbfyQGruUPtU6Sg$LrWFKRWv04UGS1gFdWItQpPDuotqT4Zej-XlZFJlSGI",
     "level": "3.5",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
     "created": "2026-11-04T16:28:24.394Z",
     "membershipActive": false,
-    "nationality": null,
-    "phone": null
+    "nationality": "Russia",
+    "phone": "+79688179997"
   },
   {
     "id": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
@@ -311,7 +311,7 @@
     "created": "2026-11-04T16:28:24.411Z",
     "membershipActive": false,
     "nationality": null,
-    "phone": null
+    "phone": "+1 (917) 750-0366"
   },
   {
     "id": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
@@ -337,7 +337,7 @@
     "created": "2026-11-04T16:28:24.446Z",
     "membershipActive": false,
     "nationality": null,
-    "phone": null
+    "phone": "+17866605131"
   },
   {
     "id": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",

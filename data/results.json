@@ -120,21 +120,6 @@
     "moderatedAt": "2026-11-17T20:56:09.765Z"
   },
   {
-    "id": "result-72d83150-73ed-41cc-a52d-8a344d509d47",
-    "winnerId": "player-cc43ebc7-4260-4a95-82ef-a6aa56d46421",
-    "loserId": "player-8154d502-9055-4692-9ece-4f03e9e1a9eb",
-    "category": "singles",
-    "tournamentId": "tournament-roundrobin-2026",
-    "matchId": "xmw5ee63a1",
-    "score": "0-6, 6-3, 6-2",
-    "playedAt": "2026-11-08",
-    "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
-    "status": "confirmed",
-    "created": "2026-11-18T02:43:13.948Z",
-    "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
-    "moderatedAt": "2026-11-18T02:43:29.579Z"
-  },
-  {
     "id": "result-6214d893-903a-4bd6-93b5-3955b86a0e88",
     "winnerId": "player-5c2f42df-d427-482f-9921-b05016c77af9",
     "loserId": "player-32c50521-9127-4805-855e-ad15a8d0eb8e",
@@ -223,5 +208,20 @@
     "created": "2026-11-18T03:21:03.942Z",
     "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
     "moderatedAt": "2026-11-18T03:21:12.767Z"
+  },
+  {
+    "id": "result-fb8c4999-f22b-4e79-a630-060ac5b5bf5e",
+    "winnerId": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
+    "loserId": "player-1554f1e0-7d32-4950-b127-efe3b3018b4a",
+    "category": "singles",
+    "tournamentId": "tournament-roundrobin-2026",
+    "matchId": "xmwm9f36s2",
+    "score": "6-2, 6-4",
+    "playedAt": "2026-11-09",
+    "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "status": "confirmed",
+    "created": "2026-11-18T15:28:42.297Z",
+    "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "moderatedAt": "2026-11-18T15:30:15.341Z"
   }
 ]

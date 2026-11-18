@@ -75,19 +75,6 @@
     "manualPoints": 0
   },
   {
-    "id": "player-b1d05262-983f-4527-bdc4-8ea370979608",
-    "userId": "user-c61dfedb-2943-4498-bf86-62592526fc8d",
-    "name": "Andrii Melnyk",
-    "level": "4.0",
-    "zone": "Aventura / Sunny Isles",
-    "category": "singles",
-    "gender": "hombres",
-    "matches": 0,
-    "points": 0,
-    "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 17
-  },
-  {
     "id": "player-fc961c15-60f3-4cfc-b891-61a8054682d7",
     "userId": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
     "name": "Juan Carlos Perez",
@@ -177,19 +164,6 @@
     "created": "2026-11-03T02:50:34.510Z"
   },
   {
-    "id": "player-14771cfc-842f-419c-981e-a3244ca00a9b",
-    "userId": "user-7e50fc75-cfab-43b8-8b73-80bfbb306a1d",
-    "name": "Philips Burleigh",
-    "level": "4.0",
-    "zone": "Aventura / Sunny Isles",
-    "category": "singles",
-    "gender": "hombres",
-    "matches": 0,
-    "points": 0,
-    "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 16
-  },
-  {
     "id": "player-92700dae-122b-4a9e-a4bf-532798d4d138",
     "userId": "user-c8b785f6-e933-4736-b352-e3c5132afe61",
     "name": "Ricardo Rolim",
@@ -251,7 +225,7 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 4
+    "manualPoints": 3
   },
   {
     "id": "player-171c8501-6929-494b-917d-f25368ad7e17",
@@ -312,7 +286,7 @@
     "zone": "Aventura / Sunny Isles",
     "matches": 0,
     "points": 0,
-    "manualPoints": 0,
+    "manualPoints": 17,
     "category": "singles",
     "gender": "hombres",
     "created": "2026-11-11T20:51:22.744Z"
@@ -409,5 +383,18 @@
     "category": "singles",
     "gender": "hombres",
     "created": "2026-11-16T18:07:25.247Z"
+  },
+  {
+    "id": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
+    "userId": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+    "name": "Roberto Estrugo",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "matches": 0,
+    "points": 0,
+    "manualPoints": 3,
+    "category": "singles",
+    "gender": "hombres",
+    "created": "2026-11-18T15:28:41.114Z"
   }
 ]
