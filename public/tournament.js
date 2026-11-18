@@ -109,6 +109,22 @@
       ? '<span class="injury-bubble" tabindex="0"><span class="injury-tip">Jugador lesionado</span></span>'
       : "";
 
+    const undoStack = [];
+    const snapshotTournament = () => JSON.stringify(tNow() || {});
+    function pushUndo(snapshot = snapshotTournament()) {
+      if (!tNow()) return;
+      undoStack.push(snapshot);
+      if (undoStack.length > 20) undoStack.shift();
+    }
+    function undoLast() {
+      const raw = undoStack.pop();
+      if (!raw) return false;
+      const restored = JSON.parse(raw);
+      tournaments = tournaments.map(item => (item.id === restored.id ? restored : item));
+      refresh("Acción deshecha.");
+      return true;
+    }
+
     function notify(text) {
       notice.textContent = text;
       notice.hidden = false;
@@ -321,7 +337,7 @@
           admin
             ? `<div class="flex flex-wrap gap-2">${btn("+ Participante", "add-participant-draw", "", "")}${btn("+ Partido", "add-match-top", "", "")}${btn("+ Grupo", "add-group")}${btn("+ Etapa", "add-stage", "", "")}${btn("Editar torneo", "edit-tournament")}</div>`
             : `<span class="pill">${tournament.participants.length} jugadores</span>`
-        }</div><div class="flex flex-wrap items-center gap-2 mb-3 mt-2"><span class="muted text-xs font-bold">Zoom</span>${btn("−", "zoom-out", "", "secondary")}${btn("+", "zoom-in", "", "secondary")}${btn("Ajustar", "zoom-reset", "", "secondary")}<span class="muted text-xs" id="zoom-label">${Math.round(drawZoom * 100)}%</span></div>${admin ? `<div class="mb-3 p-2 rounded-lg bg-[#f7fbf2] border border-[#dce5d8] text-xs text-[#4b6b3a]">Arrastra jugadores y partidos. Suelta sobre un grupo/etapa para moverlos.</div>` : ""}${drawMarkup(tournament, admin)}</div>`;
+        }</div><div class="flex flex-wrap items-center gap-2 mb-3 mt-2"><span class="muted text-xs font-bold">Zoom</span>${btn("−", "zoom-out", "", "secondary")}${btn("+", "zoom-in", "", "secondary")}${btn("Ajustar", "zoom-reset", "", "secondary")}<span class="muted text-xs" id="zoom-label">${Math.round(drawZoom * 100)}%</span>${admin ? btn("↶ Deshacer", "undo", "", "secondary") : ""}</div>${admin ? `<div class="mb-3 p-2 rounded-lg bg-[#f7fbf2] border border-[#dce5d8] text-xs text-[#4b6b3a]">Arrastra jugadores y partidos. Suelta sobre un grupo/etapa para moverlos.</div>` : ""}${drawMarkup(tournament, admin)}</div>`;
       }
       if (tab === "draw") setTimeout(() => {
         applyDrawZoom(); drawConnections();
@@ -564,6 +580,18 @@
       const second = list.findIndex(item => (typeof item === "string" ? item : item.id) === to);
       if (first < 0 || second < 0 || first === second) return false;
       list.splice(second, 0, list.splice(first, 1)[0]);
+      return true;
+    }
+
+    function moveMatchToStage(tournament, matchId, stageId) {
+      const match = tournament.matches.find(item => item.id === matchId);
+      if (!match || match.stageId === stageId) return false;
+      const usedSlots = tournament.matches
+        .filter(item => item.stageId === stageId && Number.isInteger(item.slot))
+        .map(item => item.slot);
+      match.stageId = stageId;
+      match.groupId = null;
+      match.slot = usedSlots.length ? Math.max(...usedSlots) + 1 : 0;
       return true;
     }
 
@@ -1120,6 +1148,11 @@
         drawConnections();
         return;
       }
+      if (action === "undo") {
+        undoLast();
+        return;
+      }
+      pushUndo();
       if (["enroll", "withdraw", "cancel-request"].includes(action)) {
         if (!currentUserId) {
           notify("Inicia sesión para inscribirte.");
@@ -1427,6 +1460,7 @@
       if (drag.kind === "player" && target.dataset.drop === "group") {
         const playerId = drag.id;
         const groupId = target.dataset.id;
+        pushUndo();
         setGroupForPlayer(tournament, playerId, groupId);
         refresh(`Jugador movido a ${tournament.groups.find(g => g.id === groupId)?.name || "grupo"}.`);
         drag = null;
@@ -1435,13 +1469,11 @@
 
       // Handle match-to-stage moves (drag match, drop on stage)
       if (drag.kind === "match" && target.dataset.drop === "stage") {
-        const matchId = drag.id;
         const stageId = target.dataset.id;
-        const match = tournament.matches.find(m => m.id === matchId);
-        if (match) {
-          match.stageId = stageId;
-          match.groupId = null; // Remove group assignment when moving to bracket stage
-          match.slot = null; // Reset slot
+        const before = snapshotTournament();
+        const moved = moveMatchToStage(tournament, drag.id, stageId);
+        if (moved) {
+          pushUndo(before);
           refresh("Partido movido a otra etapa.");
         }
         drag = null;
@@ -1455,6 +1487,7 @@
         const match = tournament.matches.find(m => m.id === matchId);
         const groupStage = tournament.stages.find(s => s.kind === "groups");
         if (match && groupStage) {
+          pushUndo();
           match.groupId = groupId;
           match.stageId = groupStage.id;
           match.slot = null;
@@ -1469,9 +1502,13 @@
       const list = page === "wizard"
         ? (drag.kind === "stage" ? wizard.stages : wizard.groups)
         : drag.kind === "stage" ? tournament.stages : drag.kind === "group" ? tournament.groups : tournament.participants;
+      const before = snapshotTournament();
       if (reorder(list, drag.id, target.dataset.id)) {
         if (page === "wizard") renderWizard();
-        else refresh("Posiciones actualizadas.");
+        else {
+          pushUndo(before);
+          refresh("Posiciones actualizadas.");
+        }
       }
       drag = null;
     });
