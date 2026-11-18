@@ -203,6 +203,11 @@
         "id": "xmwmf3a0t1",
         "name": "GROUPS",
         "kind": "groups"
+      },
+      {
+        "id": "xmwmf8zce6",
+        "name": "WEEK 1",
+        "kind": "bracket"
       }
     ],
     "groups": [
