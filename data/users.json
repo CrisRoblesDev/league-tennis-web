@@ -331,14 +331,14 @@
     "id": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
     "name": "Simome matamalla",
     "email": "simonefranco2007@gmail.com",
-    "password": "pbkdf2$100000$1eYD4fvBUMVK_9yj0AHLbQ$GRUv_kUwfU65vjcrkXPR0XJGIMcXm2WVxbxmQP-mJSU",
+    "password": "pbkdf2$100000$JYxqj4J6BM1ARnfNopEonw$JeVE3JF3-yktFExfVfRUN6UaG_j-W1tgk6tMp9YvtGo",
     "level": "3.0",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
     "created": "2026-11-04T16:28:24.429Z",
-    "membershipActive": false,
+    "membershipActive": true,
     "nationality": "Brasil",
-    "phone": null
+    "phone": "+13059651317"
   },
   {
     "id": "user-069497f2-7431-41c5-ae25-01121d8dfa17",
