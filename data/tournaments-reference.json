@@ -814,6 +814,19 @@
         "score": "6-2, 6-4",
         "slot": null,
         "cardNo": 4
+      },
+      {
+        "id": "xmwms3pin2",
+        "stageId": "stage-rr",
+        "groupId": "xmw5ibchb1",
+        "a": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
+        "b": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
+        "date": "2026-11-19T18:54",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": null,
+        "cardNo": 5
       }
     ],
     "groupAssignments": {
