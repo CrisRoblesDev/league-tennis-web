@@ -373,5 +373,20 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-18T22:33:15.117Z"
+  },
+  {
+    "id": "player-23bafe61-c6a8-4eb2-a9ce-e6ad2ca6fe9f",
+    "userId": "user-d6d3fbc3-d7bc-4beb-b120-5e75e9999ca6",
+    "name": "Jana spes",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-18T23:20:31.031Z"
   }
 ]
