@@ -102,19 +102,6 @@
     "manualPoints": 15
   },
   {
-    "id": "player-0ad5bb26-92b4-4da7-a28b-3cab8e767e06",
-    "userId": "user-540c0608-0507-4b4b-9293-c21aa748ef5f",
-    "name": "Joao Fujiwara2",
-    "level": "4.0",
-    "zone": "Aventura / Sunny Isles",
-    "category": "singles",
-    "gender": "hombres",
-    "matches": 0,
-    "points": 0,
-    "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 7
-  },
-  {
     "id": "player-f1070b0a-5b06-42a1-a677-2ff27405c7c3",
     "userId": "user-a98b85b1-552e-45d2-9353-07a3d648109a",
     "name": "Ivan Rossman",
@@ -382,6 +369,7 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-18T19:58:41.496Z"
+    "created": "2026-11-18T19:58:41.496Z",
+    "manualPoints": 7
   }
 ]
