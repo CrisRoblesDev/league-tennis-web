@@ -740,11 +740,6 @@
         "id": "stage-rr",
         "name": "Todos contra todos",
         "kind": "groups"
-      },
-      {
-        "id": "xmw5ifyqt2",
-        "name": "WEEK 1",
-        "kind": "bracket"
       }
     ],
     "groups": [
@@ -762,60 +757,7 @@
       "user-f3607eec-25f4-4775-a46e-bcdc45be58f0"
     ],
     "requests": [],
-    "matches": [
-      {
-        "id": "xmw5igs4w3",
-        "stageId": "xmw5ifyqt2",
-        "groupId": null,
-        "a": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
-        "b": "user-56b60b3d-8236-46d5-aaa2-542d5ca0586b",
-        "date": "",
-        "sa": 0,
-        "sb": 2,
-        "score": "",
-        "slot": null,
-        "cardNo": 1
-      },
-      {
-        "id": "xmw5ih9kx4",
-        "stageId": "xmw5ifyqt2",
-        "groupId": null,
-        "a": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
-        "b": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
-        "date": "2026-11-07T05:26",
-        "sa": 0,
-        "sb": 2,
-        "score": "",
-        "slot": null,
-        "cardNo": 2
-      },
-      {
-        "id": "xmw5ihmqq5",
-        "stageId": "xmw5ifyqt2",
-        "groupId": null,
-        "a": "user-069497f2-7431-41c5-ae25-01121d8dfa17",
-        "b": "user-d09c35f2-579a-4fac-bdb4-18fb5369ff53",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": null,
-        "cardNo": 3
-      },
-      {
-        "id": "xmwljkou41",
-        "stageId": "xmw5ifyqt2",
-        "groupId": null,
-        "a": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
-        "b": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
-        "date": "2026-11-15T22:08",
-        "sa": 2,
-        "sb": 0,
-        "score": "",
-        "slot": null,
-        "cardNo": 4
-      }
-    ],
+    "matches": [],
     "groupAssignments": {
       "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e": "xmw5ibchb1",
       "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d": "xmw5ibchb1",
