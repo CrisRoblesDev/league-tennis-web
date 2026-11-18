@@ -371,5 +371,17 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-18T19:36:12.570Z"
+  },
+  {
+    "id": "player-bac7b039-5c06-4bbd-98da-344b47abd82d",
+    "userId": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+    "name": "Joao Fugiwara",
+    "level": "4.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-18T19:58:41.496Z"
   }
 ]
