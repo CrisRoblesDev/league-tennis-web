@@ -291,13 +291,13 @@
     "id": "user-d09c35f2-579a-4fac-bdb4-18fb5369ff53",
     "name": "Anastasia filipova",
     "email": "filippova.ap83@gmail.com",
-    "password": "pbkdf2$100000$bm7OmjsplqD_tgR7OmW5EA$x789sAw_4xwoTI47OMaKOMxLTZqN0HyeILXqG0gYX_o",
+    "password": "pbkdf2$100000$W4Kb7bbSbfyQGruUPtU6Sg$LrWFKRWv04UGS1gFdWItQpPDuotqT4Zej-XlZFJlSGI",
     "level": "3.5",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
     "created": "2026-11-04T16:28:24.394Z",
     "membershipActive": false,
-    "nationality": null,
+    "nationality": "Russia",
     "phone": null
   },
   {
