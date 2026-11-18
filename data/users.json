@@ -333,7 +333,7 @@
     "password": "pbkdf2$100000$aPigKkFVXv10kahFzmJuZA$3jOUj699ISGwlDH469pPB4HakNephKLKNW2WAkCHDW4",
     "level": "3.0",
     "zone": "Aventura / Sunny Isles",
-    "role": "user",
+    "role": "member",
     "created": "2026-11-04T16:28:24.446Z",
     "membershipActive": false,
     "nationality": null,
