@@ -657,6 +657,18 @@
         "sb": null,
         "slot": 12,
         "cardNo": 35
+      },
+      {
+        "id": "xmwm9f36s2",
+        "stageId": "xmw5bttgr3",
+        "groupId": null,
+        "a": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+        "b": "user-f2c616c5-cb34-417a-9696-e131af91c372",
+        "date": "",
+        "sa": null,
+        "sb": null,
+        "slot": 8,
+        "cardNo": 36
       }
     ],
     "groupAssignments": {
