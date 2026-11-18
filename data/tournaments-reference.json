@@ -907,8 +907,7 @@
         "sa": 0,
         "sb": 2,
         "slot": 0,
-        "cardNo": 1,
-        "score": "6-0, 6-3"
+        "cardNo": 1
       },
       {
         "id": "xmw5ih9kx4",
@@ -936,16 +935,15 @@
       },
       {
         "id": "xmwljkou41",
-        "stageId": "stage-rr",
-        "groupId": "xmw5ibchb1",
+        "stageId": "xmw5ifyqt2",
+        "groupId": null,
         "a": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
         "b": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
         "date": "2026-11-15T22:08",
         "sa": 2,
         "sb": 0,
         "slot": null,
-        "cardNo": 4,
-        "score": "6-2, 6-4"
+        "cardNo": 4
       }
     ],
     "groupAssignments": {
@@ -956,7 +954,6 @@
       "user-d09c35f2-579a-4fac-bdb4-18fb5369ff53": "xmw5ibchb1",
       "user-f3607eec-25f4-4775-a46e-bcdc45be58f0": "xmw5ibchb1"
     },
-    "connections": [],
-    "updated": "2026-11-18T03:21:15.067Z"
+    "connections": []
   }
 ]
