@@ -17,7 +17,7 @@
   },
   {
     "player": "Juan Carlos Perez",
-    "points": 1
+    "points": 2
   },
   {
     "player": "Ricardo Rolim",
@@ -33,7 +33,7 @@
   },
   {
     "player": "Roberto Estrugo",
-    "points": 2
+    "points": 4
   },
   {
     "player": "Hezi Saaty",
@@ -45,7 +45,7 @@
   },
   {
     "player": "Aidan Vela",
-    "points": 1
+    "points": 2
   },
   {
     "player": "Diogo Vianna",
@@ -53,11 +53,11 @@
   },
   {
     "player": "Diana Sanchez",
-    "points": 1
+    "points": 2
   },
   {
     "player": "Andres melnick",
-    "points": 9
+    "points": 10
   },
   {
     "player": "Allison f",
@@ -77,6 +77,10 @@
   },
   {
     "player": "Phillipe Burleigh",
+    "points": 1
+  },
+  {
+    "player": "Laurie Milgrim",
     "points": 1
   }
 ]

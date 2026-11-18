@@ -34,25 +34,14 @@
     "gender": "mujeres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-03T02:50:34.510Z"
+    "created": "2026-11-03T02:50:34.510Z",
+    "manualPoints": 0
   },
   {
     "id": "player-05961c74-cca6-43e0-b484-5fcff32717b6",
     "userId": "user-aa23fcfa-6c58-4588-bb92-9b6fb6f0407c",
     "name": "Simone Matamalla",
     "level": "3.0",
-    "zone": "Aventura / Sunny Isles",
-    "category": "singles",
-    "gender": "mujeres",
-    "matches": 0,
-    "points": 0,
-    "created": "2026-11-03T02:50:34.510Z"
-  },
-  {
-    "id": "player-7d40a81c-a225-4a08-a80f-d126c7a86a19",
-    "userId": "user-f6f97712-6bcc-460a-82e8-0dda349b43c6",
-    "name": "Kelly Rullier",
-    "level": "3.5",
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "mujeres",
@@ -82,7 +71,8 @@
     "gender": "mujeres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-03T02:50:34.510Z"
+    "created": "2026-11-03T02:50:34.510Z",
+    "manualPoints": 0
   },
   {
     "id": "player-b1d05262-983f-4527-bdc4-8ea370979608",
@@ -369,19 +359,6 @@
     "created": "2026-11-13T03:31:39.678Z"
   },
   {
-    "id": "player-5d93e54e-fb9a-4f43-814a-858dc6583afd",
-    "userId": "user-d09c35f2-579a-4fac-bdb4-18fb5369ff53",
-    "name": "Anastasia filipova",
-    "level": "3.0",
-    "zone": "Aventura / Sunny Isles",
-    "matches": 0,
-    "points": 0,
-    "manualPoints": 0,
-    "category": "singles",
-    "gender": "mujeres",
-    "created": "2026-11-13T03:31:39.678Z"
-  },
-  {
     "id": "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
     "userId": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
     "name": "Simome matamalla",
@@ -402,7 +379,7 @@
     "zone": "Aventura / Sunny Isles",
     "matches": 0,
     "points": 0,
-    "manualPoints": 0,
+    "manualPoints": 2,
     "category": "singles",
     "gender": "mujeres",
     "created": "2026-11-13T19:22:58.469Z"

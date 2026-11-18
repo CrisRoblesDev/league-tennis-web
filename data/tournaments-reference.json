@@ -1,5 +1,151 @@
 [
   {
+    "id": "xmwl6lg2ca",
+    "name": "Express Halloween Tournament",
+    "mode": "knockout",
+    "capacity": 8,
+    "date": "2026-10-01",
+    "end": "2026-11-30",
+    "venue": "Aventura",
+    "category": "Singles",
+    "description": "Single Elimination Tournament",
+    "status": "abierto",
+    "stages": [
+      {
+        "id": "xmwl6ki126",
+        "name": "Octavos de final",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmwl6ki127",
+        "name": "Cuartos de final",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmwl6ki128",
+        "name": "Semifinal",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmwl6ki129",
+        "name": "Final",
+        "kind": "bracket"
+      }
+    ],
+    "groups": [],
+    "participants": [
+      "user-75152e59-4308-46f7-a73e-ae78a415bd67",
+      "user-a0105a54-6253-46b6-a266-43b17d35dde5",
+      "user-9b9b2373-bf4b-47fc-9857-8afd9f3efef8",
+      "user-a98b85b1-552e-45d2-9353-07a3d648109a",
+      "user-c8b785f6-e933-4736-b352-e3c5132afe61",
+      "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+      "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
+      "user-e9b6d508-100b-4a74-810a-ed08b966b83c"
+    ],
+    "requests": [],
+    "matches": [
+      {
+        "id": "xmwl7570m1",
+        "stageId": "xmwl6ki126",
+        "groupId": null,
+        "a": "user-c8b785f6-e933-4736-b352-e3c5132afe61",
+        "b": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+        "date": "2026-10-10T16:20",
+        "sa": 0,
+        "sb": 2,
+        "slot": 0,
+        "cardNo": 1
+      },
+      {
+        "id": "xmwl75j862",
+        "stageId": "xmwl6ki126",
+        "groupId": null,
+        "a": "user-a98b85b1-552e-45d2-9353-07a3d648109a",
+        "b": "user-a0105a54-6253-46b6-a266-43b17d35dde5",
+        "date": "2026-10-16T16:20",
+        "sa": 2,
+        "sb": 0,
+        "slot": 2,
+        "cardNo": 2
+      },
+      {
+        "id": "xmwl768i03",
+        "stageId": "xmwl6ki126",
+        "groupId": null,
+        "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
+        "b": "user-9b9b2373-bf4b-47fc-9857-8afd9f3efef8",
+        "date": "2026-10-16T16:21",
+        "sa": 2,
+        "sb": 0,
+        "slot": 1,
+        "cardNo": 3
+      },
+      {
+        "id": "xmwl76hhr4",
+        "stageId": "xmwl6ki126",
+        "groupId": null,
+        "a": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
+        "b": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
+        "date": "2026-10-17T16:21",
+        "sa": 2,
+        "sb": 0,
+        "slot": 3,
+        "cardNo": 4
+      },
+      {
+        "id": "xmwlmcxjf1",
+        "stageId": "xmwl6ki128",
+        "groupId": null,
+        "a": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+        "b": "user-a98b85b1-552e-45d2-9353-07a3d648109a",
+        "date": "2026-11-21T23:25",
+        "sa": null,
+        "sb": null,
+        "slot": 0,
+        "cardNo": 5
+      },
+      {
+        "id": "xmwlmdstn2",
+        "stageId": "xmwl6ki128",
+        "groupId": null,
+        "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
+        "b": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
+        "date": "2026-11-10T11:26",
+        "sa": null,
+        "sb": null,
+        "slot": 1,
+        "cardNo": 6
+      },
+      {
+        "id": "xmwlmjs2k1",
+        "stageId": "xmwl6ki127",
+        "groupId": null,
+        "a": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+        "b": "user-a98b85b1-552e-45d2-9353-07a3d648109a",
+        "date": "2026-11-17T23:31",
+        "sa": null,
+        "sb": null,
+        "slot": 0,
+        "cardNo": 7
+      },
+      {
+        "id": "xmwlmkru62",
+        "stageId": "xmwl6ki127",
+        "groupId": null,
+        "a": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
+        "b": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
+        "date": "2026-11-17T23:32",
+        "sa": null,
+        "sb": null,
+        "slot": 1,
+        "cardNo": 8
+      }
+    ],
+    "groupAssignments": {},
+    "connections": []
+  },
+  {
     "id": "xmwgxyp5fa",
     "name": "Aventura Pink",
     "mode": "knockout",
@@ -161,10 +307,11 @@
         "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
         "b": "user-a0105a54-6253-46b6-a266-43b17d35dde5",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 2,
+        "sb": 0,
         "slot": 0,
-        "cardNo": 3
+        "cardNo": 3,
+        "score": "6-0, 6-0"
       },
       {
         "id": "xmw5c7vvqi",
@@ -445,10 +592,11 @@
         "a": "user-0243ad0c-dc30-48de-8c76-366be2d7192a",
         "b": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 2,
+        "sb": 0,
         "slot": 7,
-        "cardNo": 26
+        "cardNo": 26,
+        "score": "6-0, 6-0"
       },
       {
         "id": "xmw5eiebg9",
@@ -708,7 +856,7 @@
         "to": "xmw5fxk8rg"
       }
     ],
-    "updated": "2026-11-17T20:53:41.787Z"
+    "updated": "2026-11-18T03:03:38.188Z"
   },
   {
     "id": "tournament-womens-35-2026",
@@ -756,10 +904,11 @@
         "a": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
         "b": "user-56b60b3d-8236-46d5-aaa2-542d5ca0586b",
         "date": "",
-        "sa": null,
-        "sb": null,
+        "sa": 0,
+        "sb": 2,
         "slot": 0,
-        "cardNo": 1
+        "cardNo": 1,
+        "score": "6-0, 6-3"
       },
       {
         "id": "xmw5ih9kx4",
@@ -771,8 +920,7 @@
         "sa": 0,
         "sb": 2,
         "slot": 4,
-        "cardNo": 2,
-        "score": "6-0, 6-1"
+        "cardNo": 2
       },
       {
         "id": "xmw5ihmqq5",
@@ -785,6 +933,19 @@
         "sb": null,
         "slot": 2,
         "cardNo": 3
+      },
+      {
+        "id": "xmwljkou41",
+        "stageId": "stage-rr",
+        "groupId": "xmw5ibchb1",
+        "a": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
+        "b": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
+        "date": "2026-11-15T22:08",
+        "sa": 2,
+        "sb": 0,
+        "slot": null,
+        "cardNo": 4,
+        "score": "6-2, 6-4"
       }
     ],
     "groupAssignments": {
@@ -796,6 +957,6 @@
       "user-f3607eec-25f4-4775-a46e-bcdc45be58f0": "xmw5ibchb1"
     },
     "connections": [],
-    "updated": "2026-11-17T20:56:12.637Z"
+    "updated": "2026-11-18T03:21:15.067Z"
   }
 ]
