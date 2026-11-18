@@ -269,8 +269,7 @@
       "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
       "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
       "user-2f60c373-73b3-43d9-a3ff-fa923487c313",
-      "user-f2c616c5-cb34-417a-9696-e131af91c372",
-      "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5"
+      "user-f2c616c5-cb34-417a-9696-e131af91c372"
     ],
     "requests": [],
     "matches": [
@@ -509,19 +508,6 @@
         "cardNo": 18
       },
       {
-        "id": "xmw5eer992",
-        "stageId": "xmw5bts432",
-        "groupId": null,
-        "a": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
-        "b": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
-        "date": "",
-        "sa": 0,
-        "sb": 2,
-        "score": "",
-        "slot": 7,
-        "cardNo": 20
-      },
-      {
         "id": "xmw5efngu3",
         "stageId": "xmw5bts432",
         "groupId": null,
@@ -572,19 +558,6 @@
         "score": "",
         "slot": 6,
         "cardNo": 25
-      },
-      {
-        "id": "xmw5eiebg9",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
-        "b": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
-        "date": "",
-        "sa": 2,
-        "sb": 0,
-        "score": "",
-        "slot": 8,
-        "cardNo": 27
       },
       {
         "id": "xmw5eimoza",
@@ -691,19 +664,6 @@
         "cardNo": 35
       },
       {
-        "id": "xmwm9f36s2",
-        "stageId": "xmw5bttgr3",
-        "groupId": null,
-        "a": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
-        "b": "user-f2c616c5-cb34-417a-9696-e131af91c372",
-        "date": "",
-        "sa": 2,
-        "sb": 0,
-        "score": "",
-        "slot": 8,
-        "cardNo": 36
-      },
-      {
         "id": "xmwm9fvpq3",
         "stageId": "xmw5bu0b75",
         "groupId": null,
@@ -736,10 +696,6 @@
       "user-f2c616c5-cb34-417a-9696-e131af91c372": "xmw5bzkage"
     },
     "connections": [
-      {
-        "from": "xmw5eer992",
-        "to": "xmw5egt9h5"
-      },
       {
         "from": "xmw5efngu3",
         "to": "xmw5egaq44"
@@ -793,10 +749,6 @@
         "to": "xmw5dgbvu1"
       },
       {
-        "from": "xmw5egaq44",
-        "to": "xmw5eiebg9"
-      },
-      {
         "from": "xmw5cmm3a1",
         "to": "xmw5eimoza"
       },
@@ -822,10 +774,6 @@
       },
       {
         "from": "xmw5ehpkq7",
-        "to": "xmw5fwppwd"
-      },
-      {
-        "from": "xmw5eiebg9",
         "to": "xmw5fwppwd"
       },
       {
@@ -857,20 +805,12 @@
         "to": "xmw5ehpkq7"
       },
       {
-        "from": "xmw5efngu3",
-        "to": "xmwm9f36s2"
-      },
-      {
         "from": "xmwm9byb91",
         "to": "xmw5egt9h5"
       },
       {
         "from": "xmw5egt9h5",
         "to": "xmwm9fvpq3"
-      },
-      {
-        "from": "xmwm9f36s2",
-        "to": "xmw5eiebg9"
       },
       {
         "from": "xmwm9fvpq3",
