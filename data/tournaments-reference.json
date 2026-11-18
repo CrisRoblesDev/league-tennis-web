@@ -200,13 +200,13 @@
     "status": "en proceso",
     "stages": [
       {
-        "id": "xmw5bttgr3",
-        "name": "WEEK 2",
+        "id": "xmw5bts432",
+        "name": "WEEK 1",
         "kind": "bracket"
       },
       {
-        "id": "xmw5bts432",
-        "name": "WEEK 1",
+        "id": "xmw5bttgr3",
+        "name": "WEEK 2",
         "kind": "bracket"
       },
       {
