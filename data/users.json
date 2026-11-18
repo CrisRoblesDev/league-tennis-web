@@ -281,10 +281,10 @@
     "password": "pbkdf2$100000$x7qoIiPfvXwDFBad5JCZlg$zEKvtCiv2su70WyBTPXlWJtpExjG_J5ZhObR1e3jnio",
     "level": "4.0",
     "zone": "Aventura / Sunny Isles",
-    "role": "user",
+    "role": "member",
     "created": "2026-11-04T16:28:24.378Z",
-    "membershipActive": false,
-    "nationality": null,
+    "membershipActive": true,
+    "nationality": "Argentina",
     "phone": "+13057474522"
   },
   {
