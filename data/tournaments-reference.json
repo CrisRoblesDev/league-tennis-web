@@ -228,6 +228,11 @@
         "id": "xmwmfr2e617",
         "name": "SEMI-FINALISTS",
         "kind": "bracket"
+      },
+      {
+        "id": "xmwmfrgtf18",
+        "name": "FINAL",
+        "kind": "bracket"
       }
     ],
     "groups": [
