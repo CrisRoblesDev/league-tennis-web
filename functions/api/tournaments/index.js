@@ -137,6 +137,16 @@ function normalizeTournament(raw, userById) {
     }
   }
 
+  const injured = [];
+  if (Array.isArray(raw.injured)) {
+    const seen = new Set();
+    for (const value of raw.injured) {
+      if (typeof value !== "string" || !participantSet.has(value) || seen.has(value)) continue;
+      seen.add(value);
+      injured.push(value);
+    }
+  }
+
   const date = cleanDate(raw.date);
   let end = cleanDate(raw.end);
   if (date && end && end < date) end = date;
@@ -197,7 +207,8 @@ function normalizeTournament(raw, userById) {
     requests,
     matches,
     groupAssignments,
-    connections
+    connections,
+    injured
   };
 }
 

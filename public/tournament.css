@@ -179,6 +179,24 @@
   color: #56635b;
 }
 
+.tournament-app .pill.injury {
+  background: #fdf1dc;
+  color: #8a5a12;
+  border: 1px solid #f0dcb4;
+  margin-left: 6px;
+}
+
+.tournament-app .injury-note {
+  margin: 4px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #8a5a12;
+}
+
+.tournament-app .injury-note strong {
+  font-weight: 700;
+}
+
 .tournament-app .tabs {
   display: flex;
   gap: 7px;

@@ -89,6 +89,22 @@
     const winner = match => match && match.sa !== null && match.sb !== null && match.sa !== match.sb
       ? (match.sa > match.sb ? match.a : match.b)
       : null;
+    const injuredList = tournament => (Array.isArray(tournament?.injured) ? tournament.injured : []);
+    const isInjured = (tournament, id) => Boolean(id) && injuredList(tournament).includes(id);
+    const matchHasResult = match => Boolean(match) &&
+      match.sa !== null && match.sa !== undefined &&
+      match.sb !== null && match.sb !== undefined;
+    const fullScore = match => {
+      const score = String(match?.score || "").trim();
+      if (score) return score;
+      return matchHasResult(match) && match.sa !== match.sb ? `${match.sa}-${match.sb}` : "";
+    };
+    const injuryNote = (tournament, match) => {
+      if (!match || matchHasResult(match)) return "";
+      const names = [match.a, match.b].filter(id => isInjured(tournament, id)).map(id => name(id));
+      if (!names.length) return "";
+      return `<p class="injury-note"><span>Jugador lesionado</span> · <strong>${names.map(esc).join(", ")}</strong></p>`;
+    };
 
     function notify(text) {
       notice.textContent = text;
@@ -232,9 +248,9 @@
                     ? '<p class="muted">No quedan cupos.</p>'
                     : btn("Solicitar inscripción", "enroll", selectedUser, "secondary");
         el.innerHTML = `<div class="grid md:grid-cols-[1.2fr_1fr] gap-5"><div class="card p-6"><div class="flex justify-between gap-2"><h3 class="display text-2xl font-bold">Participantes</h3><span class="pill">${tournament.participants.length} / ${tournament.capacity}</span></div><p class="muted text-xs mt-2">${admin ? "Arrastra para cambiar el orden de siembra; también puedes usar las flechas." : "Jugadores inscritos en este torneo."}</p><div class="mt-4 space-y-2">${
-          tournament.participants.map((id, index) => `<div class="flex justify-between items-center gap-2 rounded-xl border border-[#dce5d8] p-3 text-sm ${admin ? "draggable" : ""}" ${admin ? `draggable="true" data-drag="player" data-id="${esc(id)}" data-drop="player"` : ""}><span><strong class="text-[#679043] mr-3">${String(index + 1).padStart(2, "0")}</strong>${esc(name(id))}</span>${
+          tournament.participants.map((id, index) => `<div class="flex justify-between items-center gap-2 rounded-xl border border-[#dce5d8] p-3 text-sm ${admin ? "draggable" : ""}" ${admin ? `draggable="true" data-drag="player" data-id="${esc(id)}" data-drop="player"` : ""}><span><strong class="text-[#679043] mr-3">${String(index + 1).padStart(2, "0")}</strong>${esc(name(id))}${isInjured(tournament, id) ? ' <span class="pill injury">Lesionado</span>' : ""}</span>${
             admin
-              ? `<span class="flex flex-wrap gap-1">${btn("↑", "move-player-up", id)}${btn("↓", "move-player-down", id)}${btn("Editar", "edit-player", id)}${btn("Retirar", "remove", id, "danger")}</span>`
+              ? `<span class="flex flex-wrap gap-1">${btn("↑", "move-player-up", id)}${btn("↓", "move-player-down", id)}${btn("Editar", "edit-player", id)}${btn(isInjured(tournament, id) ? "Quitar lesión" : "Lesionar", "toggle-injury", id)}${btn("Retirar", "remove", id, "danger")}</span>`
               : selectedUser === id ? '<span class="pill open">Inscrito</span>' : ""
           }</div>`).join("") || '<p class="muted text-sm">Aún no hay participantes.</p>'
         }</div></div><div class="card p-6"><h3 class="font-bold mb-3">${admin ? "Gestionar inscripciones" : "Tu inscripción"}</h3>${
@@ -253,7 +269,7 @@
             ? `<form id="match-form" class="card p-6"><h3 class="display text-2xl font-bold mb-4">Asignar partido</h3><div class="space-y-3"><div><label class="label" for="match-stage">Etapa</label><select id="match-stage" class="field">${tournament.stages.map(stage => `<option value="${esc(stage.id)}">${esc(stage.name)} (${stage.kind})</option>`).join("")}</select></div><div><label class="label" for="match-group">Grupo (requerido para fase de grupos)</label><select id="match-group" class="field"><option value="">Sin grupo</option>${tournament.groups.map(group => `<option value="${esc(group.id)}">${esc(group.name)}</option>`).join("")}</select></div><div class="grid grid-cols-2 gap-2"><div><label class="label" for="match-a">Jugador A</label><select id="match-a" class="field"><option value="">Elegir</option>${tournament.participants.map(id => `<option value="${esc(id)}">${esc(name(id))}</option>`).join("")}</select></div><div><label class="label" for="match-b">Jugador B</label><select id="match-b" class="field"><option value="">Elegir</option>${tournament.participants.map(id => `<option value="${esc(id)}">${esc(name(id))}</option>`).join("")}</select></div></div><div><label class="label" for="match-date">Fecha y hora</label><input id="match-date" type="datetime-local" class="field"></div><p class="muted text-xs" id="match-form-hint"></p><button type="submit" class="button w-full">Agregar partido</button></div></form>`
             : ""
         }<div class="card p-6"><div class="flex justify-between flex-wrap gap-2"><h3 class="display text-2xl font-bold">Calendario y resultados</h3><span class="pill">${tournament.matches.length} partidos</span></div><div class="space-y-3 mt-5">${
-          tournament.matches.map(match => `<div class="fixture"><div class="flex justify-between gap-2"><span class="eyebrow text-[#69845b]">${esc(stageName(tournament, match.stageId))}${match.groupId ? ` · ${esc(tournament.groups.find(group => group.id === match.groupId)?.name || "")}` : ""}</span><span class="muted text-xs">${match.date ? new Date(match.date).toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short" }) : "Por programar"}</span></div><p class="font-bold mt-2">${esc(name(match.a))} <span class="muted">vs.</span> ${esc(name(match.b))}</p><p class="muted text-sm mt-1">${winner(match) ? `${match.sa} – ${match.sb} · Ganador: ${esc(name(winner(match)))}` : "Resultado pendiente"}</p>${admin ? `<div class="flex gap-2 mt-3">${btn("Editar / resultado", "edit-match", match.id)}${btn("Eliminar", "delete-match", match.id, "danger")}</div>` : ""}</div>`).join("") || '<p class="muted text-sm">Todavía no hay partidos asignados.</p>'
+          tournament.matches.map(match => `<div class="fixture"><div class="flex justify-between gap-2"><span class="eyebrow text-[#69845b]">${esc(stageName(tournament, match.stageId))}${match.groupId ? ` · ${esc(tournament.groups.find(group => group.id === match.groupId)?.name || "")}` : ""}</span><span class="muted text-xs">${match.date ? new Date(match.date).toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short" }) : "Por programar"}</span></div><p class="font-bold mt-2">${esc(name(match.a))} <span class="muted">vs.</span> ${esc(name(match.b))}</p><p class="muted text-sm mt-1">${winner(match) ? `${esc(fullScore(match))} · Ganador: ${esc(name(winner(match)))}` : "Resultado pendiente"}</p>${injuryNote(tournament, match)}${admin ? `<div class="flex gap-2 mt-3">${btn("Editar / resultado", "edit-match", match.id)}${btn("Eliminar", "delete-match", match.id, "danger")}</div>` : ""}</div>`).join("") || '<p class="muted text-sm">Todavía no hay partidos asignados.</p>'
         }</div></div></div>`;
         // Dynamic player filtering by group when stage changes
         const stageSel = $id("match-stage");
@@ -443,7 +459,7 @@
                     <span>${esc(group.name)}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span>
                     <span class="flex items-center gap-2">Fecha: <span>${esc(matchDateLabel(match.date))}</span>${deleteControl(match.id)}</span>
                   </div>
-                  <div class="match-result">Resultado: <span>${esc(matchResultLabel(match))}</span></div>
+                  <div class="match-result">Resultado: <span>${esc(matchResultLabel(match))}</span></div>${injuryNote(tournament, match)}
                   ${[match.a, match.b].map((id, i) => `<div class="slot ${mWin === id && id ? "winner" : ""}" ${admin ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${id ? esc(name(id)) : "— Por definir"}</div>`).join("")}
                   ${admin ? '<span class="muted text-[10px]">Clic para editar · arrastra para mover</span>' : ""}
                   ${admin ? `<button type="button" class="button light small" style="margin-top:6px;" data-action="unir-linea" data-match-id="${esc(match.id)}" draggable="false" title="unir linea">Unir linea</button>` : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;margin-left:4px;" data-action="desunir-linea" data-match-id="${esc(match.id)}" draggable="false" title="desunir linea">Desunir linea</button>` : ""}
@@ -467,7 +483,7 @@
           realMatches.map(match => {
             const win = winner(match);
             const [a, b] = [match.a, match.b];
-            return `<div class="match-node ${last ? "last" : ""} ${win ? "win" : ""}" data-slot="${match.slot}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido ${match.slot + 1} de ${esc(round.stage.name)}"` : ""}><div class="flex justify-between gap-2 text-[10px] muted mb-1"><span>PARTIDO ${match.slot + 1}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span><span class="flex items-center gap-2">Fecha: <span>${esc(matchDateLabel(match.date))}</span>${deleteControl(match.id)}</span></div><div class="match-result">Resultado: <span>${esc(matchResultLabel(match))}</span></div>${
+            return `<div class="match-node ${last ? "last" : ""} ${win ? "win" : ""}" data-slot="${match.slot}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido ${match.slot + 1} de ${esc(round.stage.name)}"` : ""}><div class="flex justify-between gap-2 text-[10px] muted mb-1"><span>PARTIDO ${match.slot + 1}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span><span class="flex items-center gap-2">Fecha: <span>${esc(matchDateLabel(match.date))}</span>${deleteControl(match.id)}</span></div><div class="match-result">Resultado: <span>${esc(matchResultLabel(match))}</span></div>${injuryNote(tournament, match)}${
               [a, b].map(id => `<div class="slot ${win === id && id ? "winner" : ""}" ${admin && roundIndex === 0 && id ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${id ? esc(name(id)) : "— Por definir"}</div>`).join("")
             }${admin ? '<span class="muted text-[10px]">Clic para editar · arrastra para mover</span>' : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;" data-action="unir-linea" data-match-id="${esc(match.id)}" draggable="false" title="unir linea">Unir linea</button>` : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;margin-left:4px;" data-action="desunir-linea" data-match-id="${esc(match.id)}" draggable="false" title="desunir linea">Desunir linea</button>` : ""}</div>`;
           }).join("")
@@ -1335,10 +1351,18 @@
         refresh("Solicitud retirada.");
         return;
       }
+      if (action === "toggle-injury") {
+        if (!tournament.participants.includes(id)) return;
+        const injured = injuredList(tournament).filter(playerId => playerId !== id);
+        tournament.injured = isInjured(tournament, id) ? injured : [...injured, id];
+        refresh(isInjured(tournament, id) ? "Jugador marcado como lesionado." : "Lesión retirada.");
+        return;
+      }
       if (action === "remove") {
         confirmAction("Retirar inscripción", "También se eliminarán los partidos asignados a este participante.", () => {
           tournament.participants = tournament.participants.filter(participantId => participantId !== id);
           tournament.matches = tournament.matches.filter(match => match.a !== id && match.b !== id);
+          tournament.injured = injuredList(tournament).filter(playerId => playerId !== id);
           refresh("Inscripción retirada.");
         });
       }

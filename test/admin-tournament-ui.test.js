@@ -123,6 +123,7 @@ function loadDrawMarkupHarness() {
     "name",
     "esc",
     "btn",
+    "injuryNote",
     `${source.slice(start, end)}
      return { drawMarkup };`
   );
@@ -156,7 +157,8 @@ function drawDependencies(tournament) {
     () => null,
     id => id,
     value => String(value ?? ""),
-    (text, action, id = "") => `<button data-action="${action}" data-id="${id}">${text}</button>`
+    (text, action, id = "") => `<button data-action="${action}" data-id="${id}">${text}</button>`,
+    () => ""
   ];
 }
 
