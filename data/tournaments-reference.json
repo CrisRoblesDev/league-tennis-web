@@ -203,11 +203,6 @@
         "id": "xmw5bu5kz7",
         "name": "CUARTOS DE FINAL",
         "kind": "bracket"
-      },
-      {
-        "id": "xmw5bx0p5a",
-        "name": "FINAL",
-        "kind": "bracket"
       }
     ],
     "groups": [
@@ -300,19 +295,6 @@
         "score": "",
         "slot": 3,
         "cardNo": 31
-      },
-      {
-        "id": "xmw5fxk8rg",
-        "stageId": "xmw5bx0p5a",
-        "groupId": null,
-        "a": null,
-        "b": null,
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 0,
-        "cardNo": 34
       }
     ],
     "groupAssignments": {
