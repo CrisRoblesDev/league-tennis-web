@@ -396,5 +396,18 @@
     "category": "singles",
     "gender": "hombres",
     "created": "2026-11-16T18:07:25.247Z"
+  },
+  {
+    "id": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
+    "userId": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+    "name": "Roberto Estrugo",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "matches": 0,
+    "points": 0,
+    "manualPoints": 0,
+    "category": "singles",
+    "gender": "hombres",
+    "created": "2026-11-18T15:28:41.114Z"
   }
 ]
