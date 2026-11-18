@@ -203,11 +203,11 @@
     "password": "pbkdf2$100000$UEExfmfuZ1RG5Sgax1dkxA$2Fh7pljcSKmWz5vN9laMsZz2ICA4okvqeqCBqnxE_wo",
     "phone": "+56932355846",
     "level": "3.5",
-    "zone": null,
-    "role": "user",
+    "zone": "North Miami / Miami Gardens",
+    "role": "member",
     "created": "2026-11-03T18:33:21.986Z",
-    "membershipActive": false,
-    "nationality": null
+    "membershipActive": true,
+    "nationality": "Chile"
   },
   {
     "id": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
