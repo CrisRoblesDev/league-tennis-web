@@ -92,6 +92,18 @@
         "sb": 0,
         "slot": 3,
         "cardNo": 4
+      },
+      {
+        "id": "xmwlmcxjf1",
+        "stageId": "xmwl6ki128",
+        "groupId": null,
+        "a": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+        "b": "user-a98b85b1-552e-45d2-9353-07a3d648109a",
+        "date": "2026-11-21T23:25",
+        "sa": null,
+        "sb": null,
+        "slot": 0,
+        "cardNo": 5
       }
     ],
     "groupAssignments": {},
