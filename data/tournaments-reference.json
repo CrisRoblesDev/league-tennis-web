@@ -783,9 +783,9 @@
         "a": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
         "b": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
         "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
+        "sa": 0,
+        "sb": 2,
+        "score": "6-0, 6-1",
         "slot": 1,
         "cardNo": 2
       },
@@ -812,6 +812,7 @@
       "user-f3607eec-25f4-4775-a46e-bcdc45be58f0": "xmw5ibchb1"
     },
     "connections": [],
-    "injured": []
+    "injured": [],
+    "updated": "2026-11-18T22:50:35.566Z"
   }
 ]
