@@ -96,11 +96,10 @@ export async function onRequestPost(context) {
       winner.userId === loser.userId) {
     return jsonResponse({ error: "Los jugadores no coinciden con la tarjeta del MAIN DRAW seleccionada." }, 400);
   }
-
-  // Persistir perfiles recién creados (solo si hubo alguno nuevo).
-  if (players.length > playersBefore) {
-    await gWrite(env, "players", players);
+  if (!match.groupId && (match.slot === null || match.slot === undefined)) {
+    return jsonResponse({ error: "Selecciona una tarjeta del MAIN DRAW para registrar el resultado." }, 400);
   }
+
   if (scoreResult.winnerIndex !== 0) {
     return jsonResponse({ error: "El ganador seleccionado debe coincidir con el marcador ingresado." }, 400);
   }
@@ -113,6 +112,11 @@ export async function onRequestPost(context) {
     result.matchId === body.matchId
   )) {
     return jsonResponse({ error: "Ya existe un resultado pendiente para esta tarjeta del MAIN DRAW." }, 409);
+  }
+
+  // Persistir perfiles recién creados solo cuando el resultado se acepta.
+  if (players.length > playersBefore) {
+    await gWrite(env, "players", players);
   }
 
   const result = {

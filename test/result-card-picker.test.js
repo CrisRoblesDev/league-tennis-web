@@ -29,6 +29,20 @@ function loadCascadeHarness() {
   );
 }
 
+function loadSubmitResult() {
+  const source = read("../public/main.js");
+  const start = source.indexOf("async function submitResult(event) {");
+  const end = source.indexOf("async function loadChallenges()", start);
+  assert.notEqual(start, -1, "No se encontró submitResult en public/main.js");
+  assert.notEqual(end, -1, "No se encontró el final de submitResult en public/main.js");
+  return new Function(
+    "showNotice", "showToast", "api", "closeModal", "document",
+    "loadResults", "loadTournaments",
+    "principalResultCascade", "principalResultPlayers", "principalResultEditor",
+    `${source.slice(start, end)}\n return submitResult;`
+  );
+}
+
 test("selector de tarjetas del main draw con jugadores y resultado reales", () => {
   const resultUsers = [{ id: "u1", name: "Ana" }, { id: "u2", name: "Beto" }];
   const players = [];
@@ -157,4 +171,68 @@ test("applyMatch entrega los jugadores reales a la cascada y a los campos oculto
   assert.equal(config.nameB.textContent, "Beto");
   assert.equal(config.dateInput.value, "2026-10-10");
   assert.deepEqual(config.players?.sets, [[4, 6], [2, 6]]);
+});
+
+test("el envío no reaplica la tarjeta ni sobrescribe el marcador editado", async () => {
+  const main = read("../public/main.js");
+  assert.doesNotMatch(main, /\.applyMatch\(selectedMatchId, selectedTournamentId\)/);
+
+  const notices = [];
+  let posted = null;
+  let applyMatchCalls = 0;
+  const editor = {
+    currentScore: "",
+    setSets(sets) { this.currentScore = sets.length ? "6-4, 6-2" : ""; },
+    setNames() {},
+    validate() {
+      return this.currentScore
+        ? { ok: true, winnerIndex: 0 }
+        : { ok: false, error: "Completa los juegos de cada set con números válidos." };
+    },
+    score() { return this.currentScore; }
+  };
+  editor.setSets([[6, 4], [6, 2]]);
+  const cascade = {
+    applyMatch() { applyMatchCalls++; editor.setSets([]); }
+  };
+  const submitResult = loadSubmitResult()(
+    (id, message) => notices.push(message),
+    () => {},
+    async (path, options) => { posted = { path, body: JSON.parse(options.body) }; return {}; },
+    () => {},
+    { getElementById: () => ({ value: "", textContent: "" }) },
+    async () => {},
+    async () => {},
+    cascade,
+    { aId: "u1", bId: "u2" },
+    editor
+  );
+  const values = { matchId: "m1", tournamentId: "ref-t1", category: "singles" };
+  const form = {
+    elements: { namedItem: name => ({ value: values[name] }) },
+    date: { value: "2026-11-18" },
+    reset() {}
+  };
+
+  await submitResult({ target: form, preventDefault() {} });
+
+  assert.equal(applyMatchCalls, 0);
+  assert.equal(notices.length, 0);
+  assert.equal(posted?.path, "/api/results");
+  assert.equal(posted?.body.score, "6-4, 6-2");
+});
+
+test("las etiquetas de tarjetas usan las traducciones del sitio", () => {
+  const users = [{ id: "u1", name: "Ana" }, { id: "u2", name: "Beto" }];
+  const translations = { "no definida": "not set", "Resultado pendiente": "Result pending" };
+  const localizedWindow = {
+    TennisScore: { parseScoreString: () => [] },
+    leagueI18n: { translate: key => translations[key] || key }
+  };
+  const { resultLabelForCard } = loadResultHelpers()(users, [], localizedWindow);
+  const label = resultLabelForCard({ id: "m1", a: "u1", b: "u2", cardNo: 1, score: "", date: "", sa: null, sb: null });
+
+  assert.match(label, /not set/);
+  assert.match(label, /Result pending/);
+  assert.doesNotMatch(label, /no definida|Resultado pendiente/);
 });

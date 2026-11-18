@@ -57,6 +57,7 @@ function seedData() {
       {
         id: "m1",
         stageId: "groups",
+        groupId: "g1",
         round: "Jornada 1",
         a: "u1",
         b: "u2",
@@ -407,5 +408,29 @@ test("POST /api/results acepta un resultado de la tarjeta ref-t1/m1", async () =
     const body = await response.json();
     assert.equal(body.result.tournamentId, "ref-t1");
     assert.equal(body.result.matchId, "m1");
+  });
+});
+
+test("POST /api/results rechaza tarjetas rápidas sin grupo ni slot", async () => {
+  await withPostHarness(seedData(), async github => {
+    const seed = JSON.parse(github.files.get("tournaments-reference.json"));
+    seed[0].matches.push({ id: "quick", stageId: "bracket", a: "u1", b: "u2", slot: null });
+    github.files.set("tournaments-reference.json", JSON.stringify(seed));
+    const cookie = await userCookie();
+    const response = await postResult(github, cookie, { matchId: "quick" });
+    assert.equal(response.status, 400);
+  });
+});
+
+test("POST /api/results rechazado no guarda perfiles autogenerados", async () => {
+  const seed = seedWithOutsider();
+  seed["players.json"] = seed["players.json"].filter(player => !["u1", "u2"].includes(player.userId));
+  await withPostHarness(seed, async github => {
+    const cookie = (await setUserSession(env, "u3")).cookie;
+    const response = await postResult(github, cookie, { winnerId: "u1", loserId: "u2" });
+    assert.equal(response.status, 403);
+    const players = JSON.parse(github.files.get("players.json"));
+    assert.equal(players.length, 1);
+    assert.equal(players[0].userId, "u3");
   });
 });

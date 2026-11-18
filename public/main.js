@@ -945,8 +945,11 @@ function resolveDrawSides(match, userList = resultUsers, playerList = players) {
 
 function resultLabelForCard(match, userList = resultUsers, playerList = players) {
   const sides = resolveDrawSides(match, userList, playerList);
-  const noDate = typeof translate === "function" ? translate("no definida") : "no definida";
-  const pending = typeof translate === "function" ? translate("Resultado pendiente") : "Resultado pendiente";
+  const cardTranslate = typeof window?.leagueI18n?.translate === "function"
+    ? key => window.leagueI18n.translate(key)
+    : key => key;
+  const noDate = cardTranslate("no definida");
+  const pending = cardTranslate("Resultado pendiente");
   const score = String(match?.score || "").trim();
   const result = score || (match?.sa != null && match?.sb != null && match.sa !== match.sb
     ? `${match.sa}-${match.sb}`
@@ -1165,9 +1168,6 @@ async function submitResult(event) {
   if (!selectedTournamentId || !selectedMatchId) {
     showNotice("resultNotice", "Selecciona una tarjeta del MAIN DRAW para registrar el resultado.", true);
     return;
-  }
-  if (principalResultCascade) {
-    try { principalResultCascade.applyMatch(selectedMatchId, selectedTournamentId); } catch { /* ignore */ }
   }
   const playerAId = principalResultPlayers?.aId || "";
   const playerBId = principalResultPlayers?.bId || "";
@@ -2601,9 +2601,6 @@ async function saveAdminResult(event) {
     showToast("Selecciona una tarjeta del MAIN DRAW para registrar el resultado.");
     return;
   }
-  if (adminResultCascade) {
-    try { adminResultCascade.applyMatch(selectedMatchId, selectedTournamentId); } catch { /* ignore */ }
-  }
   const playerAId = adminResultPlayers?.aId || "";
   const playerBId = adminResultPlayers?.bId || "";
   if (!playerAId || !playerBId || playerAId === playerBId) {
@@ -3177,9 +3174,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!selectedTournamentId || !selectedMatchId) {
       if (notice) notice.textContent = "Selecciona una tarjeta del MAIN DRAW para registrar el resultado.";
       return;
-    }
-    if (profileResultCascade) {
-      try { profileResultCascade.applyMatch(selectedMatchId, selectedTournamentId); } catch { /* ignore */ }
     }
     const playerAId = profileResultPlayers?.aId || "";
     const playerBId = profileResultPlayers?.bId || "";
