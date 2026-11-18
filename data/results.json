@@ -103,5 +103,18 @@
     "created": "2026-11-18T22:50:25.824Z",
     "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
     "moderatedAt": "2026-11-18T22:50:33.439Z"
+  },
+  {
+    "id": "result-9b1a3d0a-a344-43bc-9cc1-e77252bb0ef9",
+    "winnerId": "player-701d5943-166d-4204-973e-13b8c225e963",
+    "loserId": "player-c5754a9b-a317-4369-af64-ee5b44757471",
+    "category": "singles",
+    "tournamentId": "tournament-womens-35-2026",
+    "matchId": "xmwmk5i8r4",
+    "score": "6-7, 6-1, 6-0",
+    "playedAt": "2026-11-12",
+    "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "status": "pending",
+    "created": "2026-11-18T22:52:30.911Z"
   }
 ]
