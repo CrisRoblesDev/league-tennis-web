@@ -801,6 +801,19 @@
         "score": "6-7, 6-1, 6-0",
         "slot": 2,
         "cardNo": 3
+      },
+      {
+        "id": "xmwms2maw1",
+        "stageId": "stage-rr",
+        "groupId": "xmw5ibchb1",
+        "a": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
+        "b": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
+        "date": "2026-11-17T18:53",
+        "sa": 2,
+        "sb": 0,
+        "score": "6-2, 6-4",
+        "slot": null,
+        "cardNo": 4
       }
     ],
     "groupAssignments": {
@@ -812,7 +825,6 @@
       "user-f3607eec-25f4-4775-a46e-bcdc45be58f0": "xmw5ibchb1"
     },
     "connections": [],
-    "injured": [],
-    "updated": "2026-11-18T22:55:02.597Z"
+    "injured": []
   }
 ]
