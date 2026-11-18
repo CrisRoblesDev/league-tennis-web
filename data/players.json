@@ -75,19 +75,6 @@
     "manualPoints": 0
   },
   {
-    "id": "player-b1d05262-983f-4527-bdc4-8ea370979608",
-    "userId": "user-c61dfedb-2943-4498-bf86-62592526fc8d",
-    "name": "Andrii Melnyk",
-    "level": "4.0",
-    "zone": "Aventura / Sunny Isles",
-    "category": "singles",
-    "gender": "hombres",
-    "matches": 0,
-    "points": 0,
-    "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 17
-  },
-  {
     "id": "player-fc961c15-60f3-4cfc-b891-61a8054682d7",
     "userId": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
     "name": "Juan Carlos Perez",
