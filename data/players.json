@@ -359,5 +359,17 @@
     "category": "singles",
     "gender": "hombres",
     "created": "2026-11-18T15:28:41.114Z"
+  },
+  {
+    "id": "player-701d5943-166d-4204-973e-13b8c225e963",
+    "userId": "user-d09c35f2-579a-4fac-bdb4-18fb5369ff53",
+    "name": "Anastasia filipova",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-18T19:36:12.570Z"
   }
 ]
