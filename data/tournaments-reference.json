@@ -748,14 +748,10 @@
         "name": "WOMEN'S SINGLES"
       }
     ],
-    "participants": [
-      "user-069497f2-7431-41c5-ae25-01121d8dfa17"
-    ],
+    "participants": [],
     "requests": [],
     "matches": [],
-    "groupAssignments": {
-      "user-069497f2-7431-41c5-ae25-01121d8dfa17": "xmw5ibchb1"
-    },
+    "groupAssignments": {},
     "connections": [],
     "injured": []
   }
