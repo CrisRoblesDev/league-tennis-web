@@ -441,8 +441,8 @@
     "level": "3.0",
     "zone": "Aventura / Sunny Isles",
     "nationality": null,
-    "role": "user",
+    "role": "member",
     "created": "2026-11-18T23:02:31.970Z",
-    "membershipActive": false
+    "membershipActive": true
   }
 ]
