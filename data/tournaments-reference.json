@@ -200,11 +200,6 @@
     "status": "en proceso",
     "stages": [
       {
-        "id": "xmw5bubzw9",
-        "name": "SEMIFINAL",
-        "kind": "bracket"
-      },
-      {
         "id": "xmwmf3a0t1",
         "name": "GROUPS",
         "kind": "groups"
@@ -248,34 +243,7 @@
       "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5"
     ],
     "requests": [],
-    "matches": [
-      {
-        "id": "xmw5fx5yte",
-        "stageId": "xmw5bubzw9",
-        "groupId": null,
-        "a": null,
-        "b": null,
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 0,
-        "cardNo": 32
-      },
-      {
-        "id": "xmw5fxcnvf",
-        "stageId": "xmw5bubzw9",
-        "groupId": null,
-        "a": null,
-        "b": null,
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 1,
-        "cardNo": 33
-      }
-    ],
+    "matches": [],
     "groupAssignments": {
       "user-a0105a54-6253-46b6-a266-43b17d35dde5": "xmw5byxvkb",
       "user-e9b6d508-100b-4a74-810a-ed08b966b83c": "xmw5byxvkb",
