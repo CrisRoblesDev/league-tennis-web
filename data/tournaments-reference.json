@@ -770,9 +770,9 @@
         "a": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
         "b": "user-56b60b3d-8236-46d5-aaa2-542d5ca0586b",
         "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
+        "sa": 0,
+        "sb": 2,
+        "score": "6-0, 6-3",
         "slot": 0,
         "cardNo": 1
       },
@@ -813,6 +813,6 @@
     },
     "connections": [],
     "injured": [],
-    "updated": "2026-11-18T22:52:39.909Z"
+    "updated": "2026-11-18T22:55:02.597Z"
   }
 ]
