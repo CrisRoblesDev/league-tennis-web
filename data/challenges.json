@@ -6,5 +6,13 @@
     "availability": "Tarde 9 pm",
     "status": "open",
     "created": "2026-11-17T21:00:50.888Z"
+  },
+  {
+    "id": "challenge-2d741eaa-d1bb-4008-93da-03b7d3a9b34e",
+    "playerId": "player-e6f56afa-2d57-41e2-a158-6c5c8cf52664",
+    "creatorUserId": "user-18574db8-0b20-451f-9693-ed7eb24e8a97",
+    "availability": "Night 9 pm saturday, Wednesday",
+    "status": "open",
+    "created": "2026-11-18T03:38:48.277Z"
   }
 ]
