@@ -200,8 +200,13 @@
     "status": "en proceso",
     "stages": [
       {
-        "id": "xmw5bu5kz7",
-        "name": "CUARTOS DE FINAL",
+        "id": "xmw5bubzw9",
+        "name": "SEMIFINAL",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmw5bx0p5a",
+        "name": "FINAL",
         "kind": "bracket"
       }
     ],
@@ -245,8 +250,8 @@
     "requests": [],
     "matches": [
       {
-        "id": "xmw5eimoza",
-        "stageId": "xmw5bu5kz7",
+        "id": "xmw5fx5yte",
+        "stageId": "xmw5bubzw9",
         "groupId": null,
         "a": null,
         "b": null,
@@ -255,11 +260,11 @@
         "sb": null,
         "score": "",
         "slot": 0,
-        "cardNo": 28
+        "cardNo": 32
       },
       {
-        "id": "xmw5fwbvub",
-        "stageId": "xmw5bu5kz7",
+        "id": "xmw5fxcnvf",
+        "stageId": "xmw5bubzw9",
         "groupId": null,
         "a": null,
         "b": null,
@@ -268,11 +273,11 @@
         "sb": null,
         "score": "",
         "slot": 1,
-        "cardNo": 29
+        "cardNo": 33
       },
       {
-        "id": "xmw5fwjocc",
-        "stageId": "xmw5bu5kz7",
+        "id": "xmw5fxk8rg",
+        "stageId": "xmw5bx0p5a",
         "groupId": null,
         "a": null,
         "b": null,
@@ -280,21 +285,8 @@
         "sa": null,
         "sb": null,
         "score": "",
-        "slot": 2,
-        "cardNo": 30
-      },
-      {
-        "id": "xmw5fwppwd",
-        "stageId": "xmw5bu5kz7",
-        "groupId": null,
-        "a": null,
-        "b": null,
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 3,
-        "cardNo": 31
+        "slot": 0,
+        "cardNo": 34
       }
     ],
     "groupAssignments": {
@@ -316,7 +308,16 @@
       "user-f2c616c5-cb34-417a-9696-e131af91c372": "xmw5bzkage",
       "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5": "xmw5bzkage"
     },
-    "connections": []
+    "connections": [
+      {
+        "from": "xmw5fx5yte",
+        "to": "xmw5fxk8rg"
+      },
+      {
+        "from": "xmw5fxcnvf",
+        "to": "xmw5fxk8rg"
+      }
+    ]
   },
   {
     "id": "tournament-womens-35-2026",
