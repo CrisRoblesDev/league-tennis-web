@@ -404,6 +404,9 @@
     }
 
     function drawMarkup(tournament, admin) {
+      const deleteControl = matchId => admin
+        ? `<button type="button" class="match-delete" data-action="delete-match" data-id="${esc(matchId)}" draggable="false" title="Eliminar partido" aria-label="Eliminar partido">×</button>`
+        : "";
       const allRounds = rounds(tournament);
       const groupStage = tournament.stages.find(stage => stage.kind === "groups");
       const groups = groupStage
@@ -425,7 +428,7 @@
                 return `<div class="match-node group-match ${mWin ? "win" : ""}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido de ${esc(group.name)}"` : ""}>
                   <div class="flex justify-between gap-2 text-[10px] muted mb-1">
                     <span>${esc(group.name)}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span>
-                    <span>${match.date ? new Date(match.date).toLocaleDateString("es-CL") : "Por programar"}</span>
+                    <span class="flex items-center gap-2">${match.date ? new Date(match.date).toLocaleDateString("es-CL") : "Por programar"}${deleteControl(match.id)}</span>
                   </div>
                   ${[match.a, match.b].map((id, i) => `<div class="slot ${mWin === id && id ? "winner" : ""}" ${admin ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${id ? esc(name(id)) : "— Por definir"}</div>`).join("")}
                   ${admin ? '<span class="muted text-[10px]">Clic para editar · arrastra para mover</span>' : ""}
@@ -450,7 +453,7 @@
           realMatches.map(match => {
             const win = winner(match);
             const [a, b] = [match.a, match.b];
-            return `<div class="match-node ${last ? "last" : ""} ${win ? "win" : ""}" data-slot="${match.slot}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido ${match.slot + 1} de ${esc(round.stage.name)}"` : ""}><div class="flex justify-between gap-2 text-[10px] muted mb-1"><span>PARTIDO ${match.slot + 1}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span><span>${match.date ? new Date(match.date).toLocaleDateString("es-CL") : "Por programar"}</span></div>${
+            return `<div class="match-node ${last ? "last" : ""} ${win ? "win" : ""}" data-slot="${match.slot}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido ${match.slot + 1} de ${esc(round.stage.name)}"` : ""}><div class="flex justify-between gap-2 text-[10px] muted mb-1"><span>PARTIDO ${match.slot + 1}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span><span class="flex items-center gap-2">${match.date ? new Date(match.date).toLocaleDateString("es-CL") : "Por programar"}${deleteControl(match.id)}</span></div>${
               [a, b].map(id => `<div class="slot ${win === id && id ? "winner" : ""}" ${admin && roundIndex === 0 && id ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${id ? esc(name(id)) : "— Por definir"}</div>`).join("")
             }${admin ? '<span class="muted text-[10px]">Clic para editar · arrastra para mover</span>' : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;" data-action="unir-linea" data-match-id="${esc(match.id)}" draggable="false" title="unir linea">Unir linea</button>` : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;margin-left:4px;" data-action="desunir-linea" data-match-id="${esc(match.id)}" draggable="false" title="desunir linea">Desunir linea</button>` : ""}</div>`;
           }).join("")
@@ -943,6 +946,7 @@
     });
 
     app.addEventListener("dblclick", event => {
+      if (event.target.closest("button")) return;
       const target = event.target.closest("[data-match-id]");
       if (!target || !adminView()) return;
       const tournament = tNow();
@@ -1318,6 +1322,7 @@
     });
 
     app.addEventListener("keydown", event => {
+      if (event.target.closest("button,input,select,textarea,a")) return;
       const node = event.target.closest('.match-node[data-action="draw-match"]');
       if (node && (event.key === "Enter" || event.key === " ")) {
         event.preventDefault();
