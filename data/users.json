@@ -289,7 +289,7 @@
   },
   {
     "id": "user-d09c35f2-579a-4fac-bdb4-18fb5369ff53",
-    "name": "Anastasia filipova",
+    "name": "Anastasia Filippova",
     "email": "filippova.ap83@gmail.com",
     "password": "pbkdf2$100000$W4Kb7bbSbfyQGruUPtU6Sg$LrWFKRWv04UGS1gFdWItQpPDuotqT4Zej-XlZFJlSGI",
     "level": "3.5",
@@ -297,7 +297,7 @@
     "role": "member",
     "created": "2026-11-04T16:28:24.394Z",
     "membershipActive": false,
-    "nationality": "Russia",
+    "nationality": null,
     "phone": "+79688179997"
   },
   {
