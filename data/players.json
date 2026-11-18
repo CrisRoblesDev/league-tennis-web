@@ -76,19 +76,6 @@
     "created": "2026-11-03T02:50:34.510Z"
   },
   {
-    "id": "player-823dd9be-49e6-4721-98a6-2f1cad7141f0",
-    "userId": "user-eac84b0f-aa21-4a26-95e8-e5ce5167e9b9",
-    "name": "Artemii Aukhmik",
-    "level": "4.0",
-    "zone": "Aventura / Sunny Isles",
-    "category": "singles",
-    "gender": "hombres",
-    "matches": 0,
-    "points": 0,
-    "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 13
-  },
-  {
     "id": "player-5882f81e-68d7-4047-a4e2-24ef8e247e12",
     "userId": "user-9b9b2373-bf4b-47fc-9857-8afd9f3efef8",
     "name": "Diego Weiswein",
@@ -100,19 +87,6 @@
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
     "manualPoints": 15
-  },
-  {
-    "id": "player-0ad5bb26-92b4-4da7-a28b-3cab8e767e06",
-    "userId": "user-540c0608-0507-4b4b-9293-c21aa748ef5f",
-    "name": "Joao Fujiwara2",
-    "level": "4.0",
-    "zone": "Aventura / Sunny Isles",
-    "category": "singles",
-    "gender": "hombres",
-    "matches": 0,
-    "points": 0,
-    "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 7
   },
   {
     "id": "player-f1070b0a-5b06-42a1-a677-2ff27405c7c3",
@@ -262,7 +236,7 @@
     "zone": "Aventura / Sunny Isles",
     "matches": 0,
     "points": 0,
-    "manualPoints": 0,
+    "manualPoints": 13,
     "category": "singles",
     "gender": "hombres",
     "created": "2026-11-11T20:51:22.744Z"
@@ -382,6 +356,7 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-18T19:58:41.496Z"
+    "created": "2026-11-18T19:58:41.496Z",
+    "manualPoints": 7
   }
 ]
