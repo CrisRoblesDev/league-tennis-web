@@ -239,6 +239,65 @@ test("rechaza traspasos inválidos sin tocar los datos", async () => {
   }
 });
 
+test("traspasa un perfil huérfano que ya no tiene cuenta de usuario", async () => {
+  const env = makeEnv();
+  const { originalFetch, github, cookie } = await setup(env);
+  try {
+    const users = JSON.parse(github.files.get("users.json"));
+    github.files.set("users.json", JSON.stringify(users.filter(user => user.id !== SOURCE_USER)));
+
+    const response = await callTransfer(env, cookie, {
+      sourcePlayerId: SOURCE_PLAYER,
+      targetPlayerId: TARGET_PLAYER
+    });
+    const payload = await response.json();
+    assert.equal(response.status, 200, JSON.stringify(payload));
+    assert.equal(payload.moved.points, 10);
+    assert.equal(payload.deletedUserId, null, "sin cuenta no hay usuario que borrar");
+
+    const players = JSON.parse(github.files.get("players.json"));
+    assert.equal(players.some(player => player.id === SOURCE_PLAYER), false);
+    assert.equal(players.find(player => player.id === TARGET_PLAYER).points, 14);
+
+    const remaining = JSON.parse(github.files.get("users.json"));
+    assert.equal(remaining.length, users.length - 1, "no se borra ninguna cuenta más");
+  } finally {
+    originalFetch && (globalThis.fetch = originalFetch);
+  }
+});
+
+test("si el destino no tiene cuenta, el perfil destino adopta la cuenta de origen", async () => {
+  const env = makeEnv();
+  const { originalFetch, github, cookie } = await setup(env);
+  try {
+    const users = JSON.parse(github.files.get("users.json"));
+    github.files.set("users.json", JSON.stringify(users.filter(user => user.id !== TARGET_USER)));
+
+    const response = await callTransfer(env, cookie, {
+      sourcePlayerId: SOURCE_PLAYER,
+      targetPlayerId: TARGET_PLAYER
+    });
+    const payload = await response.json();
+    assert.equal(response.status, 200, JSON.stringify(payload));
+    assert.equal(payload.deletedUserId, null, "la cuenta de origen no se borra: la adopta el destino");
+
+    const players = JSON.parse(github.files.get("players.json"));
+    assert.equal(players.some(player => player.id === SOURCE_PLAYER), false);
+    const target = players.find(player => player.id === TARGET_PLAYER);
+    assert.equal(target.userId, SOURCE_USER);
+    assert.equal(target.points, 14);
+
+    const remaining = JSON.parse(github.files.get("users.json"));
+    assert.equal(remaining.some(user => user.id === SOURCE_USER), true, "la cuenta sigue existiendo");
+
+    const [reference] = JSON.parse(github.files.get("tournaments-reference.json"));
+    assert.deepEqual(reference.participants, [SOURCE_USER, TARGET_USER, "user-other-0003"].filter(id => id !== TARGET_USER));
+    assert.equal(reference.matches[0].a, SOURCE_USER);
+  } finally {
+    originalFetch && (globalThis.fetch = originalFetch);
+  }
+});
+
 test("el módulo Jugadores ofrece el fix para traspasar datos", () => {
   const source = readFileSync(new URL("../public/main.js", import.meta.url), "utf8");
   assert.match(source, />Fix Traspasar datos</);
@@ -249,4 +308,6 @@ test("el módulo Jugadores ofrece el fix para traspasar datos", () => {
   assert.match(source, /api\("\/api\/admin\/players\/transfer"/);
   assert.match(source, /window\.confirm\(`¿Traspasar todos los datos de \$\{source\.name\} a \$\{target\.name\}/);
   assert.match(source, /function updatePlayerTransferPreview\(\)/);
+  assert.match(source, /function playerTransferAccountNote\(/);
+  assert.match(source, /no tiene cuenta de usuario: solo se moverá su historial/);
 });

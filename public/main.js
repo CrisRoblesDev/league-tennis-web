@@ -842,7 +842,15 @@ function updatePlayerTransferPreview() {
     [result.winnerId, result.loserId].includes(source.id)
   ).length;
   const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
-  preview.textContent = `${source.name} → ${target.name}: ${plural(Number(source.points) || 0, "punto", "puntos")}, ${plural(Number(source.matches) || 0, "partido", "partidos")} y ${plural(resultCount, "resultado", "resultados")}. Se eliminará el perfil y la cuenta de ${source.name}.`;
+  preview.textContent = `${source.name} → ${target.name}: ${plural(Number(source.points) || 0, "punto", "puntos")}, ${plural(Number(source.matches) || 0, "partido", "partidos")} y ${plural(resultCount, "resultado", "resultados")}. ${playerTransferAccountNote(source, target)}`;
+}
+
+function playerTransferAccountNote(source, target) {
+  const sourceUser = adminUsers.find(user => user.id === source.userId);
+  const targetUser = adminUsers.find(user => user.id === target.userId);
+  if (!sourceUser) return `${source.name} no tiene cuenta de usuario: solo se moverá su historial.`;
+  if (!targetUser) return `${target.name} no tiene cuenta: adoptará la cuenta de ${source.name} y no se borrará.`;
+  return `Se eliminará el perfil y la cuenta de ${source.name}.`;
 }
 
 async function saveAdminPlayerTransfer(event) {
@@ -856,7 +864,7 @@ async function saveAdminPlayerTransfer(event) {
     showToast("Elige dos jugadores distintos.");
     return;
   }
-  if (!window.confirm(`¿Traspasar todos los datos de ${source.name} a ${target.name}? Se eliminará el perfil y la cuenta de ${source.name}. Esta acción no se puede deshacer.`)) return;
+  if (!window.confirm(`¿Traspasar todos los datos de ${source.name} a ${target.name}? ${playerTransferAccountNote(source, target)} Esta acción no se puede deshacer.`)) return;
   const submit = form.querySelector('button[type="submit"]');
   if (submit) submit.disabled = true;
   try {

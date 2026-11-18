@@ -57,8 +57,7 @@ export async function onRequestPost({ request, env }) {
   if (!source || !target) return jsonResponse({ error: "Jugador no encontrado" }, 404);
   const sourceUser = users.find(user => user.id === source.userId);
   const targetUser = users.find(user => user.id === target.userId);
-  if (!sourceUser || !targetUser) return jsonResponse({ error: "Cuenta de usuario no encontrada" }, 404);
-  if (sourceUser.role === "admin") {
+  if (sourceUser?.role === "admin") {
     return jsonResponse({ error: "No se puede traspasar los datos de una cuenta administradora." }, 409);
   }
   const headToHead = results.some(result =>
@@ -73,8 +72,17 @@ export async function onRequestPost({ request, env }) {
 
   const sourcePlayerId = source.id;
   const targetPlayerId = target.id;
-  const sourceUserId = source.userId;
-  const targetUserId = target.userId;
+  const sourceGhostId = source.userId;
+  const targetGhostId = target.userId;
+  const sourceUserId = sourceUser ? sourceUser.id : null;
+  // Perfiles migrados pueden no tener cuenta. Si el destino no tiene, adopta la
+  // cuenta del origen en vez de borrarla, para no dejar datos apuntando a la nada.
+  const adoptedAccount = !targetUser && Boolean(sourceUser);
+  if (adoptedAccount) target.userId = sourceUserId;
+  const targetUserId = targetUser ? targetUser.id : sourceUserId;
+  const remaps = [];
+  if (sourceUser && targetUser && sourceUserId !== targetUser.id) remaps.push([sourceUserId, targetUser.id]);
+  if (adoptedAccount && targetGhostId !== sourceUserId) remaps.push([targetGhostId, sourceUserId]);
   const moved = {
     points: Number(source.points) || 0,
     matches: Number(source.matches) || 0,
@@ -100,30 +108,37 @@ export async function onRequestPost({ request, env }) {
     let touched = false;
     if (challenge.playerId === sourcePlayerId) { challenge.playerId = targetPlayerId; touched = true; }
     if (challenge.acceptedPlayerId === sourcePlayerId) { challenge.acceptedPlayerId = targetPlayerId; touched = true; }
-    if (challenge.creatorUserId === sourceUserId) { challenge.creatorUserId = targetUserId; touched = true; }
-    if (challenge.acceptedBy === sourceUserId) { challenge.acceptedBy = targetUserId; touched = true; }
+    for (const [from, to] of remaps) {
+      if (challenge.creatorUserId === from) { challenge.creatorUserId = to; touched = true; }
+      if (challenge.acceptedBy === from) { challenge.acceptedBy = to; touched = true; }
+    }
     if (touched) moved.challenges += 1;
   }
 
   for (const order of orders) {
-    if (order.userId === sourceUserId) {
-      order.userId = targetUserId;
-      if ("userName" in order) order.userName = targetUser.name;
+    for (const [from, to] of remaps) {
+      if (order.userId !== from) continue;
+      order.userId = to;
+      if (targetUser && "userName" in order) order.userName = targetUser.name;
       moved.orders += 1;
+      break;
     }
   }
 
   for (const fileKey of ["tournamentsReference", "tournaments"]) {
+    if (!remaps.length) break;
     const list = await gRead(env, fileKey);
     if (!Array.isArray(list) || !list.length) continue;
     let touched = false;
     for (const tournament of list) {
-      if (remapUserId(tournament, sourceUserId, targetUserId)) touched = true;
-      for (const match of tournament.matches || []) {
-        if (match.a === sourceUserId) { match.a = targetUserId; touched = true; }
-        if (match.b === sourceUserId) { match.b = targetUserId; touched = true; }
-        if (match.playerAId === sourceUserId) { match.playerAId = targetUserId; touched = true; }
-        if (match.playerBId === sourceUserId) { match.playerBId = targetUserId; touched = true; }
+      for (const [from, to] of remaps) {
+        if (remapUserId(tournament, from, to)) touched = true;
+        for (const match of tournament.matches || []) {
+          if (match.a === from) { match.a = to; touched = true; }
+          if (match.b === from) { match.b = to; touched = true; }
+          if (match.playerAId === from) { match.playerAId = to; touched = true; }
+          if (match.playerBId === from) { match.playerBId = to; touched = true; }
+        }
       }
     }
     if (touched) {
@@ -132,22 +147,30 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  for (const field of ACCOUNT_FIELDS) {
-    if (!targetUser[field] && sourceUser[field]) targetUser[field] = sourceUser[field];
+  if (sourceUser && targetUser) {
+    for (const field of ACCOUNT_FIELDS) {
+      if (!targetUser[field] && sourceUser[field]) targetUser[field] = sourceUser[field];
+    }
+    if (sourceUser.membershipActive && !targetUser.membershipActive) targetUser.membershipActive = true;
+    if (sourceUser.role === "member" && targetUser.role === "user") targetUser.role = "member";
+    if (!targetUser.level && sourceUser.level) targetUser.level = sourceUser.level;
+    if (!targetUser.zone && sourceUser.zone) targetUser.zone = sourceUser.zone;
   }
-  if (sourceUser.membershipActive && !targetUser.membershipActive) targetUser.membershipActive = true;
-  if (sourceUser.role === "member" && targetUser.role === "user") targetUser.role = "member";
-  if (!targetUser.level && sourceUser.level) targetUser.level = sourceUser.level;
-  if (!targetUser.zone && sourceUser.zone) targetUser.zone = sourceUser.zone;
 
   players.splice(players.indexOf(source), 1);
-  users.splice(users.indexOf(sourceUser), 1);
+  if (sourceUser && targetUser) users.splice(users.indexOf(sourceUser), 1);
 
   await gWrite(env, "players", players);
-  await gWrite(env, "users", users);
+  if (sourceUser && targetUser) await gWrite(env, "users", users);
   if (moved.results) await gWrite(env, "challenges", results);
   if (moved.challenges) await gWrite(env, "leagueChallenges", challenges);
   if (moved.orders) await gWrite(env, "orders", orders);
 
-  return jsonResponse({ ok: true, moved, deletedUserId: sourceUserId, targetPlayerId });
+  return jsonResponse({
+    ok: true,
+    moved,
+    deletedUserId: sourceUser && targetUser ? sourceUserId : null,
+    adoptedAccount,
+    targetPlayerId
+  });
 }
