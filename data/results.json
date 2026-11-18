@@ -148,5 +148,18 @@
     "created": "2026-11-18T03:00:25.464Z",
     "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
     "moderatedAt": "2026-11-18T03:00:34.887Z"
+  },
+  {
+    "id": "result-8bb8c4f5-73cf-4a31-a84e-e05507b40ff2",
+    "winnerId": "player-fc961c15-60f3-4cfc-b891-61a8054682d7",
+    "loserId": "player-32c50521-9127-4805-855e-ad15a8d0eb8e",
+    "category": "singles",
+    "tournamentId": "tournament-roundrobin-2026",
+    "matchId": "xmw5c6g1ng",
+    "score": "6-0, 6-0",
+    "playedAt": "2026-11-11",
+    "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "status": "pending",
+    "created": "2026-11-18T03:01:33.247Z"
   }
 ]
