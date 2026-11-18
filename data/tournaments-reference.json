@@ -258,7 +258,21 @@
       "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5"
     ],
     "requests": [],
-    "matches": [],
+    "matches": [
+      {
+        "id": "xmwmfbyh0b",
+        "stageId": "xmwmf9i448",
+        "groupId": null,
+        "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
+        "b": "user-c214871c-3e87-483c-864c-d7042443fbbc",
+        "date": "",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": 0,
+        "cardNo": 1
+      }
+    ],
     "groupAssignments": {
       "user-a0105a54-6253-46b6-a266-43b17d35dde5": "xmw5byxvkb",
       "user-e9b6d508-100b-4a74-810a-ed08b966b83c": "xmw5byxvkb",
