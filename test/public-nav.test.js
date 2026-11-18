@@ -20,3 +20,17 @@ test("la sección de la tabla se llama Ranking, no MAIN DRAW", () => {
   assert.doesNotMatch(html, /<h2>MAIN DRAW<\/h2>/);
   assert.match(html, /<h2>Ranking<\/h2>/);
 });
+
+test("el menú despliega Main Draw y Ranking dentro de Campeonatos", () => {
+  const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.match(nav, /class="nav-sub"/, "falta el submenú de Campeonatos");
+  assert.match(nav, /href="#main-draw"[^>]*><span>Main Draw<\/span>/, "el submenú debe enlazar al Main Draw");
+  assert.match(nav, /href="#ranking"[^>]*><span>Ranking<\/span>/, "el submenú debe enlazar al Ranking");
+});
+
+test("el menú muestra Accesorios y ya no Ropa", () => {
+  const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.doesNotMatch(nav, /<span>ROPA<\/span>/, "el ítem Ropa debe salir del menú");
+  assert.match(nav, /<span>ACCESORIOS<\/span>/, "el menú debe ofrecer Accesorios");
+});
+

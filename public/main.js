@@ -27,8 +27,14 @@ const COUNTRIES = [
   { name: "Perú", flag: "🇵🇪" }, { name: "Puerto Rico", flag: "🇵🇷" }, { name: "República Dominicana", flag: "🇩🇴" },
   { name: "Uruguay", flag: "🇺🇾" }, { name: "Venezuela", flag: "🇻🇪" }, { name: "Alemania", flag: "🇩🇪" },
   { name: "Francia", flag: "🇫🇷" }, { name: "Italia", flag: "🇮🇹" }, { name: "Portugal", flag: "🇵🇹" },
-  { name: "Reino Unido", flag: "🇬🇧" }, { name: "Otro", flag: "🏳️" }
+  { name: "Reino Unido", flag: "🇬🇧" }, { name: "Rusia", flag: "🇷🇺" }, { name: "Ucrania", flag: "🇺🇦" },
+  { name: "Otro", flag: "🏳️" }
 ];
+
+function countryFlag(name) {
+  const country = COUNTRIES.find(item => item.name === name);
+  return country ? country.flag : "";
+}
 
 let currentUser = null;
 let pendingProfilePhotoFile = null;
@@ -87,12 +93,19 @@ function updateAuthUI() {
       ? `<img class="nav-avatar" src="${escapeHtml(currentUser.photo)}" alt="">`
       : `<span class="nav-avatar nav-avatar--initials">${escapeHtml((currentUser.name || "?").trim().charAt(0).toUpperCase())}</span>`;
     authBtns.innerHTML = `
-      ${avatarHtml}
-      <span class="user-name">Hola, ${escapeHtml(currentUser.name)}</span>
-      <button class="btn btn-sm" onclick="openProfileEditModal()">Mi perfil</button>
-      ${!isAdminPage && !players.some(player => player.userId === currentUser.id) ? '<button class="btn btn-sm" onclick="openModal(\'createPlayerModal\')">Crear perfil</button>' : ""}
-      ${currentUser.role === "admin" ? `<a class="btn btn-sm btn-admin" href="${isAdminPage ? "/" : "/admin.html"}">${isAdminPage ? "Página pública" : "Administración"}</a>` : ""}
-      <button class="btn btn-sm btn-secondary" onclick="logout()">Salir</button>
+      <div class="account-wrap">
+        <button type="button" class="account-trigger" id="accountTrigger" aria-haspopup="menu" aria-expanded="false" onclick="toggleAccountMenu(event)">
+          ${avatarHtml}
+          <span class="user-name">${escapeHtml(currentUser.name)}</span>
+          <svg class="account-caret" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="account-menu" id="accountMenu" role="menu" hidden>
+          <button type="button" role="menuitem" onclick="closeAccountMenu(); openProfileEditModal()">Mi perfil</button>
+          ${!isAdminPage && !players.some(player => player.userId === currentUser.id) ? '<button type="button" role="menuitem" onclick="closeAccountMenu(); openModal(\'createPlayerModal\')">Crear perfil</button>' : ""}
+          ${currentUser.role === "admin" ? `<a role="menuitem" href="${isAdminPage ? "/" : "/admin.html"}">${isAdminPage ? "Página pública" : "Administración"}</a>` : ""}
+          <button type="button" role="menuitem" class="account-menu-exit" onclick="closeAccountMenu(); logout()">Salir</button>
+        </div>
+      </div>
     `;
     const publishBtn = document.getElementById("publishChallengeBtn");
     if (publishBtn) {
@@ -303,7 +316,7 @@ function renderProducts() {
     product.category === "libros" || (!product.category && product.type === "digital"));
   if (ropaContainer) {
     ropaContainer.innerHTML = ropa.map(renderProductCard).join("") ||
-      '<p class="muted">No hay productos de ropa y accesorios disponibles en este momento.</p>';
+      '<p class="muted">No hay accesorios disponibles en este momento.</p>';
   }
   if (librosContainer) {
     const featuredLibros = libros.slice(0, 3);
@@ -354,19 +367,19 @@ function setStoreTab(tab) {
 }
 
 function renderStorePage() {
-  const ropaContainer = document.getElementById("storeRopaList");
+  const accesoriosContainer = document.getElementById("storeAccesoriosList");
   const librosContainer = document.getElementById("storeLibrosList");
-  if (!ropaContainer || !librosContainer) return;
+  if (!accesoriosContainer || !librosContainer) return;
   const shopProducts = products.filter(product => product.type !== "subscription");
-  const ropa = shopProducts.filter(product =>
+  const accesorios = shopProducts.filter(product =>
     product.category === "ropa" || (!product.category && product.type !== "digital"));
   const libros = shopProducts.filter(product =>
     product.category === "libros" || (!product.category && product.type === "digital"));
-  ropaContainer.innerHTML = ropa.map(renderProductCard).join("") ||
-    '<p class="muted">No hay productos de ropa y accesorios disponibles en este momento.</p>';
+  accesoriosContainer.innerHTML = accesorios.map(renderProductCard).join("") ||
+    '<p class="muted">No hay accesorios disponibles en este momento.</p>';
   librosContainer.innerHTML = libros.map(renderProductCard).join("") ||
     '<p class="muted">No hay libros disponibles en este momento.</p>';
-  const initialTab = location.hash === "#libros" ? "libros" : "ropa";
+  const initialTab = location.hash === "#libros" ? "libros" : "accesorios";
   setStoreTab(initialTab);
 }
 
@@ -1442,6 +1455,7 @@ function sortByRanking(list) {
 // o el id de un torneo (solo los partidos de ese torneo).
 let rankingScope = "all";
 let rankingData = [];
+let rankingGender = "hombres";
 
 async function loadRanking(scope = rankingScope) {
   const wanted = scope || "all";
@@ -1484,8 +1498,7 @@ function renderRanking() {
 }
 
 function setRankingGender(value) {
-  const filter = document.getElementById("genderFilter");
-  if (filter) filter.value = value;
+  rankingGender = value;
   document.querySelectorAll("[data-ranking-gender]").forEach(button => {
     button.classList.toggle("active", button.dataset.rankingGender === value);
   });
@@ -1503,13 +1516,12 @@ function filterPlayers() {
   const level = document.getElementById("levelFilter")?.value;
   const zone = document.getElementById("zoneFilter")?.value;
   const category = document.getElementById("categoryFilter")?.value;
-  const gender = document.getElementById("genderFilter")?.value;
   const q = document.getElementById("searchPlayer")?.value.toLowerCase();
   const filtered = sortByRanking(rankingData.filter(p =>
     (!level || p.level === level) &&
     (!zone || p.zone === zone) &&
     (!category || (p.category || "singles") === category) &&
-    (!gender || (p.gender || "hombres") === gender) &&
+    (p.gender || "hombres") === rankingGender &&
     (!q || p.name.toLowerCase().includes(q))
   ));
   if (!filtered.length) {
@@ -1518,10 +1530,13 @@ function filterPlayers() {
     return;
   }
   tbody.innerHTML = filtered.map((p, i) => {
-    const initials = p.name.split(" ").map(x => x[0]).join("").slice(0, 2);
+    const flag = countryFlag(p.country);
+    const avatar = flag
+      ? `<div class="avatar avatar-flag" title="${escapeHtml(p.country)}">${flag}</div>`
+      : `<div class="avatar">${escapeHtml(p.name.split(" ").map(x => x[0]).join("").slice(0, 2))}</div>`;
     return `<tr>
       <td><b>${i + 1}</b></td>
-      <td><div class="player"><div class="avatar">${escapeHtml(initials)}</div>${escapeHtml(p.name)}</div></td>
+      <td><div class="player">${avatar}${escapeHtml(p.name)}</div></td>
       <td>${escapeHtml(p.level)}</td>
       <td>${escapeHtml(CATEGORY_LABELS[p.category || "singles"] || "Singles")}</td>
       <td>${escapeHtml(GENDER_LABELS[p.gender || "hombres"] || "Hombres")}</td>
@@ -2306,7 +2321,7 @@ html += '<button type="button" data-module-btn="members" onclick="setAdminModule
 
   html += '<section class="admin-section admin-module" data-module="players" hidden><h3>Jugadores de la liga</h3><p class="admin-section-help">Administra el nombre, nivel y zona que aparecen en la clasificación. Los perfiles con historial deportivo no se pueden borrar.</p><form id="adminPlayerForm" class="admin-form" hidden><input type="hidden" name="playerId"><label class="full">Cuenta vinculada<select name="accountId" required><option value="">Selecciona una cuenta sin perfil</option>' + playersWithoutProfile.map(function(user) { return '<option value="' + escapeHtml(user.id) + '">' + escapeHtml(user.name) + ' · ' + escapeHtml(user.email) + '</option>'; }).join("") + '</select></label><label>Nombre público<input name="name" maxlength="100" required></label><label>Nivel<select name="level" required>' + levels.map(function(level) { return '<option value="' + level + '">' + level + '</option>'; }).join("") + '</select></label><label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label><label>Modalidad<select name="gender" required><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label><label class="full">Zona<select name="zone" required><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label><div class="admin-form-actions full"><button class="btn btn-primary">Guardar perfil</button><button type="button" class="btn btn-secondary" onclick="resetAdminPlayerForm()">Cancelar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminPlayerForm\', \'Nuevo jugador\')">Nuevo jugador</button><button class="btn btn-secondary" style="margin-bottom:16px;margin-left:8px" type="button" onclick="openPlayerTransferForm()">Fix Traspasar datos</button><form id="adminPlayerTransferForm" class="admin-form" hidden><p class="full muted">Mueve todo el historial deportivo y los datos de cuenta de un jugador a otro, y elimina el perfil y la cuenta de origen. Úsalo solo para corregir datos al migrar.</p><label>Jugador de origen<select name="sourcePlayerId" required onchange="updatePlayerTransferPreview()"><option value="">Seleccionar origen</option>' + players.map(function(player) { return '<option value="' + escapeHtml(player.id) + '">' + escapeHtml(player.name) + ' · ' + escapeHtml(player.level) + '</option>'; }).join("") + '</select></label><label>Jugador destino<select name="targetPlayerId" required onchange="updatePlayerTransferPreview()"><option value="">Seleccionar destino</option>' + players.map(function(player) { return '<option value="' + escapeHtml(player.id) + '">' + escapeHtml(player.name) + ' · ' + escapeHtml(player.level) + '</option>'; }).join("") + '</select></label><p class="full" id="playerTransferPreview" role="status">Elige origen y destino.</p><div class="admin-form-actions full"><button class="btn btn-danger" type="submit">Traspasar datos</button><button class="btn btn-secondary" type="button" onclick="closeAdminDynamicEditModal()">Cancelar</button></div></form><div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Email</th><th>Nivel</th><th>Categoría</th><th>Modalidad</th><th>Zona</th><th>Partidos</th><th>Puntos</th><th>Acciones</th></tr></thead><tbody>' + players.map(function(player) { return '<tr><td>' + escapeHtml(player.name) + '</td><td>' + escapeHtml(player.email || '-') + '</td><td>' + escapeHtml(player.level) + '</td><td>' + escapeHtml(CATEGORY_LABELS[player.category || "singles"] || "Singles") + '</td><td>' + escapeHtml(GENDER_LABELS[player.gender || "hombres"] || "Hombres") + '</td><td>' + escapeHtml(player.zone) + '</td><td>' + Number(player.matches) + '</td><td>' + Number(player.points) + '</td><td><button class="btn btn-sm btn-dark" onclick="editAdminPlayer(\'' + escapeHtml(player.id) + '\')">Editar</button><button class="btn btn-sm btn-danger" onclick="deleteAdminPlayer(\'' + escapeHtml(player.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div></section>';
 
-  html += '<section class="admin-section admin-module" data-module="products" hidden><h3>Tienda y membresías</h3><p class="admin-section-help">Lo que esté marcado como disponible se mostrará en la página principal.</p><form id="adminProductForm" class="admin-form" hidden><input type="hidden" name="id"><label>Nombre<input name="name" maxlength="120" required></label><label>Precio (USD)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Tipo<select name="type"><option value="digital">Producto digital</option><option value="subscription">Suscripción</option></select></label><label>Frecuencia<select name="interval"><option value="month">Mensual</option><option value="year">Anual</option></select></label><label>Categoría<select name="category"><option value="">General</option><option value="libros">Libros digitales</option><option value="ropa">Ropa y accesorios</option></select></label><label class="full">Descripción<textarea name="description" rows="2" maxlength="500"></textarea></label><label class="full">Enlace de compra (opcional)<input name="link" type="url" placeholder="https://..."></label><label class="full">Imagen del producto<input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewProductImageFile(this)"></label><input type="hidden" name="image"><label class="full">Archivo del libro (PDF, opcional)<input name="bookFile" type="file" accept="application/pdf" onchange="previewProductBookFile(this)"></label><input type="hidden" name="bookUrl"><div class="full muted small" id="productBookName"></div><div class="full"><img id="productImagePreview" alt="" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:8px; border:1px solid var(--line);"></div><label class="full"><span><input name="active" type="checkbox" checked> Disponible en la tienda</span></label><div class="admin-form-actions full"><button class="btn btn-primary" type="submit">Guardar producto</button><button class="btn btn-secondary" type="button" onclick="resetProductForm()">Limpiar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminProductForm\', \'Nuevo producto\')">Nuevo producto</button><div class="grid grid-3 admin-records">' + allProducts.map(function(product) { return '<article class="card admin-record"><h4>' + escapeHtml(product.name) + '</h4><p class="muted">$' + (product.price / 100).toFixed(2) + (product.type === "subscription" ? ' /' + (product.interval === "year" ? "año" : "mes") : "") + '</p><span class="tag ' + (product.active ? "" : "tag-red") + '">' + (product.active ? "Activo" : "Inactivo") + '</span><p class="muted">' + escapeHtml(product.description || "") + '</p><div class="admin-form-actions"><button class="btn btn-sm btn-dark" onclick="editProduct(\'' + escapeHtml(product.id) + '\')">Editar</button><button class="btn btn-sm btn-secondary" onclick="toggleProduct(\'' + escapeHtml(product.id) + '\')">' + (product.active ? "Desactivar" : "Activar") + '</button><button class="btn btn-sm btn-secondary" onclick="deleteProduct(\'' + escapeHtml(product.id) + '\')">Eliminar</button></div></article>'; }).join("") + '</div></section>';
+  html += '<section class="admin-section admin-module" data-module="products" hidden><h3>Tienda y membresías</h3><p class="admin-section-help">Lo que esté marcado como disponible se mostrará en la página principal.</p><form id="adminProductForm" class="admin-form" hidden><input type="hidden" name="id"><label>Nombre<input name="name" maxlength="120" required></label><label>Precio (USD)<input name="price" type="number" min="0.01" step="0.01" required></label><label>Tipo<select name="type"><option value="digital">Producto digital</option><option value="subscription">Suscripción</option></select></label><label>Frecuencia<select name="interval"><option value="month">Mensual</option><option value="year">Anual</option></select></label><label>Categoría<select name="category"><option value="">General</option><option value="libros">Libros digitales</option><option value="ropa">Accesorios</option></select></label><label class="full">Descripción<textarea name="description" rows="2" maxlength="500"></textarea></label><label class="full">Enlace de compra (opcional)<input name="link" type="url" placeholder="https://..."></label><label class="full">Imagen del producto<input name="imageFile" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewProductImageFile(this)"></label><input type="hidden" name="image"><label class="full">Archivo del libro (PDF, opcional)<input name="bookFile" type="file" accept="application/pdf" onchange="previewProductBookFile(this)"></label><input type="hidden" name="bookUrl"><div class="full muted small" id="productBookName"></div><div class="full"><img id="productImagePreview" alt="" style="display:none; width:100%; max-height:160px; object-fit:cover; border-radius:8px; border:1px solid var(--line);"></div><label class="full"><span><input name="active" type="checkbox" checked> Disponible en la tienda</span></label><div class="admin-form-actions full"><button class="btn btn-primary" type="submit">Guardar producto</button><button class="btn btn-secondary" type="button" onclick="resetProductForm()">Limpiar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminProductForm\', \'Nuevo producto\')">Nuevo producto</button><div class="grid grid-3 admin-records">' + allProducts.map(function(product) { return '<article class="card admin-record"><h4>' + escapeHtml(product.name) + '</h4><p class="muted">$' + (product.price / 100).toFixed(2) + (product.type === "subscription" ? ' /' + (product.interval === "year" ? "año" : "mes") : "") + '</p><span class="tag ' + (product.active ? "" : "tag-red") + '">' + (product.active ? "Activo" : "Inactivo") + '</span><p class="muted">' + escapeHtml(product.description || "") + '</p><div class="admin-form-actions"><button class="btn btn-sm btn-dark" onclick="editProduct(\'' + escapeHtml(product.id) + '\')">Editar</button><button class="btn btn-sm btn-secondary" onclick="toggleProduct(\'' + escapeHtml(product.id) + '\')">' + (product.active ? "Desactivar" : "Activar") + '</button><button class="btn btn-sm btn-secondary" onclick="deleteProduct(\'' + escapeHtml(product.id) + '\')">Eliminar</button></div></article>'; }).join("") + '</div></section>';
 
   html += '<section class="admin-section admin-module" data-module="challenges" hidden><h3>Desafíos publicados</h3><p class="admin-section-help">Revisa la actividad de la comunidad, cierra publicaciones resueltas o elimina contenido inválido. Desde un desafío aceptado puedes registrar directamente el resultado del partido.</p><div class="grid grid-3 admin-records">' + allChallenges.map(function(challenge) { return '<article class="card admin-record"><span class="tag ' + (challenge.status === "accepted" ? "tag-blue" : "") + '">' + challengeStatusLabel(challenge.status) + '</span><h4>' + escapeHtml(challenge.playerName) + '</h4><p>' + escapeHtml(challenge.availability || "") + '</p>' + (challenge.acceptedPlayerName ? '<p class="muted">Aceptado por ' + escapeHtml(challenge.acceptedPlayerName) + '</p>' : "") + '<p class="muted">' + (challenge.created ? formatLocalDate(challenge.created) : "") + '</p><div class="admin-form-actions">' + (challenge.status !== "closed" ? '<button class="btn btn-sm btn-dark" onclick="setChallengeStatus(\'' + escapeHtml(challenge.id) + '\',\'closed\')">Cerrar</button>' : "") + (challenge.status === "closed" ? '<button class="btn btn-sm btn-secondary" onclick="setChallengeStatus(\'' + escapeHtml(challenge.id) + '\',\'open\')">Reabrir</button>' : "") + (challenge.status === "accepted" && challenge.acceptedPlayerId ? '<button class="btn btn-sm btn-primary" onclick="openAdminResultForm()">Registrar resultado</button>' : "") + '<button class="btn btn-sm btn-danger" onclick="deleteAdminChallenge(\'' + escapeHtml(challenge.id) + '\')">Eliminar</button>' + '</div></article>'; }).join("") + '</div></section>';
 
@@ -3086,6 +3101,43 @@ function toggleMenu() {
   document.getElementById("nav")?.classList.toggle("open");
 }
 
+function toggleAccountMenu(event) {
+  event?.stopPropagation();
+  const menu = document.getElementById("accountMenu");
+  const trigger = document.getElementById("accountTrigger");
+  if (!menu || !trigger) return;
+  const nextOpen = menu.hidden;
+  menu.hidden = !nextOpen;
+  trigger.setAttribute("aria-expanded", String(nextOpen));
+  trigger.classList.toggle("is-open", nextOpen);
+}
+
+function closeAccountMenu() {
+  const menu = document.getElementById("accountMenu");
+  const trigger = document.getElementById("accountTrigger");
+  if (!menu) return;
+  menu.hidden = true;
+  trigger?.setAttribute("aria-expanded", "false");
+  trigger?.classList.remove("is-open");
+}
+
+function initNavScrollSpy() {
+  const targets = [...document.querySelectorAll('#nav a[href^="#"]')]
+    .map(link => ({ link, section: document.getElementById(link.getAttribute("href").slice(1)) }))
+    .filter(item => item.section);
+  if (!targets.length) return;
+  const observer = new IntersectionObserver(entries => {
+    const inView = entries
+      .filter(entry => entry.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!inView) return;
+    targets.forEach(({ link, section }) => {
+      link.classList.toggle("is-active", section === inView.target);
+    });
+  }, { rootMargin: "-25% 0px -60% 0px", threshold: [0, 0.2, 0.5, 1] });
+  targets.forEach(({ section }) => observer.observe(section));
+}
+
 function closeNavMenu() {
   document.getElementById("nav")?.classList.remove("open");
 }
@@ -3234,7 +3286,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("levelFilter")?.addEventListener("change", filterPlayers);
   document.getElementById("zoneFilter")?.addEventListener("change", filterPlayers);
   document.getElementById("categoryFilter")?.addEventListener("change", filterPlayers);
-  document.getElementById("genderFilter")?.addEventListener("change", filterPlayers);
   document.getElementById("searchPlayer")?.addEventListener("input", filterPlayers);
   document.getElementById("adminUserForm")?.addEventListener("submit", saveAdminUser);
   document.getElementById("profileEditForm")?.addEventListener("submit", saveProfileEdit);
@@ -3306,6 +3357,13 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   syncHeaderLayout();
   HEADER_MOBILE_MEDIA.addEventListener("change", syncHeaderLayout);
+  initNavScrollSpy();
+  document.addEventListener("click", event => {
+    if (!event.target.closest(".account-wrap")) closeAccountMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeAccountMenu();
+  });
   await loadWhatsAppSettings();
 
   const nav = document.getElementById("nav");
