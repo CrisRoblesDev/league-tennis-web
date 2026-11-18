@@ -200,11 +200,6 @@
     "status": "en proceso",
     "stages": [
       {
-        "id": "xmw5bu0b75",
-        "name": "WEEK 3",
-        "kind": "bracket"
-      },
-      {
         "id": "xmw5bu5kz7",
         "name": "CUARTOS DE FINAL",
         "kind": "bracket"
@@ -259,97 +254,6 @@
     ],
     "requests": [],
     "matches": [
-      {
-        "id": "xmw5cmm3a1",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
-        "b": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 0,
-        "cardNo": 5
-      },
-      {
-        "id": "xmw5cne1b2",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-a0105a54-6253-46b6-a266-43b17d35dde5",
-        "b": "user-c214871c-3e87-483c-864c-d7042443fbbc",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 1,
-        "cardNo": 6
-      },
-      {
-        "id": "xmw5cvwia7",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-11549a34-ef61-47de-ba87-bb63924deeb1",
-        "b": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 2,
-        "cardNo": 11
-      },
-      {
-        "id": "xmw5cw5m38",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-a98b85b1-552e-45d2-9353-07a3d648109a",
-        "b": "user-28f7f695-a6d0-47fd-8a16-9d4fcd8b6d1e",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 3,
-        "cardNo": 12
-      },
-      {
-        "id": "xmw5dgbvu1",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
-        "b": "user-c8b785f6-e933-4736-b352-e3c5132afe61",
-        "date": "",
-        "sa": 0,
-        "sb": 2,
-        "score": "",
-        "slot": 4,
-        "cardNo": 17
-      },
-      {
-        "id": "xmw5dh38n2",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-d1f35a4a-b9c6-4b1c-a9d9-3de3b06fe82d",
-        "b": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
-        "date": "",
-        "sa": 2,
-        "sb": 1,
-        "score": "",
-        "slot": 5,
-        "cardNo": 18
-      },
-      {
-        "id": "xmw5ehpkq7",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
-        "b": "user-2f60c373-73b3-43d9-a3ff-fa923487c313",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 6,
-        "cardNo": 25
-      },
       {
         "id": "xmw5eimoza",
         "stageId": "xmw5bu5kz7",
@@ -440,19 +344,6 @@
         "score": "",
         "slot": 0,
         "cardNo": 34
-      },
-      {
-        "id": "xmwm9fvpq3",
-        "stageId": "xmw5bu0b75",
-        "groupId": null,
-        "a": "user-f2c616c5-cb34-417a-9696-e131af91c372",
-        "b": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 9,
-        "cardNo": 37
       }
     ],
     "groupAssignments": {
@@ -476,34 +367,6 @@
     },
     "connections": [
       {
-        "from": "xmw5cmm3a1",
-        "to": "xmw5eimoza"
-      },
-      {
-        "from": "xmw5cne1b2",
-        "to": "xmw5eimoza"
-      },
-      {
-        "from": "xmw5cvwia7",
-        "to": "xmw5fwbvub"
-      },
-      {
-        "from": "xmw5cw5m38",
-        "to": "xmw5fwbvub"
-      },
-      {
-        "from": "xmw5dgbvu1",
-        "to": "xmw5fwjocc"
-      },
-      {
-        "from": "xmw5dh38n2",
-        "to": "xmw5fwjocc"
-      },
-      {
-        "from": "xmw5ehpkq7",
-        "to": "xmw5fwppwd"
-      },
-      {
         "from": "xmw5eimoza",
         "to": "xmw5fx5yte"
       },
@@ -526,10 +389,6 @@
       {
         "from": "xmw5fxcnvf",
         "to": "xmw5fxk8rg"
-      },
-      {
-        "from": "xmwm9fvpq3",
-        "to": "xmw5fwppwd"
       }
     ]
   },
