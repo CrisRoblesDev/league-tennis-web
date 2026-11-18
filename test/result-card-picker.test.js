@@ -173,6 +173,58 @@ test("applyMatch entrega los jugadores reales a la cascada y a los campos oculto
   assert.deepEqual(config.players?.sets, [[4, 6], [2, 6]]);
 });
 
+test("los torneos sin tarjetas del main draw no se ofrecen para registrar resultados", () => {
+  const users = [{ id: "u1", name: "Ana" }, { id: "u2", name: "Beto" }];
+  const windowStub = {
+    TennisScore: {
+      parseScoreString: value => String(value || "").split(",").map(part => {
+        const found = part.trim().match(/^(\d{1,2})\s*-\s*(\d{1,2})$/);
+        return found ? [Number(found[1]), Number(found[2])] : null;
+      }).filter(Boolean)
+    }
+  };
+  const helpers = loadResultHelpers()(users, [], windowStub);
+  const setupResultCascade = loadCascadeHarness()(
+    users, [], windowStub,
+    helpers.drawCardEntries, helpers.resolveDrawSides,
+    helpers.resultLabelForCard, helpers.editorSetsForCard, helpers.formDate,
+    value => String(value), tournament => tournament.name, value => value
+  );
+  const element = () => ({ value: "", innerHTML: "", disabled: false, textContent: "", onchange: null });
+  const tournamentSelect = element();
+  const matchSelect = element();
+  const cascade = setupResultCascade({
+    tournamentSelect,
+    matchSelect,
+    nameA: element(),
+    nameB: element(),
+    dateInput: element(),
+    hiddenWinner: element(),
+    hiddenLoser: element(),
+    onPlayers() {}
+  });
+
+  const withCards = {
+    id: "con-tarjetas",
+    name: "Torneo con tarjetas",
+    stages: [{ id: "groups", name: "Grupos" }],
+    groups: [{ id: "g1", name: "Grupo A" }],
+    matches: [{ id: "m1", stageId: "groups", groupId: "g1", a: "u1", b: "u2", cardNo: 1, date: "2026-10-10", sa: 0, sb: 2, score: "" }]
+  };
+  const withoutCards = { id: "sin-tarjetas", name: "Torneo sin tarjetas", matches: [] };
+
+  cascade.setTournaments({ tournaments: [withoutCards, withCards], users });
+  assert.match(tournamentSelect.innerHTML, /Torneo con tarjetas/);
+  assert.doesNotMatch(tournamentSelect.innerHTML, /Torneo sin tarjetas/);
+  assert.equal(tournamentSelect.disabled, false);
+  assert.equal(matchSelect.disabled, true);
+
+  cascade.setTournaments({ tournaments: [withoutCards], users });
+  assert.equal(tournamentSelect.disabled, true);
+  assert.equal(matchSelect.disabled, true);
+  assert.match(matchSelect.innerHTML, /No hay torneos con tarjetas del main draw/);
+});
+
 test("el envío no reaplica la tarjeta ni sobrescribe el marcador editado", async () => {
   const main = read("../public/main.js");
   assert.doesNotMatch(main, /\.applyMatch\(selectedMatchId, selectedTournamentId\)/);

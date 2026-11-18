@@ -1051,10 +1051,16 @@ function setupResultCascade(config) {
         : { tournaments: input, users: null };
       tournamentsData = Array.isArray(payload.tournaments) ? payload.tournaments : [];
       if (Array.isArray(payload.users)) resultUsers = payload.users;
+      const conTarjetas = tournamentsData.filter(t => drawCardEntries(t).length);
       tournamentSelect.innerHTML = '<option value="">Seleccionar torneo</option>' +
-        tournamentsData.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(tournamentLabel(t))}</option>`).join("");
-      tournamentSelect.disabled = !tournamentsData.length;
-      fillMatchSelect(tournamentSelect.value);
+        conTarjetas.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(tournamentLabel(t))}</option>`).join("");
+      tournamentSelect.disabled = !conTarjetas.length;
+      if (!conTarjetas.length) {
+        matchSelect.innerHTML = '<option value="">No hay torneos con tarjetas del main draw</option>';
+        matchSelect.disabled = true;
+      } else {
+        fillMatchSelect(tournamentSelect.value);
+      }
       applyPlayers(null);
     },
     getTournaments() { return tournamentsData; },
