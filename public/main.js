@@ -976,10 +976,10 @@ function setupResultCascade(config) {
   if (!tournamentSelect || !matchSelect) return { setTournaments() {}, applyMatch() {} };
 
   function applyPlayers(payload) {
-    if (config.nameA) config.nameA.textContent = payload ? payload.playerAName : "—";
-    if (config.nameB) config.nameB.textContent = payload ? payload.playerBName : "—";
-    if (config.hiddenWinner) config.hiddenWinner.value = payload ? payload.playerAId : "";
-    if (config.hiddenLoser) config.hiddenLoser.value = payload ? payload.playerBId : "";
+    if (config.nameA) config.nameA.textContent = payload ? payload.aName : "—";
+    if (config.nameB) config.nameB.textContent = payload ? payload.bName : "—";
+    if (config.hiddenWinner) config.hiddenWinner.value = payload ? payload.aId : "";
+    if (config.hiddenLoser) config.hiddenLoser.value = payload ? payload.bId : "";
     if (config.onPlayers) config.onPlayers(payload || null);
   }
 
@@ -1145,7 +1145,7 @@ async function openResultModal() {
     onPlayers(payload) {
       principalResultPlayers = payload;
       if (!principalResultEditor) return;
-      principalResultEditor.setNames(payload?.playerAName || "—", payload?.playerBName || "—");
+      principalResultEditor.setNames(payload?.aName || "—", payload?.bName || "—");
       principalResultEditor.setSets(payload?.sets || []);
       const hidden = document.getElementById("resultScoreHidden");
       if (hidden) hidden.value = payload?.score || "";
@@ -1169,8 +1169,8 @@ async function submitResult(event) {
   if (principalResultCascade) {
     try { principalResultCascade.applyMatch(selectedMatchId, selectedTournamentId); } catch { /* ignore */ }
   }
-  const playerAId = principalResultPlayers?.playerAId || "";
-  const playerBId = principalResultPlayers?.playerBId || "";
+  const playerAId = principalResultPlayers?.aId || "";
+  const playerBId = principalResultPlayers?.bId || "";
   if (!playerAId || !playerBId || playerAId === playerBId) {
     showNotice("resultNotice", "Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.", true);
     return;
@@ -2272,7 +2272,7 @@ html += '<button type="button" data-module-btn="members" onclick="setAdminModule
       onPlayers(payload) {
         adminResultPlayers = payload;
         if (!adminResultEditor) return;
-        adminResultEditor.setNames(payload?.playerAName || "—", payload?.playerBName || "—");
+        adminResultEditor.setNames(payload?.aName || "—", payload?.bName || "—");
         adminResultEditor.setSets(payload?.sets || []);
         const hidden = document.getElementById("adminScoreHidden");
         if (hidden) hidden.value = payload?.score || "";
@@ -2604,8 +2604,8 @@ async function saveAdminResult(event) {
   if (adminResultCascade) {
     try { adminResultCascade.applyMatch(selectedMatchId, selectedTournamentId); } catch { /* ignore */ }
   }
-  const playerAId = adminResultPlayers?.playerAId || "";
-  const playerBId = adminResultPlayers?.playerBId || "";
+  const playerAId = adminResultPlayers?.aId || "";
+  const playerBId = adminResultPlayers?.bId || "";
   if (!playerAId || !playerBId || playerAId === playerBId) {
     showToast("Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.");
     return;
@@ -2996,7 +2996,7 @@ async function initProfileResultForm() {
     onPlayers(payload) {
       profileResultPlayers = payload;
       if (!profileResultEditor) return;
-      profileResultEditor.setNames(payload?.playerAName || "—", payload?.playerBName || "—");
+      profileResultEditor.setNames(payload?.aName || "—", payload?.bName || "—");
       profileResultEditor.setSets(payload?.sets || []);
       const hidden = document.getElementById("profileScoreHidden");
       if (hidden) hidden.value = payload?.score || "";
@@ -3181,8 +3181,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (profileResultCascade) {
       try { profileResultCascade.applyMatch(selectedMatchId, selectedTournamentId); } catch { /* ignore */ }
     }
-    const playerAId = profileResultPlayers?.playerAId || "";
-    const playerBId = profileResultPlayers?.playerBId || "";
+    const playerAId = profileResultPlayers?.aId || "";
+    const playerBId = profileResultPlayers?.bId || "";
     if (!playerAId || !playerBId || playerAId === playerBId) {
       if (notice) notice.textContent = "Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.";
       return;
