@@ -200,14 +200,14 @@
     "status": "en proceso",
     "stages": [
       {
-        "id": "xmwmf3a0t1",
-        "name": "GROUPS",
-        "kind": "groups"
-      },
-      {
         "id": "xmwmf9i448",
         "name": "WEEK 1",
         "kind": "bracket"
+      },
+      {
+        "id": "xmwmf3a0t1",
+        "name": "GROUPS",
+        "kind": "groups"
       }
     ],
     "groups": [
