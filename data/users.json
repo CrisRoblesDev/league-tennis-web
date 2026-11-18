@@ -370,7 +370,7 @@
     "name": "Josef Platt",
     "email": "josef.platt@temp.aventuratennisleague.com",
     "password": "pbkdf2$100000$Qh4HbYyumpv_is2kd4BnIg$EQTolmN6DCstmD2bx3l3JcRNzqakdOXhflkwcW8nL3I",
-    "role": "user",
+    "role": "member",
     "nationality": null,
     "created": "2026-11-06T21:57:20.322Z",
     "level": "4.0",
