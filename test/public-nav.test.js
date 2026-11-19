@@ -16,7 +16,7 @@ test("Campeonatos agrupa Main Draw y Ranking como accesos propios", () => {
 });
 
 test("la sección de la tabla se llama Ranking, no MAIN DRAW", () => {
-  assert.match(html, /<section class="section ranking-section" id="ranking">/);
+  assert.match(html, /class="hub-panel ranking-section" id="ranking"/);
   assert.doesNotMatch(html, /<h2>MAIN DRAW<\/h2>/);
   assert.match(html, /<h2>Ranking<\/h2>/);
 });

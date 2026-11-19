@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>League Tennis Aventura | Liga de tenis en Miami</title>
 <link rel="icon" type="image/png" href="/league-tennis-favicon.png">
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=28">
 <link rel="stylesheet" href="tournament.css?v=10">
 <script src="i18n.js?v=22" defer></script>
 <script src="score-editor.js?v=1" defer></script>
-<script src="tournament.js?v=32" defer></script>
-<script src="main.js?v=36" defer></script>
+<script src="tournament.js?v=33" defer></script>
+<script src="main.js?v=38" defer></script>
 <script src="bracket-engine.js?v=4" defer></script>
 </head>
 <body>
@@ -33,8 +33,8 @@
     </div>
     <a href="#desafios" aria-label="Encuentra tu partner" title="Encuentra tu partner"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg><span>ENCUENTRA TU PARTNER</span></a>
     <a href="#reglamento" aria-label="Reglamento" title="Reglamento"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7 8h10v8H7zM9 12H7l2 2 4-4"/></svg><span>REGLAMENTO</span></a>
-    <a href="/tienda#accesorios" aria-label="Accesorios" title="Accesorios"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2"/></svg><span>ACCESORIOS</span></a>
-    <a href="/tienda#libros" aria-label="Libros" title="Libros"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>LIBROS</span></a>
+    <a href="#accesorios" aria-label="Accesorios" title="Accesorios"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2"/></svg><span>ACCESORIOS</span></a>
+    <a href="#libros" aria-label="Libros" title="Libros"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>LIBROS</span></a>
     <a href="#membresia" aria-label="Membresía" title="Membresía"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m12 2 3 6.5 7 .8-5.2 4.7 1.5 7-6.3-3.7L5.7 21l1.5-7L2 9.3l7-.8L12 2Z"/></svg><span>MEMBRESÍA</span></a>
   </nav>
   <div class="header-actions">
@@ -99,7 +99,24 @@
     <div id="main-draw"><div id="tournamentPublicMount"><div class="loader-tennis" role="status" aria-live="polite"><span class="court"><span class="ball"></span></span><span>Cargando campeonatos…</span></div></div></div>
   </section>
 
-  <section class="section ranking-section" id="ranking">
+  <section class="section hub-section" id="hub">
+    <nav class="hub-nav" role="tablist" aria-label="Explorar la liga">
+      <span class="hub-nav-glider" aria-hidden="true"></span>
+      <button type="button" class="hub-tab is-active" data-hub-tab="ranking" role="tab" aria-selected="true" onclick="setHubTab('ranking')">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20v-6M10 20V6M16 20v-9M22 20V4"/></svg>
+        <span>Ranking</span>
+      </button>
+      <button type="button" class="hub-tab" data-hub-tab="partner" role="tab" aria-selected="false" onclick="setHubTab('partner')">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+        <span>Encuentra tu partner</span>
+      </button>
+      <button type="button" class="hub-tab" data-hub-tab="store" role="tab" aria-selected="false" onclick="setHubTab('store')">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2"/></svg>
+        <span>Accesorios y libros</span>
+      </button>
+    </nav>
+
+    <div class="hub-panel ranking-section" id="ranking" data-hub-panel="ranking" role="tabpanel">
     <div class="section-head">
       <div>
         <span class="section-kicker">SUBE EN LA ESCALERILLA</span>
@@ -148,14 +165,14 @@
       </table>
     </div>
     <div id="resultsList" class="results-list"></div>
-  </section>
+    </div>
 
-  <section class="section" id="desafios">
+    <div class="hub-panel" id="desafios" data-hub-panel="partner" role="tabpanel" hidden>
     <div class="section-head">
       <div>
         <span class="section-kicker">UN RIVAL TE ESPERA</span>
         <h2>ENCUENTRA TU PARTNER</h2>
-        <p class="section-sub">Encuentra un rival de tu nivel y coordina el próximo partido.</p>
+        <p class="section-sub">Elige un rival de tu nivel, acepta el desafío y coordinen el partido.</p>
       </div>
       <div class="challenge-heading-actions">
         <span class="challenge-count" id="challengeCount">Cargando desafíos...</span>
@@ -163,52 +180,47 @@
         <button class="btn btn-dark" onclick="openResultModal()">+ Registrar resultado</button>
       </div>
     </div>
-    <div class="challenge-steps" aria-label="Cómo funcionan los desafíos">
-      <article><span>01</span><div><b>Publica tu disponibilidad</b><p>Indica qué días y horarios puedes jugar.</p></div></article>
-      <article><span>02</span><div><b>Encuentra un rival</b><p>Los jugadores pueden aceptar tu propuesta.</p></div></article>
-      <article><span>03</span><div><b>Jueguen y suban el resultado</b><p>Un partido confirmado suma puntos al ranking.</p></div></article>
+    <div id="challengesList" class="grid grid-3 challenges-grid"></div>
     </div>
-    <div id="challengesList" class="grid grid-3"></div>
+
+    <div class="hub-panel" id="accesorios" data-hub-panel="store" role="tabpanel" hidden>
+      <div class="section-head">
+        <div>
+          <span class="section-kicker">EQUÍPATE PARA EL PARTIDO</span>
+          <h2>Accesorios y libros</h2>
+          <p class="section-sub">Productos y lectura seleccionados para los jugadores de la liga.</p>
+        </div>
+        <a class="section-link" id="homeStoreAllLink" href="/tienda#accesorios">Ver todos <span>→</span></a>
+      </div>
+      <div class="home-store-nav" role="tablist" aria-label="Categorías de la tienda">
+        <button type="button" class="is-active" data-home-store-tab="accesorios" role="tab" aria-selected="true" onclick="setHomeStoreTab('accesorios')">Accesorios</button>
+        <button type="button" data-home-store-tab="libros" role="tab" aria-selected="false" onclick="setHomeStoreTab('libros')">Libros</button>
+      </div>
+      <div data-home-store-panel="accesorios">
+        <div class="grid grid-3" id="productsRopaList"></div>
+      </div>
+      <div data-home-store-panel="libros" hidden>
+        <div class="grid grid-3" id="productsLibrosList"></div>
+      </div>
+    </div>
   </section>
 
-  <section class="section how-section">
-    <div class="section-head">
-      <div><h2>Cómo funciona</h2><p class="section-sub">Una sola plataforma para gestionar tu perfil, ranking, campeonatos y desafíos.</p></div>
-    </div>
-    <div class="step-list">
-      <div class="step"><strong>01 · Crea tu perfil</strong><span class="muted">Agrega foto, nivel de juego y zona de Miami.</span></div>
-      <div class="step"><strong>02 · Juega y registra</strong><span class="muted">Coordina partidos y registra resultados para sumar puntos.</span></div>
-      <div class="step"><strong>03 · Compite cada mes</strong><span class="muted">Inscríbete al campeonato mensual y sigue jugando en ENCUENTRA TU PARTNER.</span></div>
-    </div>
-  </section>
-
-  <section class="section" id="accesorios">
-    <div class="section-head">
-      <div><span class="section-kicker">EQUÍPATE PARA EL PARTIDO</span><h2>Accesorios</h2><p class="section-sub">Productos seleccionados para los jugadores de la liga.</p></div>
-      <a class="section-link" href="/tienda">Ir a la tienda <span>→</span></a>
-    </div>
-    <div class="grid grid-3" id="productsRopaList"></div>
-  </section>
-
-  <section class="section" id="libros">
-    <div class="section-head">
-      <div><span class="section-kicker">APRENDE DE LOS MEJORES</span><h2>Libros de tenis</h2><p class="section-sub">Estrategia, técnica y mentalidad en formato digital.</p></div>
-      <a class="section-link" href="/tienda">Ir a la tienda <span>→</span></a>
-    </div>
-    <div class="grid grid-3" id="productsLibrosList"></div>
-  </section>
-
-  <section class="section" id="membresia">
+  <section class="section membership-section" id="membresia">
     <div class="membership-feature">
+      <div class="membership-glow" aria-hidden="true"></div>
       <div class="membership-copy">
-        <span class="section-kicker">JUEGA COMO MIEMBRO</span>
-        <h2>Más tenis.<br><span>Más ventajas.</span></h2>
-        <p>Una membresía para quienes quieren vivir la liga al máximo.</p>
+        <span class="membership-badge">★ LEAGUE MEMBER</span>
+        <h2>Vive la liga<br><span>como un profesional.</span></h2>
+        <p>Una membresía para quienes quieren jugar más, entrar antes y pertenecer a una comunidad que compite en serio.</p>
         <ul class="benefits-list">
-          <li>Acceso prioritario a inscripciones</li>
-          <li>Beneficios exclusivos para miembros</li>
-          <li>Una comunidad hecha para competir</li>
+          <li><span class="benefit-icon">01</span><span><b>Acceso prioritario</b><small>Asegura tu cupo en cada campeonato antes que nadie.</small></span></li>
+          <li><span class="benefit-icon">02</span><span><b>Beneficios exclusivos</b><small>Libros digitales y ventajas reservadas para miembros.</small></span></li>
+          <li><span class="benefit-icon">03</span><span><b>Comunidad de competencia</b><small>Jugadores verificados, desafíos y ranking activo.</small></span></li>
         </ul>
+        <div class="membership-meta">
+          <span>✓ Cancela cuando quieras</span>
+          <span>✓ Pago seguro con Stripe</span>
+        </div>
       </div>
       <article class="membership-plan" id="membershipPlan">
         <span class="tag">LEAGUE MEMBER</span>
@@ -218,7 +230,7 @@
     </div>
   </section>
 
-        <section class="section" id="reglamento">
+  <section class="section" id="reglamento">
     <div class="section-head">
       <div>
         <span class="section-kicker">CONOCE LAS REGLAS</span>
@@ -228,93 +240,110 @@
     </div>
 
     <div class="rules-hero">
-      <h3>🎾 AVENTURA TENNIS LEAGUE</h3>
-      <p>¡Bienvenidos a nuestra comunidad de tenis en Miami! Conoce las reglas, modalidades y condiciones de participación.</p>
+      <div>
+        <h3>🎾 AVENTURA TENNIS LEAGUE</h3>
+        <p>¡Bienvenidos a nuestra comunidad de tenis en Miami! Conoce las reglas, modalidades y condiciones de participación.</p>
+      </div>
+      <div class="rules-hero-stats" aria-hidden="true">
+        <span><b>8</b> reglas</span>
+        <span><b>9</b> respuestas</span>
+      </div>
     </div>
 
     <div class="rules-grid">
-      <article class="card rule-card">
-        <span class="rule-icon">🎾</span>
-        <h4>1. Formato de partidos</h4>
-        <ul>
-          <li>Mejor de 3 sets.</li>
-          <li>Se jugará con ventaja normal.</li>
-          <li>Primeros 2 sets a 6 juegos, tie-break en 6-6.</li>
-          <li>Empate a un set: Super Tie-Break a 10 puntos (diferencia de 2).</li>
-        </ul>
-      </article>
-      <article class="card rule-card">
-        <span class="rule-icon">🏆</span>
-        <h4>2. Torneos y categorías</h4>
-        <p><strong>Formatos:</strong></p>
-        <ul>
-          <li>Single Elimination (eliminación directa).</li>
-          <li>Round Robin (todos contra todos).</li>
-        </ul>
-        <p><strong>Categorías:</strong></p>
-        <ul>
-          <li>Men's / Women's Singles.</li>
-          <li>Men's / Women's Doubles.</li>
-          <li>Mixed Doubles.</li>
-        </ul>
-        <p class="rule-note">📌 Mínimo 4 jugadores o parejas para abrir una categoría.</p>
-      </article>
-      <article class="card rule-card">
-        <span class="rule-icon">📊</span>
-        <h4>3. Niveles de juego</h4>
-        <div class="level-chips">
-          <span>2.5</span><span>3.0</span><span>3.5</span><span>4.0</span><span>4.5</span><span>5.0</span>
+      <details class="rule-item" open>
+        <summary><span class="rule-num">01</span><span class="rule-title">1. Formato de partidos</span><span class="rule-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="rule-body">
+          <ul>
+            <li>Mejor de 3 sets.</li>
+            <li>Se jugará con ventaja normal.</li>
+            <li>Primeros 2 sets a 6 juegos, tie-break en 6-6.</li>
+            <li>Empate a un set: Super Tie-Break a 10 puntos (diferencia de 2).</li>
+          </ul>
         </div>
-      </article>
-      <article class="card rule-card">
-        <span class="rule-icon">🏅</span>
-        <h4>4. Ranking y resultados</h4>
-        <ul>
-          <li>Los resultados confirmados se registran en la plataforma.</li>
-          <li>El ranking se actualiza según el sistema de puntuación.</li>
-          <li>Cada jugador consulta su posición e historial.</li>
-          <li>Ambos participantes deben confirmar el resultado.</li>
-        </ul>
-      </article>
-      <article class="card rule-card">
-        <span class="rule-icon">📅</span>
-        <h4>5. Programación de partidos</h4>
-        <ul>
-          <li>Los jugadores coordinan fecha, horario y cancha.</li>
-          <li>Los partidos se disputan dentro del plazo establecido.</li>
-          <li>Cualquier dificultad se informa a la organización.</li>
-          <li>Los cambios de fecha deben ser acordados y autorizados.</li>
-        </ul>
-      </article>
-      <article class="card rule-card">
-        <span class="rule-icon">🤝</span>
-        <h4>6. Responsabilidades del jugador</h4>
-        <ul>
-          <li>Llegar puntualmente.</li>
-          <li>Coordinar pelotas y gastos de cancha.</li>
-          <li>Mantener comunicación con el rival.</li>
-          <li>Respetar las reglas y conducta deportiva.</li>
-        </ul>
-      </article>
-      <article class="card rule-card">
-        <span class="rule-icon">⛈️</span>
-        <h4>7. Ausencias y clima</h4>
-        <ul>
-          <li>Tolerancia recomendada: 15 minutos.</li>
-          <li>Las ausencias se informan a la organización.</li>
-          <li>Lluvia o cierre de canchas: partidos reprogramables.</li>
-          <li>La organización evalúa W.O. y extensiones de plazo.</li>
-        </ul>
-      </article>
-      <article class="card rule-card">
-        <span class="rule-icon">⚖️</span>
-        <h4>8. Fair play y reclamos</h4>
-        <p>Todos los jugadores deben competir honestamente y respetar a sus rivales.</p>
-        <p>Cualquier desacuerdo o situación irregular se comunica a la organización para su revisión y resolución.</p>
-      </article>
+      </details>
+      <details class="rule-item">
+        <summary><span class="rule-num">02</span><span class="rule-title">2. Torneos y categorías</span><span class="rule-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="rule-body">
+          <p><strong>Formatos:</strong></p>
+          <ul>
+            <li>Single Elimination (eliminación directa).</li>
+            <li>Round Robin (todos contra todos).</li>
+          </ul>
+          <p><strong>Categorías:</strong></p>
+          <ul>
+            <li>Men's / Women's Singles.</li>
+            <li>Men's / Women's Doubles.</li>
+            <li>Mixed Doubles.</li>
+          </ul>
+          <p class="rule-note">📌 Mínimo 4 jugadores o parejas para abrir una categoría.</p>
+        </div>
+      </details>
+      <details class="rule-item">
+        <summary><span class="rule-num">03</span><span class="rule-title">3. Niveles de juego</span><span class="rule-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="rule-body">
+          <div class="level-chips">
+            <span>2.5</span><span>3.0</span><span>3.5</span><span>4.0</span><span>4.5</span><span>5.0</span>
+          </div>
+        </div>
+      </details>
+      <details class="rule-item">
+        <summary><span class="rule-num">04</span><span class="rule-title">4. Ranking y resultados</span><span class="rule-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="rule-body">
+          <ul>
+            <li>Los resultados confirmados se registran en la plataforma.</li>
+            <li>El ranking se actualiza según el sistema de puntuación.</li>
+            <li>Cada jugador consulta su posición e historial.</li>
+            <li>Ambos participantes deben confirmar el resultado.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="rule-item">
+        <summary><span class="rule-num">05</span><span class="rule-title">5. Programación de partidos</span><span class="rule-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="rule-body">
+          <ul>
+            <li>Los jugadores coordinan fecha, horario y cancha.</li>
+            <li>Los partidos se disputan dentro del plazo establecido.</li>
+            <li>Cualquier dificultad se informa a la organización.</li>
+            <li>Los cambios de fecha deben ser acordados y autorizados.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="rule-item">
+        <summary><span class="rule-num">06</span><span class="rule-title">6. Responsabilidades del jugador</span><span class="rule-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="rule-body">
+          <ul>
+            <li>Llegar puntualmente.</li>
+            <li>Coordinar pelotas y gastos de cancha.</li>
+            <li>Mantener comunicación con el rival.</li>
+            <li>Respetar las reglas y conducta deportiva.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="rule-item">
+        <summary><span class="rule-num">07</span><span class="rule-title">7. Ausencias y clima</span><span class="rule-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="rule-body">
+          <ul>
+            <li>Tolerancia recomendada: 15 minutos.</li>
+            <li>Las ausencias se informan a la organización.</li>
+            <li>Lluvia o cierre de canchas: partidos reprogramables.</li>
+            <li>La organización evalúa W.O. y extensiones de plazo.</li>
+          </ul>
+        </div>
+      </details>
+      <details class="rule-item">
+        <summary><span class="rule-num">08</span><span class="rule-title">8. Fair play y reclamos</span><span class="rule-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="rule-body">
+          <p>Todos los jugadores deben competir honestamente y respetar a sus rivales.</p>
+          <p>Cualquier desacuerdo o situación irregular se comunica a la organización para su revisión y resolución.</p>
+        </div>
+      </details>
     </div>
 
-    <h3 class="faq-title">❓ Preguntas frecuentes</h3>
+    <div class="faq-head">
+      <h3 class="faq-title">❓ Preguntas frecuentes</h3>
+      <p class="muted">Respuestas rápidas para resolver tus dudas antes de saltar a la cancha.</p>
+    </div>
     <div class="faq-list">
       <details class="faq-item">
         <summary>¿Cómo me inscribo?</summary>

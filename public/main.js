@@ -301,11 +301,18 @@ function renderProducts() {
       : "";
     membershipPlan.innerHTML = membership ? `
       ${membershipImage}
+      <span class="membership-plan-ribbon">Recomendado</span>
+      <p class="membership-plan-kicker">Plan de temporada</p>
       <h3>${escapeHtml(membership.name)}</h3>
       <div class="price-big">$${(membership.price / 100).toFixed(2)}<span class="price-period">/${membership.interval === "year" ? "año" : "mes"}</span></div>
       <p class="muted">${escapeHtml(membership.description || "Cancela cuando quieras.")}</p>
+      <ul class="membership-plan-features">
+        <li>Acceso prioritario a torneos</li>
+        <li>Descuentos en tienda y clases</li>
+        <li>Ranking y estadísticas completas</li>
+      </ul>
       ${membershipLink ? `<button class="btn btn-primary btn-full" onclick="window.open('${escapeHtml(membershipLink)}','_blank','noopener,noreferrer')">Suscribirse ahora</button>` : `<button class="btn btn-primary btn-full" onclick="checkout('${escapeHtml(membership.id)}')">Suscribirse ahora</button>`}
-      <p class="muted small">Pago seguro procesado por Stripe.</p>` :
+      <p class="membership-plan-secure">Pago seguro procesado por Stripe.</p>` :
       '<h3>Planes de membresía</h3><p class="muted">No hay una suscripción disponible en este momento.</p>';
   }
   if (!ropaContainer && !librosContainer) return;
@@ -364,6 +371,98 @@ function setStoreTab(tab) {
   if (location.hash !== `#${tab}`) {
     history.replaceState(null, "", `#${tab}`);
   }
+}
+
+function setHomeStoreTab(tab) {
+  const current = tab === "libros" ? "libros" : "accesorios";
+  document.querySelectorAll("[data-home-store-tab]").forEach(button => {
+    const active = button.dataset.homeStoreTab === current;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll("[data-home-store-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.homeStorePanel !== current;
+  });
+  const allLink = document.getElementById("homeStoreAllLink");
+  if (allLink) allLink.href = `/tienda#${current}`;
+}
+
+function moveHubGlider() {
+  const glider = document.querySelector(".hub-nav-glider");
+  const active = document.querySelector("[data-hub-tab].is-active");
+  if (!glider || !active) return;
+  glider.style.width = `${active.offsetWidth}px`;
+  glider.style.transform = `translateX(${active.offsetLeft}px)`;
+  const nav = active.closest(".hub-nav");
+  if (nav.scrollWidth > nav.clientWidth) {
+    nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+  }
+}
+
+function setHubTab(tab, options = {}) {
+  const tabs = [...document.querySelectorAll("[data-hub-tab]")];
+  if (!tabs.length) return;
+  const target = tabs.some(button => button.dataset.hubTab === tab) ? tab : "ranking";
+  tabs.forEach(button => {
+    const active = button.dataset.hubTab === target;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll("[data-hub-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.hubPanel !== target;
+  });
+  if (target === "store") setHomeStoreTab(options.storeTab || "accesorios");
+  requestAnimationFrame(moveHubGlider);
+}
+
+function hubStateFromHash(hash) {
+  if (hash === "#desafios") return { tab: "partner" };
+  if (hash === "#accesorios") return { tab: "store", storeTab: "accesorios" };
+  if (hash === "#libros") return { tab: "store", storeTab: "libros" };
+  return { tab: "ranking" };
+}
+
+function initHomeHub() {
+  if (!document.querySelector("[data-hub-tab]")) return;
+  const applyHash = first => {
+    const state = hubStateFromHash(location.hash);
+    setHubTab(state.tab, { storeTab: state.storeTab });
+    if (state.tab === "ranking" && location.hash !== "#ranking") return;
+    const panel = document.querySelector(`[data-hub-panel="${state.tab}"]`);
+    if (!panel) return;
+    const behavior = first ? "auto" : "smooth";
+    const go = () => panel.scrollIntoView({ behavior, block: "start" });
+    if (first && document.readyState !== "complete") {
+      window.addEventListener("load", () => requestAnimationFrame(go), { once: true });
+    } else {
+      requestAnimationFrame(go);
+    }
+  };
+  applyHash(true);
+  window.addEventListener("hashchange", () => applyHash(false));
+  window.addEventListener("resize", moveHubGlider);
+  requestAnimationFrame(moveHubGlider);
+  if (document.fonts?.ready) document.fonts.ready.then(moveHubGlider);
+}
+
+function initScrollReveal() {
+  const targets = [...document.querySelectorAll("main .quick-links, main > .section:not(#hub), .hub-panel")];
+  if (!targets.length) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || typeof IntersectionObserver === "undefined") {
+    targets.forEach(element => element.classList.add("is-revealed"));
+    return;
+  }
+  const observer = new IntersectionObserver((entries, instance) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-revealed");
+      instance.unobserve(entry.target);
+    });
+  }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
+  targets.forEach(element => {
+    element.classList.add("reveal");
+    observer.observe(element);
+  });
 }
 
 function renderStorePage() {
@@ -3361,6 +3460,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   syncHeaderLayout();
   HEADER_MOBILE_MEDIA.addEventListener("change", syncHeaderLayout);
   initNavScrollSpy();
+  initHomeHub();
   document.addEventListener("click", event => {
     if (!event.target.closest(".account-wrap")) closeAccountMenu();
   });
@@ -3400,6 +3500,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   await Promise.all([loadProducts(), loadPlayers(), loadTournaments()]);
   loadRanking();
+  initScrollReveal();
   if (new URLSearchParams(window.location.search).get("admin") === "login") {
     openModal("loginModal");
   }
