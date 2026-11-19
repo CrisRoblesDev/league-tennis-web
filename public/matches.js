@@ -1,0 +1,581 @@
+(function () {
+  "use strict";
+
+  const panel = document.getElementById("desafios");
+  if (!panel) return;
+
+  const listView = document.getElementById("matchListView");
+  const detailView = document.getElementById("matchDetailView");
+  const body = document.getElementById("matchManagerBody");
+  const gate = document.getElementById("matchLoginGate");
+  const count = document.getElementById("matchCount");
+  const createForm = document.getElementById("matchCreateForm");
+
+  const state = {
+    active: false,
+    tab: "mine",
+    matches: [],
+    players: [],
+    follows: [],
+    detailId: null,
+    chatOpen: false,
+    messages: [],
+    expiresAt: 0,
+    lastAuth: null,
+    panelTimer: null,
+    chatTimer: null,
+    loading: false
+  };
+
+  const tr = value => window.leagueI18n?.translate(value) || value;
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+  const request = (endpoint, options) => window.api(endpoint, options);
+  const notify = message => window.showToast?.(tr(message));
+  const user = () => (typeof currentUser !== "undefined" ? currentUser : null);
+  const myPlayer = () => state.players.find(player => player.userId === user()?.id) || null;
+
+  const statusLabels = {
+    open: "Abierto",
+    scheduled: "Programado",
+    completed: "Finalizado",
+    cancelled: "Cancelado"
+  };
+
+  function playerById(id) {
+    return state.players.find(player => player.id === id) || null;
+  }
+
+  function avatar(player) {
+    if (!player) return '<span class="match-avatar">?</span>';
+    if (player.photo) {
+      return `<img class="match-avatar" src="${esc(player.photo)}" alt="" loading="lazy">`;
+    }
+    return `<span class="match-avatar">${esc(String(player.name || "?").charAt(0).toUpperCase())}</span>`;
+  }
+
+  function isMine(match) {
+    const id = user()?.id;
+    return match.creatorUserId === id ||
+      Object.values(match.slots || {}).some(slot => slot.some(playerId =>
+        playerById(playerId)?.userId === id));
+  }
+
+  function teamNames(match, slot) {
+    const names = (match.slots?.[slot] || []).map(id => playerById(id)?.name).filter(Boolean);
+    return names.length ? names.join(" / ") : tr("Por definir");
+  }
+
+  function filteredMatches() {
+    const sport = document.getElementById("matchSportFilter")?.value || "";
+    const level = document.getElementById("matchLevelFilter")?.value || "";
+    const zone = document.getElementById("matchZoneFilter")?.value || "";
+    const date = document.getElementById("matchDateFilter")?.value || "";
+    const order = document.getElementById("matchOrderFilter")?.value || "date";
+    let items = state.matches;
+    if (state.tab === "mine") items = items.filter(isMine);
+    if (state.tab === "open") items = items.filter(match => match.status === "open");
+    items = items.filter(match =>
+      (!sport || match.sport === sport) &&
+      (!level || match.level === level) &&
+      (!zone || match.zone === zone) &&
+      (!date || match.date === date)
+    );
+    return [...items].sort((a, b) => order === "newest"
+      ? String(b.created || "").localeCompare(String(a.created || ""))
+      : String(a.date || "").localeCompare(String(b.date || "")));
+  }
+
+  function matchCard(match) {
+    const me = myPlayer();
+    const isCreator = match.creatorUserId === user()?.id;
+    const pending = match.pendingRequests || [];
+    const canAccept = pending.includes(me?.id) && match.status === "open";
+    const canJoin = match.status === "open" && me && !isMine(match) && !pending.includes(me.id);
+    const status = statusLabels[match.status] || match.status;
+    const date = match.date ? new Date(`${match.date}T12:00:00`).toLocaleDateString(window.leagueI18n?.locale || "es") : tr("Sin fecha");
+    return `
+      <article class="match-card" style="--card-color:${esc(match.cardColor || "#d8f3dc")}">
+        <div class="match-card-top">
+          <span class="match-status" data-status="${esc(match.status)}">${tr(status)}</span>
+          <span class="match-meta"><span>${tr(match.format === "doubles" ? "Dobles" : "Individual")}</span></span>
+        </div>
+        <h3>${esc(date)} · ${esc(match.startTime || "")}</h3>
+        <div class="match-meta">
+          <span>${esc(match.court || tr("Cancha por definir"))}</span>
+          <span>${esc(match.zone || tr("Zona libre"))}</span>
+          <span>${tr("Mejor de")} ${esc(match.bestOf || 3)}</span>
+        </div>
+        <div class="match-teams">
+          <div class="match-team"><span class="match-team-label">A</span>${avatar(playerById(match.slots?.A?.[0]))}<span>${esc(teamNames(match, "A"))}</span></div>
+          <div class="match-team"><span class="match-team-label">B</span>${avatar(playerById(match.slots?.B?.[0]))}<span>${esc(teamNames(match, "B"))}</span></div>
+        </div>
+        <div class="match-card-actions">
+          <button class="btn btn-dark" type="button" data-match-action="detail" data-id="${esc(match.id)}">${tr("Ver detalle")}</button>
+          <button class="btn btn-secondary" type="button" data-match-action="chat" data-id="${esc(match.id)}">${tr("Chat")}</button>
+          ${canAccept ? `<button class="btn btn-primary" type="button" data-match-action="accept" data-id="${esc(match.id)}">${tr("Aceptar desafío")}</button>` : ""}
+          ${canJoin ? `<button class="btn btn-primary" type="button" data-match-action="join" data-id="${esc(match.id)}">${tr("Solicitar plaza")}</button>` : ""}
+          ${isCreator ? `<button class="btn btn-secondary" type="button" data-match-action="detail" data-id="${esc(match.id)}">${tr("Configurar")}</button>` : ""}
+        </div>
+      </article>`;
+  }
+
+  function playerCard(player) {
+    const following = state.follows.some(item => item.targetPlayerId === player.id);
+    const type = player.category === "dobles_mixtos" ? "Dobles mixtos" : (player.category === "dobles" ? "Dobles" : "Individual");
+    return `
+      <article class="match-player-card">
+        <div class="match-player-head">
+          ${avatar(player)}
+          <div>
+            <h3 class="match-player-name">${esc(player.name)}</h3>
+            <p>${tr(type)} · ${esc(player.level || "-")} · ${esc(player.zone || "-")}</p>
+          </div>
+        </div>
+        <div class="match-player-stats">
+          <span>${esc(player.points || 0)} ${tr("Puntos")}</span>
+          <span>${esc(player.matches || 0)} ${tr("Partidos")}</span>
+        </div>
+        <div class="match-player-actions">
+          <button class="btn btn-primary" type="button" data-match-action="challenge" data-id="${esc(player.id)}">${tr("Desafiar")}</button>
+          <button class="btn btn-secondary" type="button" data-match-action="follow" data-id="${esc(player.id)}">${tr(following ? "Dejar de seguir" : "Seguir")}</button>
+          <button class="btn btn-secondary" type="button" data-match-action="profile" data-id="${esc(player.id)}">${tr("Perfil")}</button>
+        </div>
+      </article>`;
+  }
+
+  function renderList() {
+    detailView.hidden = true;
+    listView.hidden = false;
+    document.querySelectorAll("[data-match-tab]").forEach(button => {
+      const active = button.dataset.matchTab === state.tab;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.getElementById("matchFilters").hidden = state.tab === "players";
+    const items = state.tab === "players"
+      ? state.players.filter(player => player.userId !== user()?.id)
+      : filteredMatches();
+    listView.innerHTML = items.length
+      ? items.map(item => state.tab === "players" ? playerCard(item) : matchCard(item)).join("")
+      : `<div class="match-empty">${tr(state.tab === "players" ? "No hay jugadores disponibles." : "No hay partidos con estos filtros.")}</div>`;
+    if (count) count.textContent = tr(`${items.length} ${state.tab === "players" ? "jugadores" : "partidos"}`);
+  }
+
+  function deadlineLabel() {
+    if (!state.expiresAt) return "";
+    const remaining = state.expiresAt - Date.now();
+    if (remaining <= 0) return tr("La conversación ha finalizado.");
+    const days = Math.ceil(remaining / 86400000);
+    return tr(`El chat cierra en ${days} ${days === 1 ? "día" : "días"}.`);
+  }
+
+  function renderMessages() {
+    const log = document.getElementById("matchChatLog");
+    if (!log) return;
+    log.innerHTML = state.messages.length
+      ? state.messages.map(message => `
+          <div class="match-chat-message ${message.userId === user()?.id ? "is-own" : ""}">
+            <strong>${esc(message.name || tr("Jugador"))}</strong>${esc(message.text)}
+          </div>`).join("")
+      : `<div class="match-empty">${tr("Aún no hay mensajes. Coordina el partido aquí.")}</div>`;
+    log.scrollTop = log.scrollHeight;
+    const expiry = document.getElementById("matchChatExpiry");
+    if (expiry) expiry.textContent = deadlineLabel();
+  }
+
+  function playerOptions(selected) {
+    return state.players.map(player =>
+      `<option value="${esc(player.id)}" ${player.id === selected ? "selected" : ""}>${esc(player.name)} · ${esc(player.level || "-")}</option>`
+    ).join("");
+  }
+
+  function renderDetail() {
+    const match = state.matches.find(item => item.id === state.detailId);
+    if (!match) return renderList();
+    listView.hidden = true;
+    detailView.hidden = false;
+    const me = myPlayer();
+    const canAccept = (match.pendingRequests || []).includes(me?.id);
+    const isCreator = match.creatorUserId === user()?.id;
+    detailView.innerHTML = `
+      <div class="match-detail-head">
+        <div>
+          <span class="match-status" data-status="${esc(match.status)}">${tr(statusLabels[match.status] || match.status)}</span>
+          <h3>${esc(match.date || tr("Sin fecha"))} · ${esc(match.startTime || "")}</h3>
+          <p class="section-sub">${esc(match.court || "")} · ${esc(match.zone || "")} · ${tr("Mejor de")} ${esc(match.bestOf || 3)}</p>
+        </div>
+        <button class="btn btn-secondary" type="button" data-match-action="back">${tr("Volver")}</button>
+      </div>
+      <div class="match-detail-grid">
+        <div>
+          <div class="match-panel">
+            <h4>${tr("Equipos")}</h4>
+            <div class="match-teams">
+              <div class="match-team"><span class="match-team-label">A</span>${avatar(playerById(match.slots?.A?.[0]))}<span>${esc(teamNames(match, "A"))}</span></div>
+              <div class="match-team"><span class="match-team-label">B</span>${avatar(playerById(match.slots?.B?.[0]))}<span>${esc(teamNames(match, "B"))}</span></div>
+            </div>
+            ${canAccept ? `<div class="match-card-actions"><button class="btn btn-primary" type="button" data-match-action="accept" data-id="${esc(match.id)}">${tr("Aceptar desafío")}</button></div>` : ""}
+            ${isCreator && (match.pendingRequests || []).length ? `
+              <div class="match-card-actions">
+                <span class="match-meta"><span>${tr("Solicitudes pendientes")}: ${(match.pendingRequests || []).map(id => esc(playerById(id)?.name || id)).join(", ")}</span></span>
+                ${(match.pendingRequests || []).map(id => `
+                  <button class="btn btn-primary" type="button" data-match-action="acceptPlayer" data-player="${esc(id)}">${tr("Aceptar")} ${esc(playerById(id)?.name || "")}</button>
+                  <button class="btn btn-secondary" type="button" data-match-action="rejectPlayer" data-player="${esc(id)}">${tr("Rechazar")} ${esc(playerById(id)?.name || "")}</button>`).join("")}
+              </div>` : ""}
+          </div>
+          <div class="match-panel">
+            <h4>${tr("Fecha y configuración")}</h4>
+            <form data-match-form="proposeDate">
+              <label><span>${tr("Nueva fecha")}</span><input type="date" name="date" value="${esc(match.date || "")}" required></label>
+              <label><span>${tr("Nueva hora")}</span><input type="time" name="startTime" value="${esc(match.startTime || "")}" required></label>
+              <button class="btn btn-primary" type="submit">${tr("Proponer horario")}</button>
+            </form>
+            ${(match.dateProposals || []).filter(item => item.status === "pending").map(item => `
+              <div class="match-card-actions">
+                <span class="match-meta"><span>${esc(item.date)} ${esc(item.startTime)}</span></span>
+                ${isCreator ? `<button class="btn btn-primary" type="button" data-match-action="acceptDate" data-proposal="${esc(item.id)}">${tr("Aceptar fecha")}</button>` : ""}
+              </div>`).join("")}
+          </div>
+          ${isCreator ? `
+          <div class="match-panel">
+            <h4>${tr("Gestionar jugadores y estilo")}</h4>
+            <form data-match-form="replacePlayer">
+              <label><span>${tr("Equipo")}</span><select name="slot"><option value="A">A</option><option value="B">B</option></select></label>
+              <label><span>${tr("Jugador actual")}</span><select name="fromPlayerId">${playerOptions()}</select></label>
+              <label><span>${tr("Reemplazar por")}</span><select name="toPlayerId">${playerOptions()}</select></label>
+              <button class="btn btn-secondary" type="submit">${tr("Reemplazar")}</button>
+            </form>
+            <form data-match-form="setColor" class="match-card-actions">
+              <label><span>${tr("Color de la tarjeta")}</span><input type="color" name="cardColor" value="${esc(match.cardColor || "#d8f3dc")}"></label>
+              <button class="btn btn-secondary" type="submit">${tr("Guardar color")}</button>
+            </form>
+            <form data-match-form="reportResult">
+              <label><span>${tr("Marcador (6-4, 4-6, 10-7)")}</span><input name="score" required></label>
+              <button class="btn btn-dark" type="submit">${tr("Registrar resultado")}</button>
+            </form>
+            <button class="btn btn-secondary" type="button" data-match-action="cancel">${tr("Cancelar partido")}</button>
+          </div>` : ""}
+        </div>
+        <div class="match-panel">
+          <h4>${tr("Chat del partido")}</h4>
+          <div class="match-chat-log" id="matchChatLog"></div>
+          <form class="match-chat-form" data-match-form="message">
+            <input name="text" maxlength="1000" required placeholder="${tr("Escribe un mensaje...")}">
+            <button class="btn btn-primary" type="submit">${tr("Enviar")}</button>
+          </form>
+          <p class="match-expiry" id="matchChatExpiry"></p>
+          <button class="btn btn-secondary" type="button" data-match-action="players">${tr("Desafiar a otro jugador")}</button>
+        </div>
+      </div>`;
+    renderMessages();
+  }
+
+  async function refresh() {
+    if (!user() || state.loading) return;
+    state.loading = true;
+    try {
+      const [matches, players, follows] = await Promise.all([
+        request("/api/matches"),
+        request("/api/players"),
+        request("/api/follows")
+      ]);
+      state.matches = Array.isArray(matches) ? matches : [];
+      state.players = Array.isArray(players) ? players : [];
+      state.follows = Array.isArray(follows) ? follows : [];
+      if (state.detailId) renderDetail(); else renderList();
+    } catch (error) {
+      if (count) count.textContent = tr(error.message || "No se pudo cargar");
+    } finally {
+      state.loading = false;
+    }
+  }
+
+  async function loadMessages() {
+    if (!state.detailId || !state.chatOpen) return;
+    try {
+      const data = await request(`/api/matches/${encodeURIComponent(state.detailId)}/messages`);
+      state.messages = Array.isArray(data.messages) ? data.messages : [];
+      state.expiresAt = data.expiresAt || 0;
+      renderMessages();
+    } catch (error) {
+      const expiry = document.getElementById("matchChatExpiry");
+      if (expiry) expiry.textContent = tr(error.message || "Chat no disponible");
+    }
+  }
+
+  function stopTimers() {
+    clearInterval(state.panelTimer);
+    clearInterval(state.chatTimer);
+    state.panelTimer = null;
+    state.chatTimer = null;
+  }
+
+  function startTimers() {
+    stopTimers();
+    if (!state.active || !user()) return;
+    state.panelTimer = setInterval(() => {
+      if (document.visibilityState === "visible" && !state.chatOpen) refresh();
+    }, 60000);
+    if (state.chatOpen) state.chatTimer = setInterval(loadMessages, 10000);
+  }
+
+  function setActive(active) {
+    if (state.active === active) return;
+    state.active = active;
+    stopTimers();
+    if (active) {
+      syncAuth(true);
+      startTimers();
+    }
+  }
+
+  function openDetail(id, chat) {
+    state.detailId = id;
+    state.chatOpen = Boolean(chat);
+    renderDetail();
+    if (chat) loadMessages().then(startTimers);
+    else startTimers();
+    detailView.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeDetail() {
+    state.detailId = null;
+    state.chatOpen = false;
+    startTimers();
+    renderList();
+  }
+
+  async function patch(action, extra = {}) {
+    if (!state.detailId) return;
+    try {
+      const match = await request(`/api/matches/${encodeURIComponent(state.detailId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({ action, ...extra })
+      });
+      const index = state.matches.findIndex(item => item.id === match.id);
+      if (index >= 0) state.matches[index] = match;
+      renderDetail();
+      notify("Partido actualizado.");
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  function fillCreateSelects() {
+    const options = playerOptions();
+    const teammate = document.getElementById("matchCreateTeammate");
+    const opponent = document.getElementById("matchCreateOpponent");
+    const opponent2 = document.getElementById("matchCreateOpponent2");
+    if (teammate) teammate.innerHTML = options;
+    if (opponent) opponent.innerHTML = `<option value="">${tr("Abierto a cualquier jugador")}</option>${options}`;
+    if (opponent2) opponent2.innerHTML = `<option value="">${tr("Sin definir")}</option>${options}`;
+  }
+
+  function toggleCreateFormat() {
+    const doubles = document.getElementById("matchCreateFormat")?.value === "doubles";
+    document.getElementById("matchTeammateLabel").hidden = !doubles;
+    document.getElementById("matchOpponent2Label").hidden = !doubles;
+  }
+
+  function openCreate(playerId) {
+    if (!user()) return window.openModal("loginModal");
+    fillCreateSelects();
+    toggleCreateFormat();
+    if (playerId) {
+      const opponent = document.getElementById("matchCreateOpponent");
+      if (opponent && [...opponent.options].some(option => option.value === playerId)) opponent.value = playerId;
+    }
+    const notice = document.getElementById("matchCreateNotice");
+    if (notice) notice.textContent = "";
+    window.openModal("matchCreateModal");
+  }
+
+  async function createMatch(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
+    const doubles = values.format === "doubles";
+    const payload = {
+      sport: "tennis",
+      format: values.format,
+      date: values.date,
+      startTime: values.startTime,
+      endTime: values.endTime,
+      court: values.court,
+      zone: values.zone,
+      level: values.level,
+      bestOf: Number(values.bestOf),
+      cardColor: values.cardColor,
+      opponentPlayerId: values.opponentPlayerId || undefined,
+      ...(doubles ? { teammatePlayerId: values.teammatePlayerId || undefined, opponent2PlayerId: values.opponent2PlayerId || undefined } : {})
+    };
+    try {
+      const match = await request("/api/matches", { method: "POST", body: JSON.stringify(payload) });
+      window.closeModal("matchCreateModal");
+      form.reset();
+      fillCreateSelects();
+      toggleCreateFormat();
+      await refresh();
+      openDetail(match.id);
+      notify("Partido creado.");
+    } catch (error) {
+      const notice = document.getElementById("matchCreateNotice");
+      if (notice) notice.textContent = tr(error.message);
+    }
+  }
+
+  async function handleAction(event) {
+    const button = event.target.closest("[data-match-action]");
+    if (!button || (!listView.contains(button) && !detailView.contains(button))) return;
+    const action = button.dataset.matchAction;
+    const id = button.dataset.id;
+    if (action === "detail") return openDetail(id, false);
+    if (action === "chat") return openDetail(id, true);
+    if (action === "back") return closeDetail();
+    if (action === "players") {
+      state.tab = "players";
+      state.detailId = null;
+      state.chatOpen = false;
+      return renderList();
+    }
+    if (action === "accept") return patch("acceptJoin");
+    if (action === "join") return patch("join");
+    if (action === "acceptPlayer") return patch("acceptJoin", { playerId: button.dataset.player });
+    if (action === "rejectPlayer") return patch("rejectJoin", { playerId: button.dataset.player });
+    if (action === "acceptDate") return patch("acceptDate", { proposalId: button.dataset.proposal });
+    if (action === "cancel") return patch("cancel");
+    if (action === "challenge") return openCreate(id);
+    if (action === "profile") return openProfile(id);
+    if (action === "follow" || action === "unfollow") {
+      const target = id;
+      const following = action === "follow";
+      try {
+        await request("/api/follows", {
+          method: following ? "POST" : "DELETE",
+          body: JSON.stringify({ targetPlayerId: target })
+        });
+        state.follows = following
+          ? [...state.follows, { targetPlayerId: target }]
+          : state.follows.filter(item => item.targetPlayerId !== target);
+        renderList();
+      } catch (error) {
+        notify(error.message);
+      }
+    }
+  }
+
+  async function openProfile(playerId) {
+    try {
+      const profile = await request(`/api/players/${encodeURIComponent(playerId)}`);
+      detailView.hidden = false;
+      listView.hidden = true;
+      state.detailId = null;
+      detailView.innerHTML = `
+        <div class="match-detail-head">
+          <div class="match-player-head">${avatar(profile)}<div><h3>${esc(profile.name)}</h3>
+          <p>${esc(profile.category || "singles")} · ${esc(profile.level || "-")} · ${esc(profile.zone || "-")}</p></div></div>
+          <button class="btn btn-secondary" type="button" data-match-action="back">${tr("Volver")}</button>
+        </div>
+        <div class="match-player-stats">
+          <span>${esc(profile.points || 0)} ${tr("Puntos")}</span>
+          <span>${esc(profile.matches || 0)} ${tr("Partidos")}</span>
+          <span>${esc(profile.country || "-")}</span>
+        </div>
+        <p class="section-sub">${esc(profile.bio || "")}</p>
+        <div class="match-player-actions">
+          <button class="btn btn-primary" type="button" data-match-action="challenge" data-id="${esc(profile.id)}">${tr("Desafiar")}</button>
+          <button class="btn btn-secondary" type="button" data-match-action="${profile.following ? "unfollow" : "follow"}" data-id="${esc(profile.id)}">${tr(profile.following ? "Dejar de seguir" : "Seguir")}</button>
+        </div>`;
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  async function handleForm(event) {
+    const form = event.target.closest("[data-match-form]");
+    if (!form || !detailView.contains(form)) return;
+    event.preventDefault();
+    const kind = form.dataset.matchForm;
+    const values = Object.fromEntries(new FormData(form).entries());
+    if (kind === "message") {
+      try {
+        const message = await request(`/api/matches/${encodeURIComponent(state.detailId)}/messages`, {
+          method: "POST",
+          body: JSON.stringify({ text: values.text })
+        });
+        state.messages.push(message);
+        form.reset();
+        renderMessages();
+      } catch (error) {
+        notify(error.message);
+      }
+      return;
+    }
+    await patch(kind, values);
+  }
+
+  function syncAuth(force = false) {
+    const current = user();
+    const key = current?.id || "";
+    if (!force && key === state.lastAuth) return;
+    state.lastAuth = key;
+    gate.hidden = Boolean(current);
+    body.hidden = !current;
+    count.hidden = !current;
+    stopTimers();
+    if (current) {
+      refresh();
+      startTimers();
+    } else {
+      state.matches = [];
+      state.players = [];
+      state.follows = [];
+      closeDetail();
+    }
+  }
+
+  function init() {
+    document.querySelectorAll("[data-match-tab]").forEach(button => {
+      button.addEventListener("click", () => {
+        state.tab = button.dataset.matchTab;
+        state.detailId = null;
+        state.chatOpen = false;
+        renderList();
+        startTimers();
+      });
+    });
+    ["matchSportFilter", "matchLevelFilter", "matchZoneFilter", "matchDateFilter", "matchOrderFilter"].forEach(id => {
+      document.getElementById(id)?.addEventListener("change", renderList);
+    });
+    listView.addEventListener("click", handleAction);
+    detailView.addEventListener("click", handleAction);
+    detailView.addEventListener("submit", handleForm);
+    createForm?.addEventListener("submit", createMatch);
+    document.getElementById("matchCreateFormat")?.addEventListener("change", toggleCreateFormat);
+
+    new MutationObserver(() => setActive(!panel.hidden)).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    document.getElementById("authButtons")?.addEventListener("click", () => setTimeout(() => syncAuth(), 0));
+    window.addEventListener("languagechange", () => {
+      if (state.detailId) renderDetail(); else renderList();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.active && user() && !state.chatOpen) refresh();
+    });
+
+    setActive(!panel.hidden);
+    syncAuth(true);
+  }
+
+  window.MatchManager = {
+    init,
+    refresh,
+    openCreate,
+    setActive,
+    openDetail
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
+})();

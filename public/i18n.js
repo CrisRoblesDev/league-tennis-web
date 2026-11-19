@@ -265,6 +265,97 @@
       "Selecciona una tarjeta del MAIN DRAW para registrar el resultado.": "Select a MAIN DRAW card to register the result.",
       "Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.": "Select a MAIN DRAW card with both players."
     },
+    enExtra: {
+      "UN RIVAL TE ESPERA": "A RIVAL IS WAITING",
+      "Crea partidos, desafía jugadores y coordina cada encuentro en un solo lugar.": "Create matches, challenge players and coordinate every meetup in one place.",
+      "Cargando partidos...": "Loading matches...",
+      "+ Crear partido": "+ Create match",
+      "+ Registrar resultado": "+ Record result",
+      "Inicia sesión para gestionar tus partidos": "Sign in to manage your matches",
+      "Crea encuentros, acepta desafíos y habla con tu grupo desde aquí.": "Create meetups, accept challenges and talk to your group here.",
+      "Iniciar sesión": "Sign in",
+      "Gestor de partidos": "Match manager",
+      "Mis partidos": "My matches",
+      "Partidos abiertos": "Open matches",
+      "Jugadores": "Players",
+      "Deporte": "Sport",
+      "Nivel": "Level",
+      "Zona": "Zone",
+      "Orden": "Sort",
+      "Todos": "All",
+      "Todas": "All",
+      "Tenis": "Tennis",
+      "Pádel": "Padel",
+      "Más próximos": "Soonest",
+      "Más recientes": "Newest",
+      "Formato": "Format",
+      "Individual": "Singles",
+      "Dobles": "Doubles",
+      "Inicio": "Start",
+      "Fin": "End",
+      "Cancha": "Court",
+      "Sets": "Sets",
+      "Color de la tarjeta": "Card color",
+      "Compañero": "Teammate",
+      "Rival": "Opponent",
+      "Segundo rival": "Second opponent",
+      "Abierto a cualquier jugador": "Open to any player",
+      "Sin definir": "Not set",
+      "Crear partido": "Create match",
+      "Ver detalle": "View details",
+      "Chat": "Chat",
+      "Configurar": "Manage",
+      "Solicitar plaza": "Request a spot",
+      "Aceptar desafío": "Accept challenge",
+      "Aceptar": "Accept",
+      "Rechazar": "Decline",
+      "Solicitudes pendientes": "Pending requests",
+      "Volver": "Back",
+      "Equipos": "Teams",
+      "Fecha y configuración": "Date and settings",
+      "Nueva fecha": "New date",
+      "Nueva hora": "New time",
+      "Proponer horario": "Propose time",
+      "Aceptar fecha": "Accept date",
+      "Gestionar jugadores y estilo": "Manage players and style",
+      "Equipo": "Team",
+      "Jugador actual": "Current player",
+      "Reemplazar por": "Replace with",
+      "Reemplazar": "Replace",
+      "Guardar color": "Save color",
+      "Marcador (6-4, 4-6, 10-7)": "Score (6-4, 4-6, 10-7)",
+      "Registrar resultado": "Record result",
+      "Cancelar partido": "Cancel match",
+      "Chat del partido": "Match chat",
+      "Escribe un mensaje...": "Write a message...",
+      "Enviar": "Send",
+      "Desafiar a otro jugador": "Challenge another player",
+      "Desafiar": "Challenge",
+      "Seguir": "Follow",
+      "Dejar de seguir": "Unfollow",
+      "Perfil": "Profile",
+      "Puntos": "Points",
+      "Partidos": "Matches",
+      "Por definir": "To be announced",
+      "Sin fecha": "No date",
+      "Cancha por definir": "Court to be announced",
+      "Zona libre": "Open zone",
+      "Mejor de": "Best of",
+      "Abierto": "Open",
+      "Programado": "Scheduled",
+      "Finalizado": "Completed",
+      "Cancelado": "Cancelled",
+      "No hay jugadores disponibles.": "No players available.",
+      "No hay partidos con estos filtros.": "No matches match these filters.",
+      "La conversación ha finalizado.": "This conversation has ended.",
+      "Aún no hay mensajes. Coordina el partido aquí.": "No messages yet. Coordinate the match here.",
+      "Jugador": "Player",
+      "Partido actualizado.": "Match updated.",
+      "Partido creado.": "Match created.",
+      "No se pudo cargar": "Could not load",
+      "Chat no disponible": "Chat unavailable",
+      "Dobles mixtos": "Mixed doubles"
+    },
     ruExtra: {
       "Idioma": "Язык", "MIAMI · LIGA DE TENIS": "МАЙАМИ · ТЕННИСНАЯ ЛИГА",
       "League Tennis Aventura | Liga de tenis en Miami": "League Tennis Aventura | Теннисная лига Майами",
@@ -742,7 +833,7 @@
   const localeKey = "league-tennis-language";
   const supported = ["es", "en", "ru", "he"];
   const sourceTitle = document.title;
-  let locale = supported.includes(localStorage.getItem(localeKey)) ? localStorage.getItem(localeKey) : "es";
+  let locale = supported.includes(localStorage.getItem(localeKey)) ? localStorage.getItem(localeKey) : "en";
   const textRecords = new WeakMap();
   const attributeRecords = new WeakMap();
 
@@ -769,6 +860,10 @@
     if (coordinatedCounts && locale === "en") return `${coordinatedCounts[1]} matches arranged`;
     if (coordinatedCounts && locale === "ru") return `${coordinatedCounts[1]} ${russianCountWord(Number(coordinatedCounts[1]), "матч согласован", "матча согласованы", "матчей согласовано")}`;
     if (coordinatedCounts && locale === "he") return `${coordinatedCounts[1]} משחקים תואמו`;
+    const countLabel = source.match(/^(\d+) (jugadores|partidos)$/);
+    if (countLabel && locale === "en") return `${countLabel[1]} ${countLabel[2] === "jugadores" ? "players" : "matches"}`;
+    const chatCountdown = source.match(/^El chat cierra en (\d+) (día|días)\.$/);
+    if (chatCountdown && locale === "en") return `Chat closes in ${chatCountdown[1]} ${chatCountdown[2] === "día" ? "day" : "days"}.`;
     return source;
   }
 

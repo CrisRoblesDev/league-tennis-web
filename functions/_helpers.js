@@ -17,7 +17,10 @@ const FILES = {
   tournaments: "tournaments.json",
   tournamentsReference: "tournaments-reference.json",
   settings: "settings.json",
-  ranking2026: "ranking2026.json"
+  ranking2026: "ranking2026.json",
+  matches: "matches.json",
+  matchMessages: "matchMessages.json",
+  follows: "follows.json"
 };
 
 const DEFAULTS = {
@@ -35,7 +38,10 @@ const DEFAULTS = {
   tournaments: [],
   tournamentsReference: [],
   settings: { whatsappUrl: "" },
-  ranking2026: []
+  ranking2026: [],
+  matches: [],
+  matchMessages: [],
+  follows: []
 };
 
 function assertGitHubConfig(env) {

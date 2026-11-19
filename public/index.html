@@ -7,10 +7,11 @@
 <link rel="icon" type="image/png" href="/league-tennis-favicon.png">
 <link rel="stylesheet" href="styles.css?v=31">
 <link rel="stylesheet" href="tournament.css?v=10">
-<script src="i18n.js?v=22" defer></script>
+<script src="i18n.js?v=23" defer></script>
 <script src="score-editor.js?v=1" defer></script>
 <script src="tournament.js?v=33" defer></script>
 <script src="main.js?v=46" defer></script>
+<script src="matches.js?v=1" defer></script>
 <script src="bracket-engine.js?v=4" defer></script>
 </head>
 <body>
@@ -168,19 +169,40 @@
     </div>
 
     <div class="hub-panel" id="desafios" data-hub-panel="partner" role="tabpanel" hidden>
-    <div class="section-head">
+    <div class="section-head match-manager-head">
       <div>
         <span class="section-kicker">UN RIVAL TE ESPERA</span>
         <h2>ENCUENTRA TU PARTNER</h2>
-        <p class="section-sub">Elige un rival de tu nivel, acepta el desafío y coordinen el partido.</p>
+        <p class="section-sub">Crea partidos, desafía jugadores y coordina cada encuentro en un solo lugar.</p>
       </div>
       <div class="challenge-heading-actions">
-        <span class="challenge-count" id="challengeCount">Cargando desafíos...</span>
-        <button class="btn btn-primary" id="publishChallengeBtn" onclick="openModal('challengeModal')">+ Publicar desafío</button>
+        <span class="challenge-count" id="matchCount">Cargando partidos...</span>
+        <button class="btn btn-primary" id="matchCreateBtn" onclick="MatchManager.openCreate()">+ Crear partido</button>
         <button class="btn btn-dark" onclick="openResultModal()">+ Registrar resultado</button>
       </div>
     </div>
-    <div id="challengesList" class="grid grid-3 challenges-grid"></div>
+    <div class="match-login-gate" id="matchLoginGate" hidden>
+      <div class="match-gate-icon" aria-hidden="true">M</div>
+      <h3>Inicia sesión para gestionar tus partidos</h3>
+      <p>Crea encuentros, acepta desafíos y habla con tu grupo desde aquí.</p>
+      <button class="btn btn-primary" type="button" onclick="openModal('loginModal')">Iniciar sesión</button>
+    </div>
+    <div id="matchManagerBody">
+      <div class="match-tabs" role="tablist" aria-label="Gestor de partidos">
+        <button type="button" role="tab" aria-selected="true" class="is-active" data-match-tab="mine">Mis partidos</button>
+        <button type="button" role="tab" aria-selected="false" data-match-tab="open">Partidos abiertos</button>
+        <button type="button" role="tab" aria-selected="false" data-match-tab="players">Jugadores</button>
+      </div>
+      <div class="match-filters" id="matchFilters">
+        <label><span>Deporte</span><select id="matchSportFilter"><option value="">Todos</option><option value="tennis">Tenis</option><option value="padel">Pádel</option></select></label>
+        <label><span>Nivel</span><select id="matchLevelFilter"><option value="">Todos</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
+        <label><span>Zona</span><select id="matchZoneFilter"><option value="">Todas</option><option value="Aventura / Sunny Isles">Aventura / Sunny Isles</option><option value="North Miami / Miami Gardens">North Miami / Miami Gardens</option><option value="Downtown / Brickell">Downtown / Brickell</option><option value="Kendall / Doral">Kendall / Doral</option></select></label>
+        <label><span>Fecha</span><input type="date" id="matchDateFilter"></label>
+        <label><span>Orden</span><select id="matchOrderFilter"><option value="date">Más próximos</option><option value="newest">Más recientes</option></select></label>
+      </div>
+      <div id="matchListView" class="match-card-grid" aria-live="polite"></div>
+      <div id="matchDetailView" class="match-detail" hidden></div>
+    </div>
     </div>
 
     <div class="hub-panel" id="accesorios" data-hub-panel="store" role="tabpanel" hidden>
@@ -591,6 +613,29 @@
       <button class="btn btn-primary full" type="submit">Publicar desafío</button>
     </form>
     <div id="challengeNotice" class="muted"></div>
+  </div>
+</div>
+
+<!-- MATCH MANAGER CREATE MODAL -->
+<div class="modal" id="matchCreateModal">
+  <div class="modal-box match-create-box">
+    <div class="modal-head"><h2>Crear partido</h2><button class="close" onclick="closeModal('matchCreateModal')" aria-label="Cerrar">×</button></div>
+    <form id="matchCreateForm" class="match-create-form">
+      <label><span>Formato</span><select name="format" id="matchCreateFormat"><option value="singles">Individual</option><option value="doubles">Dobles</option></select></label>
+      <label><span>Fecha</span><input type="date" name="date" required></label>
+      <label><span>Inicio</span><input type="time" name="startTime" required></label>
+      <label><span>Fin</span><input type="time" name="endTime"></label>
+      <label><span>Cancha</span><input name="court" maxlength="80" placeholder="Ej. Cancha 1"></label>
+      <label><span>Zona</span><select name="zone"><option value="">Mi zona</option><option value="Aventura / Sunny Isles">Aventura / Sunny Isles</option><option value="North Miami / Miami Gardens">North Miami / Miami Gardens</option><option value="Downtown / Brickell">Downtown / Brickell</option><option value="Kendall / Doral">Kendall / Doral</option></select></label>
+      <label><span>Nivel</span><select name="level"><option value="">Mi nivel</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
+      <label><span>Sets</span><select name="bestOf"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select></label>
+      <label class="match-color-field"><span>Color de la tarjeta</span><input type="color" name="cardColor" value="#d8f3dc"></label>
+      <label class="full" id="matchTeammateLabel" hidden><span>Compañero</span><select id="matchCreateTeammate" name="teammatePlayerId"></select></label>
+      <label class="full"><span>Rival</span><select id="matchCreateOpponent" name="opponentPlayerId"><option value="">Abierto a cualquier jugador</option></select></label>
+      <label class="full" id="matchOpponent2Label" hidden><span>Segundo rival</span><select id="matchCreateOpponent2" name="opponent2PlayerId"><option value="">Sin definir</option></select></label>
+      <button class="btn btn-primary full" type="submit">Crear partido</button>
+    </form>
+    <div id="matchCreateNotice" class="muted" role="status"></div>
   </div>
 </div>
 

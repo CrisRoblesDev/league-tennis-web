@@ -1,5 +1,17 @@
 import { gRead, gWrite, requireAuth, jsonResponse, MATCH_CATEGORIES, MODALITIES } from "../../_helpers.js";
 
+export async function onRequestGet({ request, env, params }) {
+  const userId = await requireAuth(request, env);
+  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  const [players, follows] = await Promise.all([gRead(env, "players"), gRead(env, "follows")]);
+  const player = players.find(item => item && item.id === params.id);
+  if (!player) return jsonResponse({ error: "Jugador no encontrado" }, 404);
+  return jsonResponse({
+    ...player,
+    following: follows.some(item => item && item.followerUserId === userId && item.targetPlayerId === player.id)
+  });
+}
+
 export async function onRequestPatch({ request, env, params }) {
   const userId = await requireAuth(request, env);
   if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
