@@ -12,7 +12,7 @@
     "zone": "Aventura / Sunny Isles",
     "level": "4.0",
     "bestOf": 3,
-    "cardColor": "#d8f3dc",
+    "cardColor": "#00ffff",
     "slots": {
       "A": [
         "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
@@ -24,6 +24,6 @@
     "dateProposals": [],
     "result": null,
     "created": "2026-11-19T20:33:35.477Z",
-    "updated": "2026-11-19T20:33:35.477Z"
+    "updated": "2026-11-19T20:35:41.986Z"
   }
 ]
