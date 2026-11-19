@@ -445,6 +445,57 @@ function initHomeHub() {
   if (document.fonts?.ready) document.fonts.ready.then(moveHubGlider);
 }
 
+function moveInfoGlider() {
+  const glider = document.querySelector(".info-nav-glider");
+  const active = document.querySelector("[data-info-tab].is-active");
+  if (!glider || !active) return;
+  glider.style.width = `${active.offsetWidth}px`;
+  glider.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+
+function setInfoTab(tab) {
+  const tabs = [...document.querySelectorAll("[data-info-tab]")];
+  if (!tabs.length) return;
+  const target = tabs.some(button => button.dataset.infoTab === tab) ? tab : "rules";
+  tabs.forEach(button => {
+    const active = button.dataset.infoTab === target;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  document.querySelectorAll("[data-info-panel]").forEach(panel => {
+    panel.hidden = panel.dataset.infoPanel !== target;
+  });
+  requestAnimationFrame(moveInfoGlider);
+}
+
+function infoTabFromHash(hash) {
+  return hash === "#faq" ? "faq" : "rules";
+}
+
+function initInfoHub() {
+  if (!document.querySelector("[data-info-tab]")) return;
+  const applyHash = first => {
+    const tab = infoTabFromHash(location.hash);
+    setInfoTab(tab);
+    if (first && !location.hash) return;
+    const panel = document.querySelector(`[data-info-panel="${tab}"]`);
+    const section = document.getElementById("reglamento");
+    const target = tab === "rules" && section ? section : panel;
+    if (!target) return;
+    const behavior = first ? "auto" : "smooth";
+    const go = () => target.scrollIntoView({ behavior, block: "start" });
+    if (first && document.readyState !== "complete") {
+      window.addEventListener("load", () => requestAnimationFrame(go), { once: true });
+    } else {
+      requestAnimationFrame(go);
+    }
+  };
+  applyHash(true);
+  window.addEventListener("hashchange", () => applyHash(false));
+  window.addEventListener("resize", moveInfoGlider);
+  requestAnimationFrame(moveInfoGlider);
+}
+
 function initScrollReveal() {
   const targets = [...document.querySelectorAll("main .quick-links, main > .section:not(#hub), .hub-panel")];
   if (!targets.length) return;
@@ -3461,6 +3512,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   HEADER_MOBILE_MEDIA.addEventListener("change", syncHeaderLayout);
   initNavScrollSpy();
   initHomeHub();
+  initInfoHub();
   document.addEventListener("click", event => {
     if (!event.target.closest(".account-wrap")) closeAccountMenu();
   });

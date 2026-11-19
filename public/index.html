@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>League Tennis Aventura | Liga de tenis en Miami</title>
 <link rel="icon" type="image/png" href="/league-tennis-favicon.png">
-<link rel="stylesheet" href="styles.css?v=28">
+<link rel="stylesheet" href="styles.css?v=31">
 <link rel="stylesheet" href="tournament.css?v=10">
 <script src="i18n.js?v=22" defer></script>
 <script src="score-editor.js?v=1" defer></script>
 <script src="tournament.js?v=33" defer></script>
-<script src="main.js?v=38" defer></script>
+<script src="main.js?v=40" defer></script>
 <script src="bracket-engine.js?v=4" defer></script>
 </head>
 <body>
@@ -230,15 +230,28 @@
     </div>
   </section>
 
-  <section class="section" id="reglamento">
+  <section class="section info-section" id="reglamento">
     <div class="section-head">
       <div>
         <span class="section-kicker">CONOCE LAS REGLAS</span>
         <h2>Reglamento &amp; FAQ</h2>
-        <p class="section-sub">Aventura Tennis League — Todo lo que necesitas saber para competir.</p>
+        <p class="section-sub">Todo lo que necesitas saber para competir, en dos vistas.</p>
       </div>
     </div>
 
+    <nav class="hub-nav info-nav" role="tablist" aria-label="Reglamento y preguntas frecuentes">
+      <span class="hub-nav-glider info-nav-glider" aria-hidden="true"></span>
+      <button type="button" class="hub-tab info-tab is-active" data-info-tab="rules" role="tab" aria-selected="true" onclick="setInfoTab('rules')">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+        <span>Reglamento</span>
+      </button>
+      <button type="button" class="hub-tab info-tab" data-info-tab="faq" role="tab" aria-selected="false" onclick="setInfoTab('faq')">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8.5 9a3.5 3.5 0 1 1 5.7 2.7c-1 .8-1.7 1.4-1.7 2.8M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/></svg>
+        <span>FAQ</span>
+      </button>
+    </nav>
+
+    <div class="hub-panel info-panel" data-info-panel="rules" role="tabpanel">
     <div class="rules-hero">
       <div>
         <h3>🎾 AVENTURA TENNIS LEAGUE</h3>
@@ -339,7 +352,9 @@
         </div>
       </details>
     </div>
+    </div>
 
+    <div class="hub-panel info-panel" data-info-panel="faq" role="tabpanel" hidden>
     <div class="faq-head">
       <h3 class="faq-title">❓ Preguntas frecuentes</h3>
       <p class="muted">Respuestas rápidas para resolver tus dudas antes de saltar a la cancha.</p>
@@ -381,6 +396,7 @@
         <summary>¿Necesitas ayuda?</summary>
         <p>Contacta directamente a la administración de Aventura Tennis League.</p>
       </details>
+    </div>
     </div>
 
     <div class="rules-footer">

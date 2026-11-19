@@ -2106,6 +2106,11 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 .hub-tab.is-active:hover { color: #fff; }
 .hub-tab:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .hub-tab svg { flex: 0 0 auto; }
+.info-section { scroll-margin-top: calc(var(--header-h) + 12px); }
+.info-nav { border-color: rgba(76, 107, 38, .18); background: rgba(247, 250, 240, .9); }
+.info-nav-glider { background: linear-gradient(135deg, #3f6428, #6d9a3f); box-shadow: 0 6px 16px rgba(63, 100, 40, .24); }
+.info-tab { flex: 1 1 0; }
+.info-panel { scroll-margin-top: calc(var(--header-h) + 84px); }
 .hub-panel { animation: hubPanelIn .34s ease both; scroll-margin-top: calc(var(--header-h) + 84px); }
 .hub-panel[hidden] { display: none; }
 @keyframes hubPanelIn {
@@ -2402,3 +2407,41 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 }
 
 [data-home-store-panel] { scroll-margin-top: calc(var(--header-h) + 84px); }
+
+@media (max-width: 640px) {
+  main { padding: 0 16px; }
+  .section { margin: 44px 0; }
+  .section-head { align-items: flex-start; gap: 10px; margin-bottom: 18px; }
+  .section h2 { font-size: clamp(24px, 7vw, 30px); }
+  .section-sub { font-size: 12.5px; line-height: 1.5; }
+  .section-head-actions { align-items: stretch; width: 100%; }
+  .quick-links { gap: 8px; margin: -18px 0 38px; }
+  .quick-links a { gap: 10px; min-height: 60px; padding: 12px 14px; }
+  .quick-icon { width: 34px; height: 34px; font-size: 10px; }
+  .quick-arrow { display: none; }
+  .hub-nav, .info-nav { margin-bottom: 16px; }
+  .hub-tab, .info-tab { flex: 1 0 auto; gap: 6px; padding: 10px 12px; font-size: 11.5px; }
+  .hub-tab svg { width: 15px; height: 15px; }
+  .home-store-nav { display: flex; width: 100%; }
+  .home-store-nav button { flex: 1; padding: 10px 8px; }
+  .rules-hero { gap: 14px; padding: 18px 16px; }
+  .rules-hero p { font-size: 12.5px; line-height: 1.5; }
+  .rules-hero-stats { width: 100%; }
+  .rules-hero-stats span { flex: 1; padding: 8px 10px; }
+  .rule-item summary { gap: 10px; padding: 13px 14px; }
+  .rule-title { font-size: 13px; }
+  .rule-body { padding: 0 14px 14px; }
+  .faq-item summary { padding: 13px 40px 13px 14px; font-size: 13px; }
+  .rules-footer { padding: 18px 14px; text-align: center; }
+  .membership-feature { padding: 24px 18px; border-radius: 18px; }
+  .membership-copy h2 { font-size: 30px; }
+  .membership-plan { padding: 20px 18px; }
+  .membership-plan-ribbon { position: static; display: inline-block; margin-bottom: 10px; }
+}
+
+@media (max-width: 360px) {
+  .header { gap: 8px; padding-inline: 12px; }
+  .brand { gap: 8px; }
+  .brand-name { font-size: 12px; letter-spacing: 1px; }
+  .brand-sub { display: none; }
+}
