@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>League Tennis Aventura | Liga de tenis en Miami</title>
 <link rel="icon" type="image/png" href="/league-tennis-favicon.png">
 <link rel="stylesheet" href="styles.css?v=31">
@@ -622,8 +622,14 @@
       <div><h2>Crear partido</h2><p class="match-modal-intro">Define a quién retas, cuándo se juega y cómo se verá la tarjeta. Podrás ajustar todo después desde el partido.</p></div>
       <button class="close" onclick="closeModal('matchCreateModal')" aria-label="Cerrar">×</button>
     </div>
-    <form id="matchCreateForm" class="match-create-form">
-      <section class="match-form-section">
+    <div class="match-create-steps" role="group" aria-label="Progreso del desafío">
+      <button class="is-active" type="button" data-create-step="0" aria-current="step"><span>1</span><b>Rival</b></button>
+      <button type="button" data-create-step="1" aria-current="false"><span>2</span><b>Fecha</b></button>
+      <button type="button" data-create-step="2" aria-current="false"><span>3</span><b>Detalles</b></button>
+      <p id="matchCreateProgress" aria-live="polite">Paso 1 de 3</p>
+    </div>
+    <form id="matchCreateForm" class="match-create-form" novalidate>
+      <section class="match-form-section is-active">
         <h3>1 · Formato y jugadores</h3>
         <p class="match-form-hint">Elige individual o dobles. Si dejas el rival abierto, cualquier jugador podrá aceptar el desafío.</p>
         <div class="match-form-grid">
@@ -652,7 +658,11 @@
           <label><span>Sets</span><select name="bestOf"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select></label>
         </div>
       </section>
-      <button class="btn btn-primary full" type="submit">Crear partido</button>
+      <div class="match-create-nav">
+        <button class="btn btn-secondary" type="button" id="matchCreateBack" disabled>Volver</button>
+        <button class="btn btn-primary" type="button" id="matchCreateNext">Continuar</button>
+      </div>
+      <button class="btn btn-primary full match-create-submit" type="submit">Crear partido</button>
     </form>
     <div id="matchCreateNotice" class="match-form-notice" role="status"></div>
   </div>

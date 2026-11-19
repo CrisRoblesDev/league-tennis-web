@@ -15,9 +15,17 @@ function fakeElement() {
       (this.listeners[type] ||= []).push(handler);
     },
     contains() { return true; },
-    classList: { toggle() {} },
+    classList: {
+      toggles: [],
+      toggle(name, force) { this.toggles.push([name, force]); },
+      add() {},
+      remove() {}
+    },
+    querySelectorAll: () => [],
     setAttribute() {},
-    scrollIntoView() {}
+    scrollIntoView() {},
+    focus() {},
+    checkValidity: () => true
   };
 }
 
@@ -90,6 +98,57 @@ test("el perfil permanece abierto y actualiza el botón al dejar de seguir", asy
   assert.ok(calls.some(call => call.endpoint === "/api/follows" && call.method === "DELETE"));
 });
 
+test("la tarjeta alterna a dejar de seguir y envía DELETE", async () => {
+  const elements = new Map();
+  const tab = fakeElement();
+  tab.dataset.matchTab = "players";
+  const get = id => {
+    if (!elements.has(id)) elements.set(id, fakeElement());
+    return elements.get(id);
+  };
+  const players = [{ id: "p2", userId: "u2", name: "Rival Uno", category: "singles", level: "4.5" }];
+  const calls = [];
+
+  globalThis.currentUser = { id: "u1" };
+  globalThis.setInterval = () => 0;
+  globalThis.clearInterval = () => {};
+  globalThis.window = {
+    addEventListener() {},
+    api: async (endpoint, options = {}) => {
+      calls.push(`${options.method || "GET"} ${endpoint}`);
+      return endpoint === "/api/players" ? players : [];
+    },
+    leagueI18n: { translate: value => value },
+    showToast() {},
+    openModal() {}
+  };
+  globalThis.document = {
+    readyState: "complete",
+    getElementById: get,
+    querySelectorAll: selector => selector.includes("data-match-tab") ? [tab] : [],
+    addEventListener() {},
+    visibilityState: "visible"
+  };
+  globalThis.MutationObserver = class { observe() {} };
+
+  const source = fs.readFileSync(path.join(process.cwd(), "public/matches.js"), "utf8");
+  vm.runInThisContext(source, { filename: "matches.js" });
+  await Promise.resolve();
+
+  tab.listeners.click.forEach(handler => handler());
+  const listView = get("matchListView");
+  const clickPlayer = async action => {
+    listView.listeners.click.forEach(handler =>
+      handler({ target: { closest: () => ({ dataset: { matchAction: action, id: "p2" } }) } }));
+    for (let i = 0; i < 6; i += 1) await Promise.resolve();
+  };
+
+  await clickPlayer("follow");
+  assert.match(listView.innerHTML, /data-match-action="unfollow"/);
+  await clickPlayer("unfollow");
+  assert.ok(calls.includes("DELETE /api/follows"));
+});
+
 test("abrir el modal de creación cierra la hoja de perfil", async () => {
   const elements = new Map();
   const get = id => {
@@ -131,4 +190,62 @@ test("abrir el modal de creación cierra la hoja de perfil", async () => {
   window.MatchManager.openCreate();
   assert.equal(detailView.hidden, true);
   assert.equal(opened, "matchCreateModal");
+});
+
+test("el desafío abre el asistente en la fecha y permite avanzar y volver", async () => {
+  const elements = new Map();
+  const steps = [0, 1, 2].map(index => {
+    const step = fakeElement();
+    step.dataset.createStep = String(index);
+    return step;
+  });
+  const sections = [0, 1, 2].map(() => fakeElement());
+  const get = id => {
+    if (!elements.has(id)) elements.set(id, fakeElement());
+    return elements.get(id);
+  };
+  let opened = null;
+
+  globalThis.currentUser = { id: "u1" };
+  globalThis.setInterval = () => 0;
+  globalThis.clearInterval = () => {};
+  globalThis.window = {
+    addEventListener() {},
+    api: async () => [],
+    leagueI18n: { translate: value => value },
+    showToast() {},
+    openModal: id => { opened = id; }
+  };
+  globalThis.document = {
+    readyState: "complete",
+    getElementById: get,
+    querySelectorAll: selector => {
+      if (selector === "[data-create-step]") return steps;
+      if (selector === ".match-form-section") return sections;
+      return [];
+    },
+    addEventListener() {},
+    visibilityState: "visible"
+  };
+  globalThis.MutationObserver = class { observe() {} };
+
+  const source = fs.readFileSync(path.join(process.cwd(), "public/matches.js"), "utf8");
+  vm.runInThisContext(source, { filename: "matches.js" });
+  await Promise.resolve();
+
+  const opponent = get("matchCreateOpponent");
+  opponent.options = [{ value: "p2" }];
+  window.MatchManager.openCreate("p2");
+  const form = get("matchCreateForm");
+  const progress = get("matchCreateProgress");
+  assert.equal(opened, "matchCreateModal");
+  assert.equal(opponent.value, "p2");
+  assert.equal(form.dataset.step, "1");
+  assert.equal(progress.textContent, "Paso 2 de 3");
+  assert.ok(sections[1].classList.toggles.some(([name, force]) => name === "is-active" && force));
+
+  get("matchCreateNext").listeners.click.forEach(handler => handler());
+  assert.equal(form.dataset.step, "2");
+  get("matchCreateBack").listeners.click.forEach(handler => handler());
+  assert.equal(form.dataset.step, "1");
 });

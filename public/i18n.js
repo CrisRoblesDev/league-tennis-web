@@ -311,6 +311,11 @@
       "Rechazar": "Decline",
       "Solicitudes pendientes": "Pending requests",
       "Volver": "Back",
+      "Continuar": "Continue",
+      "Detalles": "Details",
+      "Paso 1 de 3": "Step 1 of 3",
+      "Paso 2 de 3": "Step 2 of 3",
+      "Paso 3 de 3": "Step 3 of 3",
       "Equipos": "Teams",
       "Fecha y configuración": "Date and settings",
       "Nueva fecha": "New date",
@@ -471,6 +476,8 @@
       "No se pudo guardar la configuración:": "Не удалось сохранить настройки:",
       "No se pudo cargar la configuración:": "Не удалось загрузить настройки:",
       "El cuadro se publicará cuando se programen los partidos.": "Сетка будет опубликована, когда будут назначены матчи.",
+      "Volver": "Назад", "Continuar": "Продолжить", "Detalles": "Детали",
+      "Paso 1 de 3": "Шаг 1 из 3", "Paso 2 de 3": "Шаг 2 из 3", "Paso 3 de 3": "Шаг 3 из 3",
       "Por jugar": "Предстоит", "Cancelado": "Отменён"
     },
     heExtra: {
@@ -588,6 +595,8 @@
       "No se pudo guardar la configuración:": "לא ניתן לשמור את ההגדרות:",
       "No se pudo cargar la configuración:": "לא ניתן לטעון את ההגדרות:",
       "El cuadro se publicará cuando se programen los partidos.": "ההגרלה תפורסם כשהמשחקים יתוזמנו.",
+      "Volver": "חזרה", "Continuar": "המשך", "Detalles": "פרטים",
+      "Paso 1 de 3": "שלב 1 מתוך 3", "Paso 2 de 3": "שלב 2 מתוך 3", "Paso 3 de 3": "שלב 3 מתוך 3",
       "Por jugar": "טרם שוחק", "Cancelado": "בוטל",
     },
     ru: {

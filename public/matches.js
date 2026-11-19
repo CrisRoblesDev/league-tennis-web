@@ -10,10 +10,13 @@
   const gate = document.getElementById("matchLoginGate");
   const count = document.getElementById("matchCount");
   const createForm = document.getElementById("matchCreateForm");
+  const createSteps = [...document.querySelectorAll("[data-create-step]")];
+  const formSections = [...document.querySelectorAll(".match-form-section")];
 
   const state = {
     active: false,
     tab: "mine",
+    createStep: 0,
     matches: [],
     players: [],
     follows: [],
@@ -140,7 +143,7 @@
         </div>
         <div class="match-player-actions">
           <button class="btn btn-primary" type="button" data-match-action="challenge" data-id="${esc(player.id)}">${tr("Desafiar")}</button>
-          <button class="btn btn-secondary" type="button" data-match-action="follow" data-id="${esc(player.id)}">${tr(following ? "Dejar de seguir" : "Seguir")}</button>
+          <button class="btn btn-secondary" type="button" data-match-action="${following ? "unfollow" : "follow"}" data-id="${esc(player.id)}">${tr(following ? "Dejar de seguir" : "Seguir")}</button>
           <button class="btn btn-secondary" type="button" data-match-action="profile" data-id="${esc(player.id)}">${tr("Perfil")}</button>
         </div>
       </article>`;
@@ -385,15 +388,42 @@
     document.getElementById("matchOpponent2Label").hidden = !doubles;
   }
 
+  function setCreateStep(step) {
+    state.createStep = Math.max(0, Math.min(2, step));
+    formSections.forEach((section, index) => section.classList.toggle("is-active", index === state.createStep));
+    createSteps.forEach((button, index) => {
+      const active = index === state.createStep;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-current", active ? "step" : "false");
+    });
+    const back = document.getElementById("matchCreateBack");
+    const next = document.getElementById("matchCreateNext");
+    if (back) back.disabled = state.createStep === 0;
+    if (next) next.hidden = state.createStep === 2;
+    if (createForm) createForm.dataset.step = String(state.createStep);
+    const progress = document.getElementById("matchCreateProgress");
+    if (progress) progress.textContent = tr(`Paso ${state.createStep + 1} de 3`);
+  }
+
+  function nextCreateStep() {
+    const section = formSections[state.createStep];
+    const invalid = section && [...section.querySelectorAll("input, select, textarea")]
+      .find(field => field.checkValidity?.() === false);
+    if (invalid) {
+      invalid.reportValidity?.();
+      return;
+    }
+    setCreateStep(state.createStep + 1);
+  }
+
   function openCreate(playerId) {
     if (!user()) return window.openModal("loginModal");
     closeDetail();
     fillCreateSelects();
     toggleCreateFormat();
-    if (playerId) {
-      const opponent = document.getElementById("matchCreateOpponent");
-      if (opponent && [...opponent.options].some(option => option.value === playerId)) opponent.value = playerId;
-    }
+    const opponent = document.getElementById("matchCreateOpponent");
+    if (playerId && opponent && [...opponent.options].some(option => option.value === playerId)) opponent.value = playerId;
+    setCreateStep(playerId ? 1 : 0);
     const notice = document.getElementById("matchCreateNotice");
     if (notice) notice.textContent = "";
     window.openModal("matchCreateModal");
@@ -402,6 +432,14 @@
   async function createMatch(event) {
     event.preventDefault();
     const form = event.currentTarget;
+    const invalidFields = formSections.map(section => [...section.querySelectorAll("input, select, textarea")]
+      .find(field => field.checkValidity?.() === false));
+    const invalidIndex = invalidFields.findIndex(Boolean);
+    if (invalidIndex >= 0) {
+      setCreateStep(invalidIndex);
+      invalidFields[invalidIndex].reportValidity?.();
+      return;
+    }
     const values = Object.fromEntries(new FormData(form).entries());
     const doubles = values.format === "doubles";
     const payload = {
@@ -424,6 +462,7 @@
       form.reset();
       fillCreateSelects();
       toggleCreateFormat();
+      setCreateStep(0);
       await refresh();
       openDetail(match.id);
       notify("Partido creado.");
@@ -565,6 +604,9 @@
     detailView.addEventListener("submit", handleForm);
     createForm?.addEventListener("submit", createMatch);
     document.getElementById("matchCreateFormat")?.addEventListener("change", toggleCreateFormat);
+    createSteps.forEach(button => button.addEventListener("click", () => setCreateStep(Number(button.dataset.createStep))));
+    document.getElementById("matchCreateBack")?.addEventListener("click", () => setCreateStep(state.createStep - 1));
+    document.getElementById("matchCreateNext")?.addEventListener("click", nextCreateStep);
 
     new MutationObserver(() => setActive(!panel.hidden)).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
     document.getElementById("authButtons")?.addEventListener("click", () => setTimeout(() => syncAuth(), 0));

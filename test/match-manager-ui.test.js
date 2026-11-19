@@ -30,3 +30,32 @@ test("el modal de creación explica cada bloque del formulario", () => {
   assert.match(modal, /match-form-section/);
   assert.match(modal, /match-form-hint/);
 });
+
+test("el desafío móvil usa un asistente con progreso y navegación", () => {
+  const html = read("index.html");
+  const modal = html.slice(html.indexOf('id="matchCreateModal"'), html.indexOf('id="profileEditModal"'));
+  assert.match(modal, /match-create-steps/);
+  assert.match(modal, /data-create-step="0"/);
+  assert.match(modal, /id="matchCreateProgress"/);
+  assert.match(modal, /id="matchCreateBack"/);
+  assert.match(modal, /id="matchCreateNext"/);
+  assert.match(modal, /match-create-submit/);
+});
+
+test("el asistente móvil muestra una sección y fija la navegación", () => {
+  const css = read("styles.css");
+  const manager = css.slice(css.indexOf("/* ===== MATCH MANAGER ===== */"));
+  const mobile = manager.slice(manager.indexOf("@media (max-width: 700px)"));
+  assert.match(mobile, /\.match-create-form\s+\.match-form-section:not\(\.is-active\)\s*\{\s*display:\s*none/);
+  assert.match(mobile, /\.match-create-nav\s*\{[^}]*position:\s*sticky/);
+  assert.match(mobile, /\[data-step="2"\]\s+\.match-create-submit\s*\{[^}]*display:\s*block/);
+});
+
+test("el botón de escritorio no flota sobre los campos del formulario", () => {
+  const css = read("styles.css");
+  const manager = css.slice(css.indexOf("/* ===== MATCH MANAGER ===== */"));
+  const desktop = manager.slice(0, manager.indexOf("@media (max-width: 1080px)"));
+  const mobile = manager.slice(manager.indexOf("@media (max-width: 700px)"));
+  assert.doesNotMatch(desktop, /\.match-create-form\s*>\s*\.btn\s*\{[^}]*position:\s*sticky/);
+  assert.match(mobile, /\.match-create-form\s+\.match-create-submit\s*\{[^}]*position:\s*sticky/);
+});
