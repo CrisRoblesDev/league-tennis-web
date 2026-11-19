@@ -201,7 +201,6 @@
         <label><span>Orden</span><select id="matchOrderFilter"><option value="date">Más próximos</option><option value="newest">Más recientes</option></select></label>
       </div>
       <div id="matchListView" class="match-card-grid" aria-live="polite"></div>
-      <div id="matchDetailView" class="match-detail" hidden></div>
     </div>
     </div>
 
@@ -619,23 +618,43 @@
 <!-- MATCH MANAGER CREATE MODAL -->
 <div class="modal" id="matchCreateModal">
   <div class="modal-box match-create-box">
-    <div class="modal-head"><h2>Crear partido</h2><button class="close" onclick="closeModal('matchCreateModal')" aria-label="Cerrar">×</button></div>
+    <div class="modal-head">
+      <div><h2>Crear partido</h2><p class="match-modal-intro">Define a quién retas, cuándo se juega y cómo se verá la tarjeta. Podrás ajustar todo después desde el partido.</p></div>
+      <button class="close" onclick="closeModal('matchCreateModal')" aria-label="Cerrar">×</button>
+    </div>
     <form id="matchCreateForm" class="match-create-form">
-      <label><span>Formato</span><select name="format" id="matchCreateFormat"><option value="singles">Individual</option><option value="doubles">Dobles</option></select></label>
-      <label><span>Fecha</span><input type="date" name="date" required></label>
-      <label><span>Inicio</span><input type="time" name="startTime" required></label>
-      <label><span>Fin</span><input type="time" name="endTime"></label>
-      <label><span>Cancha</span><input name="court" maxlength="80" placeholder="Ej. Cancha 1"></label>
-      <label><span>Zona</span><select name="zone"><option value="">Mi zona</option><option value="Aventura / Sunny Isles">Aventura / Sunny Isles</option><option value="North Miami / Miami Gardens">North Miami / Miami Gardens</option><option value="Downtown / Brickell">Downtown / Brickell</option><option value="Kendall / Doral">Kendall / Doral</option></select></label>
-      <label><span>Nivel</span><select name="level"><option value="">Mi nivel</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
-      <label><span>Sets</span><select name="bestOf"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select></label>
-      <label class="match-color-field"><span>Color de la tarjeta</span><input type="color" name="cardColor" value="#d8f3dc"></label>
-      <label class="full" id="matchTeammateLabel" hidden><span>Compañero</span><select id="matchCreateTeammate" name="teammatePlayerId"></select></label>
-      <label class="full"><span>Rival</span><select id="matchCreateOpponent" name="opponentPlayerId"><option value="">Abierto a cualquier jugador</option></select></label>
-      <label class="full" id="matchOpponent2Label" hidden><span>Segundo rival</span><select id="matchCreateOpponent2" name="opponent2PlayerId"><option value="">Sin definir</option></select></label>
+      <section class="match-form-section">
+        <h3>1 · Formato y jugadores</h3>
+        <p class="match-form-hint">Elige individual o dobles. Si dejas el rival abierto, cualquier jugador podrá aceptar el desafío.</p>
+        <div class="match-form-grid">
+          <label><span>Formato</span><select name="format" id="matchCreateFormat"><option value="singles">Individual</option><option value="doubles">Dobles</option></select></label>
+          <label class="match-color-field"><span>Color de la tarjeta</span><input type="color" name="cardColor" value="#d8f3dc"></label>
+          <label class="full" id="matchTeammateLabel" hidden><span>Compañero</span><select id="matchCreateTeammate" name="teammatePlayerId"></select></label>
+          <label class="full"><span>Rival</span><select id="matchCreateOpponent" name="opponentPlayerId"><option value="">Abierto a cualquier jugador</option></select></label>
+          <label class="full" id="matchOpponent2Label" hidden><span>Segundo rival</span><select id="matchCreateOpponent2" name="opponent2PlayerId"><option value="">Sin definir</option></select></label>
+        </div>
+      </section>
+      <section class="match-form-section">
+        <h3>2 · Fecha y lugar</h3>
+        <p class="match-form-hint">La conversación del grupo se cierra automáticamente cuatro días después del partido.</p>
+        <div class="match-form-grid">
+          <label><span>Fecha</span><input type="date" name="date" required></label>
+          <label><span>Horario</span><div class="match-time-pair"><input type="time" name="startTime" aria-label="Hora de inicio" required><input type="time" name="endTime" aria-label="Hora de fin"></div></label>
+          <label><span>Cancha</span><input name="court" maxlength="80" placeholder="Ej. Cancha 1"></label>
+          <label><span>Zona</span><select name="zone"><option value="">Mi zona</option><option value="Aventura / Sunny Isles">Aventura / Sunny Isles</option><option value="North Miami / Miami Gardens">North Miami / Miami Gardens</option><option value="Downtown / Brickell">Downtown / Brickell</option><option value="Kendall / Doral">Kendall / Doral</option></select></label>
+        </div>
+      </section>
+      <section class="match-form-section">
+        <h3>3 · Configuración</h3>
+        <p class="match-form-hint">Ajusta el nivel de los jugadores y el número de sets.</p>
+        <div class="match-form-grid">
+          <label><span>Nivel</span><select name="level"><option value="">Mi nivel</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
+          <label><span>Sets</span><select name="bestOf"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select></label>
+        </div>
+      </section>
       <button class="btn btn-primary full" type="submit">Crear partido</button>
     </form>
-    <div id="matchCreateNotice" class="muted" role="status"></div>
+    <div id="matchCreateNotice" class="match-form-notice" role="status"></div>
   </div>
 </div>
 
@@ -726,5 +745,8 @@
     </div>
   </div>
 </div>
+
+<!-- MATCH DETAIL / PROFILE SHEET — fuera de .hub-panel para que position: fixed use el viewport -->
+<div id="matchDetailView" class="match-detail" hidden></div>
 </body>
 </html>

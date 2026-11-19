@@ -18,6 +18,7 @@
     players: [],
     follows: [],
     detailId: null,
+    profileId: null,
     chatOpen: false,
     messages: [],
     expiresAt: 0,
@@ -284,7 +285,9 @@
       state.matches = Array.isArray(matches) ? matches : [];
       state.players = Array.isArray(players) ? players : [];
       state.follows = Array.isArray(follows) ? follows : [];
-      if (state.detailId) renderDetail(); else renderList();
+      if (state.profileId) openProfile(state.profileId);
+      else if (state.detailId) renderDetail();
+      else renderList();
     } catch (error) {
       if (count) count.textContent = tr(error.message || "No se pudo cargar");
     } finally {
@@ -328,6 +331,8 @@
     if (active) {
       syncAuth(true);
       startTimers();
+    } else {
+      closeDetail();
     }
   }
 
@@ -342,6 +347,7 @@
 
   function closeDetail() {
     state.detailId = null;
+    state.profileId = null;
     state.chatOpen = false;
     startTimers();
     renderList();
@@ -381,6 +387,7 @@
 
   function openCreate(playerId) {
     if (!user()) return window.openModal("loginModal");
+    closeDetail();
     fillCreateSelects();
     toggleCreateFormat();
     if (playerId) {
@@ -437,6 +444,7 @@
     if (action === "players") {
       state.tab = "players";
       state.detailId = null;
+      state.profileId = null;
       state.chatOpen = false;
       return renderList();
     }
@@ -459,7 +467,8 @@
         state.follows = following
           ? [...state.follows, { targetPlayerId: target }]
           : state.follows.filter(item => item.targetPlayerId !== target);
-        renderList();
+        if (state.profileId === target) await openProfile(target);
+        else renderList();
       } catch (error) {
         notify(error.message);
       }
@@ -469,9 +478,10 @@
   async function openProfile(playerId) {
     try {
       const profile = await request(`/api/players/${encodeURIComponent(playerId)}`);
+      state.profileId = playerId;
+      state.detailId = null;
       detailView.hidden = false;
       listView.hidden = true;
-      state.detailId = null;
       detailView.innerHTML = `
         <div class="match-detail-head">
           <div class="match-player-head">${avatar(profile)}<div><h3>${esc(profile.name)}</h3>
@@ -541,6 +551,7 @@
       button.addEventListener("click", () => {
         state.tab = button.dataset.matchTab;
         state.detailId = null;
+        state.profileId = null;
         state.chatOpen = false;
         renderList();
         startTimers();
@@ -558,7 +569,9 @@
     new MutationObserver(() => setActive(!panel.hidden)).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
     document.getElementById("authButtons")?.addEventListener("click", () => setTimeout(() => syncAuth(), 0));
     window.addEventListener("languagechange", () => {
-      if (state.detailId) renderDetail(); else renderList();
+      if (state.profileId) openProfile(state.profileId);
+      else if (state.detailId) renderDetail();
+      else renderList();
     });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && state.active && user() && !state.chatOpen) refresh();
