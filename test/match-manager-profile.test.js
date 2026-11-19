@@ -10,6 +10,7 @@ function fakeElement() {
     innerHTML: "",
     textContent: "",
     dataset: {},
+    attributes: {},
     listeners: {},
     addEventListener(type, handler) {
       (this.listeners[type] ||= []).push(handler);
@@ -22,7 +23,7 @@ function fakeElement() {
       remove() {}
     },
     querySelectorAll: () => [],
-    setAttribute() {},
+    setAttribute(name, value) { this.attributes[name] = value; },
     scrollIntoView() {},
     focus() {},
     checkValidity: () => true
@@ -68,7 +69,8 @@ test("el perfil permanece abierto y actualiza el botón al dejar de seguir", asy
     getElementById: get,
     querySelectorAll: () => [],
     addEventListener() {},
-    visibilityState: "visible"
+    visibilityState: "visible",
+    body: { classList: fakeElement().classList }
   };
   globalThis.MutationObserver = class { observe() {} };
 
@@ -127,7 +129,8 @@ test("la tarjeta alterna a dejar de seguir y envía DELETE", async () => {
     getElementById: get,
     querySelectorAll: selector => selector.includes("data-match-tab") ? [tab] : [],
     addEventListener() {},
-    visibilityState: "visible"
+    visibilityState: "visible",
+    body: { classList: fakeElement().classList }
   };
   globalThis.MutationObserver = class { observe() {} };
 
@@ -173,7 +176,8 @@ test("abrir el modal de creación cierra la hoja de perfil", async () => {
     getElementById: get,
     querySelectorAll: () => [],
     addEventListener() {},
-    visibilityState: "visible"
+    visibilityState: "visible",
+    body: { classList: fakeElement().classList }
   };
   globalThis.MutationObserver = class { observe() {} };
 
@@ -225,7 +229,8 @@ test("el desafío abre el asistente en la fecha y permite avanzar y volver", asy
       return [];
     },
     addEventListener() {},
-    visibilityState: "visible"
+    visibilityState: "visible",
+    body: { classList: fakeElement().classList }
   };
   globalThis.MutationObserver = class { observe() {} };
 
@@ -248,4 +253,48 @@ test("el desafío abre el asistente en la fecha y permite avanzar y volver", asy
   assert.equal(form.dataset.step, "2");
   get("matchCreateBack").listeners.click.forEach(handler => handler());
   assert.equal(form.dataset.step, "1");
+});
+
+test("la app móvil marca el modo abierto y al salir vuelve al ranking", async () => {
+  const elements = new Map();
+  const get = id => {
+    if (!elements.has(id)) elements.set(id, fakeElement());
+    return elements.get(id);
+  };
+  const appPanel = get("desafios");
+  appPanel.hidden = false;
+  const tabs = [];
+
+  globalThis.currentUser = { id: "u1" };
+  globalThis.setInterval = () => 0;
+  globalThis.clearInterval = () => {};
+  globalThis.window = {
+    addEventListener() {},
+    api: async () => [],
+    leagueI18n: { translate: value => value },
+    showToast() {},
+    matchMedia: () => ({ matches: true }),
+    setHubTab: tab => { appPanel.hidden = true; tabs.push(tab); }
+  };
+  globalThis.document = {
+    readyState: "complete",
+    getElementById: get,
+    querySelectorAll: () => [],
+    addEventListener() {},
+    visibilityState: "visible",
+    body: { classList: fakeElement().classList }
+  };
+  globalThis.MutationObserver = class { observe() {} };
+
+  const source = fs.readFileSync(path.join(process.cwd(), "public/matches.js"), "utf8");
+  vm.runInThisContext(source, { filename: "matches.js" });
+  await Promise.resolve();
+
+  assert.ok(document.body.classList.toggles.some(([name, force]) => name === "match-app-open" && force === true));
+  assert.equal(appPanel.attributes.role, "dialog");
+  assert.equal(appPanel.attributes["aria-modal"], "true");
+
+  window.MatchManager.closeApp();
+  assert.deepEqual(tabs, ["ranking"]);
+  assert.ok(document.body.classList.toggles.some(([name, force]) => name === "match-app-open" && force === false));
 });

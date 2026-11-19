@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>League Tennis Aventura | Liga de tenis en Miami</title>
 <link rel="icon" type="image/png" href="/league-tennis-favicon.png">
-<link rel="stylesheet" href="styles.css?v=31">
+<link rel="stylesheet" href="styles.css?v=32">
 <link rel="stylesheet" href="tournament.css?v=10">
 <script src="i18n.js?v=23" defer></script>
 <script src="score-editor.js?v=1" defer></script>
 <script src="tournament.js?v=33" defer></script>
 <script src="main.js?v=46" defer></script>
-<script src="matches.js?v=1" defer></script>
+<script src="matches.js?v=2" defer></script>
 <script src="bracket-engine.js?v=4" defer></script>
 </head>
 <body>
@@ -169,6 +169,12 @@
     </div>
 
     <div class="hub-panel" id="desafios" data-hub-panel="partner" role="tabpanel" hidden>
+    <div class="match-app-bar">
+      <button class="match-app-close" type="button" onclick="MatchManager.closeApp()" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <strong>ENCUENTRA TU PARTNER</strong>
+    </div>
     <div class="section-head match-manager-head">
       <div>
         <span class="section-kicker">UN RIVAL TE ESPERA</span>
@@ -188,11 +194,21 @@
       <button class="btn btn-primary" type="button" onclick="openModal('loginModal')">Iniciar sesión</button>
     </div>
     <div id="matchManagerBody">
-      <div class="match-tabs" role="tablist" aria-label="Gestor de partidos">
-        <button type="button" role="tab" aria-selected="true" class="is-active" data-match-tab="mine">Mis partidos</button>
-        <button type="button" role="tab" aria-selected="false" data-match-tab="open">Partidos abiertos</button>
-        <button type="button" role="tab" aria-selected="false" data-match-tab="players">Jugadores</button>
+      <div class="match-tabs match-app-nav" role="tablist" aria-label="Gestor de partidos">
+        <button type="button" role="tab" aria-selected="true" class="is-active" data-match-tab="mine">
+          <svg class="match-app-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+          <span>Mis partidos</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-match-tab="open">
+          <svg class="match-app-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+          <span>Partidos abiertos</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-match-tab="players">
+          <svg class="match-app-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 5 5"/></svg>
+          <span>Jugadores</span>
+        </button>
       </div>
+      <div class="match-app-scroll">
       <div class="match-filters" id="matchFilters">
         <label><span>Deporte</span><select id="matchSportFilter"><option value="">Todos</option><option value="tennis">Tenis</option><option value="padel">Pádel</option></select></label>
         <label><span>Nivel</span><select id="matchLevelFilter"><option value="">Todos</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
@@ -201,6 +217,7 @@
         <label><span>Orden</span><select id="matchOrderFilter"><option value="date">Más próximos</option><option value="newest">Más recientes</option></select></label>
       </div>
       <div id="matchListView" class="match-card-grid" aria-live="polite"></div>
+      </div>
     </div>
     </div>
 

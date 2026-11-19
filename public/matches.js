@@ -327,6 +327,23 @@
     if (state.chatOpen) state.chatTimer = setInterval(loadMessages, 10000);
   }
 
+  const isPhone = () => Boolean(window.matchMedia?.("(max-width: 700px)")?.matches);
+
+  function syncAppState() {
+    const open = !panel.hidden && isPhone();
+    document.body.classList.toggle("match-app-open", open);
+    panel.setAttribute("role", open ? "dialog" : "tabpanel");
+    panel.setAttribute("aria-modal", open ? "true" : "false");
+    if (open) document.querySelector?.(".match-app-close")?.focus();
+  }
+
+  function closeApp() {
+    document.body.classList.toggle("match-app-open", false);
+    window.setHubTab?.("ranking");
+    closeDetail();
+    document.querySelector?.('[data-hub-tab="partner"]')?.focus();
+  }
+
   function setActive(active) {
     if (state.active === active) return;
     state.active = active;
@@ -608,7 +625,13 @@
     document.getElementById("matchCreateBack")?.addEventListener("click", () => setCreateStep(state.createStep - 1));
     document.getElementById("matchCreateNext")?.addEventListener("click", nextCreateStep);
 
-    new MutationObserver(() => setActive(!panel.hidden)).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    new MutationObserver(() => {
+      syncAppState();
+      setActive(!panel.hidden);
+    }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && document.body.classList.contains("match-app-open") && !document.querySelector?.(".modal.open")) closeApp();
+    });
     document.getElementById("authButtons")?.addEventListener("click", () => setTimeout(() => syncAuth(), 0));
     window.addEventListener("languagechange", () => {
       if (state.profileId) openProfile(state.profileId);
@@ -619,6 +642,7 @@
       if (document.visibilityState === "visible" && state.active && user() && !state.chatOpen) refresh();
     });
 
+    syncAppState();
     setActive(!panel.hidden);
     syncAuth(true);
   }
@@ -628,7 +652,8 @@
     refresh,
     openCreate,
     setActive,
-    openDetail
+    openDetail,
+    closeApp
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });

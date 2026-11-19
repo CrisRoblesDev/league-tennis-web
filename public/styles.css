@@ -2453,6 +2453,7 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 .match-login-gate p { margin: 0 0 18px; color: #576b73; font-size: 14px; }
 .match-gate-icon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto; border-radius: 18px; background: var(--green); font-size: 24px; font-weight: 900; }
 
+.match-tabs.match-app-nav { display: none; }
 .match-tabs { display: flex; gap: 6px; margin: 22px 0 14px; padding: 5px; border: 1px solid #dfe8e3; border-radius: 16px; background: #eef3f0; overflow-x: auto; scrollbar-width: none; }
 .match-tabs::-webkit-scrollbar { display: none; }
 .match-tabs button { flex: 1 0 auto; padding: 11px 18px; border: 0; border-radius: 11px; background: transparent; color: #52636f; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
@@ -2538,6 +2539,7 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 .match-create-submit { display: block; }
 .match-create-box button { touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .match-create-box button:active:not(:disabled) { transform: scale(.98); }
+.match-app-bar, .match-app-icon { display: none; }
 
 @media (max-width: 1080px) {
   .match-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2555,6 +2557,42 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
   .match-filters label { flex: 0 0 150px; scroll-snap-align: start; }
   .match-card-grid { display: flex; gap: 14px; margin-inline: calc(var(--page-gutter, 20px) * -1); padding: 4px var(--page-gutter, 20px) 20px; overflow-x: auto; scroll-snap-type: x mandatory; }
   .match-card { flex: 0 0 min(86vw, 380px); scroll-snap-align: center; }
+
+  body.match-app-open, html:has(body.match-app-open) { overflow: hidden; }
+  body.match-app-open #desafios {
+    position: fixed; inset: 0; z-index: 1100; display: flex; flex-direction: column;
+    width: 100%; height: 100dvh; max-height: none; margin: 0; padding: 0;
+    border: 0; border-radius: 0; background: var(--cream); box-shadow: none;
+    overflow: hidden; transform: none; animation: none;
+  }
+  .match-app-bar {
+    order: 0; display: flex; align-items: center; gap: 12px; flex: 0 0 auto;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+    background: var(--navy); color: #fff;
+  }
+  .match-app-close { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255,255,255,.22); border-radius: 12px; background: rgba(255,255,255,.08); color: #fff; }
+  .match-app-close svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .match-app-bar strong { font-size: 13px; letter-spacing: .06em; }
+  #desafios .match-manager-head { order: 1; flex: 0 0 auto; margin: 0; padding: 12px 14px; border-bottom: 1px solid var(--line); background: #fff; }
+  #desafios .match-manager-head .section-kicker,
+  #desafios .match-manager-head h2,
+  #desafios .match-manager-head .section-sub { display: none; }
+  #desafios .challenge-heading-actions { width: 100%; flex-wrap: nowrap; gap: 8px; }
+  #desafios .challenge-count { flex: 1; min-width: 0; font-size: 11px; }
+  #desafios .challenge-heading-actions .btn { flex: 0 0 auto; padding: 8px 9px; font-size: 10px; }
+  #desafios .match-login-gate { order: 2; flex: 1 1 auto; overflow-y: auto; }
+  #desafios #matchManagerBody { order: 3; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  #desafios .match-app-scroll { order: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 20px; }
+  #desafios .match-app-scroll .match-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; padding: 0; overflow: visible; }
+  #desafios .match-app-scroll .match-filters label { flex-basis: auto; min-width: 0; }
+  #desafios .match-app-scroll .match-card-grid { margin-inline: 0; padding-inline: 0; }
+  #desafios .match-app-nav { order: 2; position: sticky; bottom: 0; z-index: 3; display: flex; flex: 0 0 auto; gap: 4px; margin: 0; padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); border: 0; border-top: 1px solid var(--line); border-radius: 0; background: rgba(255,255,255,.97); backdrop-filter: blur(12px); box-shadow: 0 -8px 24px rgba(16,36,58,.08); }
+  #desafios .match-app-nav button { display: grid; justify-items: center; gap: 3px; flex: 1; min-height: 52px; padding: 6px 2px; border-radius: 12px; background: transparent; color: #63757d; font-size: 10px; }
+  #desafios .match-app-nav button.is-active { background: var(--navy); color: #fff; box-shadow: none; }
+  #desafios .match-app-nav button:active { transform: scale(.96); }
+  #desafios .match-app-nav button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .match-app-icon { display: block; }
+
   .match-detail { position: fixed; inset: auto 0 0 0; transform: none; width: 100%; height: min(92dvh, 920px); max-height: none; border-radius: 24px 24px 0 0; border-bottom: 0; }
   .match-detail-head { padding: 18px 18px 14px; }
   .match-detail > :not(.match-detail-head) { margin-inline: 18px; }
