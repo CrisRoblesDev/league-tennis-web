@@ -817,15 +817,15 @@
       },
       {
         "id": "xmwms3pin2",
-        "stageId": "stage-rr",
-        "groupId": "xmw5ibchb1",
+        "stageId": "xmwmk4lh61",
+        "groupId": null,
         "a": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
         "b": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
         "date": "2026-11-19T18:54",
         "sa": null,
         "sb": null,
         "score": "",
-        "slot": null,
+        "slot": 4,
         "cardNo": 5
       },
       {
