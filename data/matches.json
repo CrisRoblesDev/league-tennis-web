@@ -20,10 +20,12 @@
       "B": []
     },
     "status": "open",
-    "pendingRequests": [],
+    "pendingRequests": [
+      "player-2097de7a-ce8e-4ba3-8645-5f7e8f52cbc0"
+    ],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-19T20:33:35.477Z",
-    "updated": "2026-11-19T20:36:06.933Z"
+    "updated": "2026-11-19T22:29:08.514Z"
   }
 ]
