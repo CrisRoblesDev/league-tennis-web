@@ -804,15 +804,15 @@
       },
       {
         "id": "xmwms2maw1",
-        "stageId": "stage-rr",
-        "groupId": "xmw5ibchb1",
+        "stageId": "xmwmk4lh61",
+        "groupId": null,
         "a": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
         "b": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
         "date": "2026-11-17T18:53",
         "sa": 2,
         "sb": 0,
         "score": "6-2, 6-4",
-        "slot": null,
+        "slot": 3,
         "cardNo": 4
       },
       {
