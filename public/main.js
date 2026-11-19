@@ -475,9 +475,10 @@ function infoTabFromHash(hash) {
 function initInfoHub() {
   if (!document.querySelector("[data-info-tab]")) return;
   const applyHash = first => {
-    const tab = infoTabFromHash(location.hash);
+    const hash = location.hash;
+    if (hash !== "#reglamento" && hash !== "#faq") return;
+    const tab = infoTabFromHash(hash);
     setInfoTab(tab);
-    if (first && !location.hash) return;
     const panel = document.querySelector(`[data-info-panel="${tab}"]`);
     const section = document.getElementById("reglamento");
     const target = tab === "rules" && section ? section : panel;
@@ -3276,19 +3277,43 @@ function closeAccountMenu() {
 
 function initNavScrollSpy() {
   const targets = [...document.querySelectorAll('#nav a[href^="#"]')]
+    .filter(link => link.getAttribute("href") !== "#main-draw")
     .map(link => ({ link, section: document.getElementById(link.getAttribute("href").slice(1)) }))
     .filter(item => item.section);
   if (!targets.length) return;
-  const observer = new IntersectionObserver(entries => {
-    const inView = entries
-      .filter(entry => entry.isIntersecting)
-      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-    if (!inView) return;
-    targets.forEach(({ link, section }) => {
-      link.classList.toggle("is-active", section === inView.target);
-    });
-  }, { rootMargin: "-25% 0px -60% 0px", threshold: [0, 0.2, 0.5, 1] });
-  targets.forEach(({ section }) => observer.observe(section));
+  let pending = false;
+  const update = () => {
+    pending = false;
+    const hash = location.hash;
+    if (hash) {
+      const href = hash === "#main-draw" || hash === "#torneo" ? "#torneo"
+        : hash === "#faq" ? "#reglamento"
+        : hash === "#libros" ? "#accesorios"
+        : hash;
+      targets.forEach(({ link }) => link.classList.toggle("is-active", link.getAttribute("href") === href));
+      return;
+    }
+    const line = 200;
+    let current;
+    let closest = Infinity;
+    for (const target of targets) {
+      const rect = target.section.getBoundingClientRect();
+      if (!rect.height) continue;
+      const distance = rect.top > line ? rect.top - line : rect.bottom < line ? line - rect.bottom : 0;
+      if (distance <= closest) {
+        closest = distance;
+        current = target;
+      }
+    }
+    targets.forEach(({ link }) => link.classList.toggle("is-active", link === current?.link));
+  };
+  window.addEventListener("scroll", () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(update);
+  }, { passive: true });
+  window.addEventListener("hashchange", update);
+  update();
 }
 
 function closeNavMenu() {

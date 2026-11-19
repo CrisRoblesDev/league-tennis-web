@@ -20,6 +20,47 @@ test("la sección visible marca su enlace en el navbar", () => {
   assert.match(main, /initNavScrollSpy\(\);/);
 });
 
+test("el resaltado del navbar sigue la sección visible, incluido Main Draw", () => {
+  const start = main.indexOf("function initNavScrollSpy(");
+  const end = main.indexOf("function closeNavMenu(", start);
+  const makeSection = (top, bottom) => ({ getBoundingClientRect: () => ({ top, bottom, height: bottom - top }) });
+  const torneo = makeSection(-144, 188);
+  const ranking = makeSection(350, 1000);
+  const reglamento = makeSection(2000, 3000);
+  const makeLink = href => {
+    let active = false;
+    return {
+      getAttribute: () => href,
+      classList: { toggle: (name, on) => { active = on; } },
+      get isActive() { return active; }
+    };
+  };
+  const links = [makeLink("#torneo"), makeLink("#main-draw"), makeLink("#ranking"), makeLink("#reglamento")];
+  const listeners = {};
+  const location = { hash: "" };
+  const window = { innerHeight: 720, addEventListener: (name, callback) => { listeners[name] = callback; } };
+  const document = {
+    querySelectorAll: () => links,
+    getElementById: id => ({ torneo, ranking, reglamento })[id] || null
+  };
+  new Function("document", "window", "location", "requestAnimationFrame", `${main.slice(start, end)} return initNavScrollSpy;`)(document, window, location, callback => callback())();
+
+  assert.equal(typeof listeners.scroll, "function");
+  assert.deepEqual(links.map(link => link.isActive), [true, false, false, false]);
+
+  torneo.getBoundingClientRect = () => ({ top: -350, bottom: -50, height: 300 });
+  ranking.getBoundingClientRect = () => ({ top: 186, bottom: 1000, height: 814 });
+  listeners.scroll();
+  assert.deepEqual(links.map(link => link.isActive), [false, false, true, false]);
+
+  location.hash = "#main-draw";
+  listeners.hashchange();
+  assert.deepEqual(links.map(link => link.isActive), [true, false, false, false]);
+  location.hash = "#faq";
+  listeners.hashchange();
+  assert.deepEqual(links.map(link => link.isActive), [false, false, false, true]);
+});
+
 test("el navbar de escritorio muestra solo los iconos y despliega la etiqueta al pasar el cursor", () => {
   assert.doesNotMatch(
     css,

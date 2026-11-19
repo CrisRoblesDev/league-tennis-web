@@ -92,3 +92,31 @@ test("#reglamento muestra el encabezado de la sección, no solo el panel", () =>
   assert.match(body, /getElementById\("reglamento"\)/);
   assert.match(css, /\.info-section \{ scroll-margin-top:/);
 });
+
+test("initInfoHub no secuestra los hashes de otras secciones", () => {
+  const start = js.indexOf("function moveInfoGlider()");
+  const end = js.indexOf("function initScrollReveal(", start);
+  const scrolled = [];
+  const target = { scrollIntoView: () => scrolled.push("scroll") };
+  const document = {
+    readyState: "complete",
+    querySelector(selector) {
+      if (selector === "[data-info-tab]") return {};
+      if (selector.startsWith("[data-info-panel")) return target;
+      return null;
+    },
+    getElementById(id) { return id === "reglamento" ? target : null; },
+    querySelectorAll() { return []; }
+  };
+  const listeners = {};
+  const window = { addEventListener: (name, callback) => { listeners[name] = callback; } };
+  const location = { hash: "#torneo" };
+  const initInfoHub = new Function("document", "window", "location", "requestAnimationFrame", `${js.slice(start, end)} return initInfoHub;`)(document, window, location, callback => callback());
+
+  initInfoHub();
+  assert.deepEqual(scrolled, [], "un hash de otra sección no debe desplazar a Reglamento");
+
+  location.hash = "#reglamento";
+  listeners.hashchange();
+  assert.deepEqual(scrolled, ["scroll"], "#reglamento sí debe desplazar a la sección");
+});

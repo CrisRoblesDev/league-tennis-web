@@ -34,3 +34,8 @@ test("el menú muestra Accesorios y ya no Ropa", () => {
   assert.match(nav, /<span>ACCESORIOS<\/span>/, "el menú debe ofrecer Accesorios");
 });
 
+test("el enlace Tienda del pie apunta a la tienda, no a un ancla inexistente", () => {
+  assert.doesNotMatch(html, /href="#tienda"/);
+  assert.match(html, /<a href="\/tienda">Tienda<\/a>/);
+});
+
