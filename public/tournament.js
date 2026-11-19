@@ -1535,7 +1535,7 @@
     });
 
     async function load() {
-      app.innerHTML = '<div class="card p-6"><p class="muted">Cargando torneos…</p></div>';
+      app.innerHTML = `<div class="card p-6"><div class="loader-tennis" role="status" aria-live="polite"><span class="court"><span class="ball"></span></span><span>Cargando torneos…</span></div></div>`;
       try {
         const response = await fetch("/api/tournaments", { credentials: "include" });
         const data = await response.json().catch(() => ({}));

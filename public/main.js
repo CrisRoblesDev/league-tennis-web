@@ -2920,7 +2920,7 @@ async function loadProfileMatches() {
   const container = document.getElementById("profileMatchesList");
   if (!container || !currentUser) return;
   const player = players.find(p => p && p.userId === currentUser.id);
-  container.innerHTML = '<p class="empty-note">Cargando partidos…</p>';
+  container.innerHTML = '<div class="loader-tennis" role="status" aria-live="polite"><span class="court"><span class="ball"></span></span><span>Cargando partidos…</span></div>';
   try {
     const [legacyResult, referenceResult] = await Promise.allSettled([
       api("/api/tournament"),
@@ -2988,7 +2988,7 @@ async function loadProfileMatches() {
 async function loadProfilePendingResults() {
   const container = document.getElementById("profilePendingList");
   if (!container || !currentUser) return;
-  container.innerHTML = '<p class="empty-note">Cargando resultados pendientes…</p>';
+  container.innerHTML = '<div class="loader-tennis" role="status" aria-live="polite"><span class="court"><span class="ball"></span></span><span>Cargando resultados pendientes…</span></div>';
   try {
     const results = await api("/api/results");
     const pending = results.filter(r =>
