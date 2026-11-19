@@ -41,6 +41,9 @@ export async function onRequestPost({ request, env }) {
   if (!TIME.test(body.startTime || "") || (body.endTime && !TIME.test(body.endTime))) {
     return jsonResponse({ error: "Horario inválido" }, 400);
   }
+  if (body.endTime && body.endTime <= body.startTime) {
+    return jsonResponse({ error: "La hora de fin debe ser posterior al inicio" }, 400);
+  }
   if (body.bestOf !== undefined && ![1, 3, 5].includes(body.bestOf)) {
     return jsonResponse({ error: "Configuración inválida" }, 400);
   }
@@ -77,6 +80,7 @@ export async function onRequestPost({ request, env }) {
     court: text(body.court, 80),
     zone: text(body.zone, 80) || creator.zone || "",
     level: text(body.level, 10) || creator.level || "",
+    notes: text(body.notes, 200),
     bestOf: body.bestOf || 3,
     cardColor: COLOR.test(body.cardColor || "") ? body.cardColor : "#d8f3dc",
     slots: {

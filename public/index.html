@@ -209,12 +209,12 @@
         </button>
       </div>
       <div class="match-app-scroll">
-      <div class="match-filters" id="matchFilters">
-        <label><span>Deporte</span><select id="matchSportFilter"><option value="">Todos</option><option value="tennis">Tenis</option><option value="padel">Pádel</option></select></label>
-        <label><span>Nivel</span><select id="matchLevelFilter"><option value="">Todos</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
-        <label><span>Zona</span><select id="matchZoneFilter"><option value="">Todas</option><option value="Aventura / Sunny Isles">Aventura / Sunny Isles</option><option value="North Miami / Miami Gardens">North Miami / Miami Gardens</option><option value="Downtown / Brickell">Downtown / Brickell</option><option value="Kendall / Doral">Kendall / Doral</option></select></label>
-        <label><span>Fecha</span><input type="date" id="matchDateFilter"></label>
-        <label><span>Orden</span><select id="matchOrderFilter"><option value="date">Más próximos</option><option value="newest">Más recientes</option></select></label>
+      <div class="match-filter-bar" id="matchFilterBar">
+        <button class="match-filter-toggle" type="button" onclick="MatchManager.openFilters()" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          <span>Filtros</span>
+          <em id="matchFilterSummary">Todos</em>
+        </button>
       </div>
       <div id="matchListView" class="match-card-grid" aria-live="polite"></div>
       </div>
@@ -632,6 +632,26 @@
   </div>
 </div>
 
+<!-- MATCH FILTERS MODAL -->
+<div class="modal" id="matchFilterModal">
+  <div class="modal-box match-filter-box">
+    <div class="modal-head">
+      <div><h2>Filtrar partidos</h2><p class="match-modal-intro">Ajusta nivel, zona, fecha u orden. El resultado se aplica al instante.</p></div>
+      <button class="close" onclick="closeModal('matchFilterModal')" aria-label="Cerrar">×</button>
+    </div>
+    <div class="match-filters" id="matchFilters">
+      <label><span>Nivel</span><select id="matchLevelFilter"><option value="">Todos</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
+      <label><span>Zona</span><input id="matchZoneFilter" list="matchZoneList" placeholder="Todas las zonas" autocomplete="off"><datalist id="matchZoneList"></datalist></label>
+      <label><span>Fecha</span><input type="date" id="matchDateFilter"></label>
+      <label><span>Orden</span><select id="matchOrderFilter"><option value="date">Más próximos</option><option value="newest">Más recientes</option></select></label>
+    </div>
+    <div class="match-filter-actions">
+      <button class="btn btn-secondary" type="button" onclick="MatchManager.resetFilters()">Limpiar filtros</button>
+      <button class="btn btn-primary" type="button" onclick="closeModal('matchFilterModal')">Ver partidos</button>
+    </div>
+  </div>
+</div>
+
 <!-- MATCH MANAGER CREATE MODAL -->
 <div class="modal" id="matchCreateModal">
   <div class="modal-box match-create-box">
@@ -648,31 +668,33 @@
     <form id="matchCreateForm" class="match-create-form" novalidate>
       <section class="match-form-section is-active">
         <h3>1 · Formato y jugadores</h3>
-        <p class="match-form-hint">Elige individual o dobles. Si dejas el rival abierto, cualquier jugador podrá aceptar el desafío.</p>
+        <p class="match-form-hint">En dobles puedes jugar sin compañero fijo. Si dejas un puesto abierto, cualquier jugador podrá pedir la plaza.</p>
         <div class="match-form-grid">
           <label><span>Formato</span><select name="format" id="matchCreateFormat"><option value="singles">Individual</option><option value="doubles">Dobles</option></select></label>
           <label class="match-color-field"><span>Color de la tarjeta</span><input type="color" name="cardColor" value="#d8f3dc"></label>
-          <label class="full" id="matchTeammateLabel" hidden><span>Compañero</span><select id="matchCreateTeammate" name="teammatePlayerId"></select></label>
+          <label class="full" id="matchTeammateLabel" hidden><span>Compañero</span><select id="matchCreateTeammate" name="teammatePlayerId"><option value="">Abierto a cualquier jugador</option></select></label>
           <label class="full"><span>Rival</span><select id="matchCreateOpponent" name="opponentPlayerId"><option value="">Abierto a cualquier jugador</option></select></label>
-          <label class="full" id="matchOpponent2Label" hidden><span>Segundo rival</span><select id="matchCreateOpponent2" name="opponent2PlayerId"><option value="">Sin definir</option></select></label>
+          <label class="full" id="matchOpponent2Label" hidden><span>Segundo rival</span><select id="matchCreateOpponent2" name="opponent2PlayerId"><option value="">Abierto a cualquier jugador</option></select></label>
         </div>
       </section>
       <section class="match-form-section">
         <h3>2 · Fecha y lugar</h3>
-        <p class="match-form-hint">La conversación del grupo se cierra automáticamente cuatro días después del partido.</p>
+        <p class="match-form-hint">Basta con la hora de inicio; añade la de fin si quieres reservar la cancha. El chat del grupo se cierra cinco días después de que el partido quede finalizado.</p>
         <div class="match-form-grid">
           <label><span>Fecha</span><input type="date" name="date" required></label>
-          <label><span>Horario</span><div class="match-time-pair"><input type="time" name="startTime" aria-label="Hora de inicio" required><input type="time" name="endTime" aria-label="Hora de fin"></div></label>
+          <label><span>Inicio</span><input type="time" name="startTime" required></label>
+          <label><span>Fin (opcional)</span><input type="time" name="endTime"></label>
           <label><span>Cancha</span><input name="court" maxlength="80" placeholder="Ej. Cancha 1"></label>
-          <label><span>Zona</span><select name="zone"><option value="">Mi zona</option><option value="Aventura / Sunny Isles">Aventura / Sunny Isles</option><option value="North Miami / Miami Gardens">North Miami / Miami Gardens</option><option value="Downtown / Brickell">Downtown / Brickell</option><option value="Kendall / Doral">Kendall / Doral</option></select></label>
+          <label><span>Zona</span><input name="zone" list="matchZoneList" maxlength="80" placeholder="Mi zona" autocomplete="off"></label>
         </div>
       </section>
       <section class="match-form-section">
         <h3>3 · Configuración</h3>
-        <p class="match-form-hint">Ajusta el nivel de los jugadores y el número de sets.</p>
+        <p class="match-form-hint">Ajusta el nivel, el número de sets y lo que el grupo debe saber antes de jugar.</p>
         <div class="match-form-grid">
           <label><span>Nivel</span><select name="level"><option value="">Mi nivel</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
           <label><span>Sets</span><select name="bestOf"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select></label>
+          <label class="full"><span>Notas para el grupo</span><textarea name="notes" maxlength="200" rows="2" placeholder="Ej. Lleva pelotas nuevas, se juega en pista dura"></textarea></label>
         </div>
       </section>
       <div class="match-create-nav">

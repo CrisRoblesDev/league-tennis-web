@@ -3,6 +3,7 @@ import { gRead, gWrite, requireAuth, jsonResponse } from "../../../_helpers.js";
 const DAY = 24 * 60 * 60 * 1000;
 
 function chatDeadline(match) {
+  if (!["completed", "cancelled"].includes(match.status)) return Number.POSITIVE_INFINITY;
   const base = /^\d{4}-\d{2}-\d{2}$/.test(match.date || "")
     ? Date.parse(`${match.date}T00:00:00Z`)
     : Date.parse(match.created || "");

@@ -258,6 +258,93 @@ test("el chat expira cuatro días después del día siguiente al partido", async
   });
 });
 
+test("el chat sigue abierto mientras el partido no haya finalizado", async () => {
+  const { files, githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  await seedMatch(files, {
+    id: "m-open",
+    creatorUserId: "u1",
+    creatorPlayerId: "p1",
+    slots: { A: ["p1"], B: ["p2"] },
+    date: "2026-10-01",
+    status: "open"
+  });
+  const { onRequestGet, onRequestPost } = await import("../functions/api/matches/[id]/messages.js");
+  await withFetch(githubFetch, async () => {
+    const read = await onRequestGet({
+      request: request("https://league.example/api/matches/m-open/messages", "GET", cookie),
+      env,
+      params: { id: "m-open" }
+    });
+    assert.equal(read.status, 200);
+    assert.equal((await read.json()).expiresAt, null);
+
+    const write = await onRequestPost({
+      request: request("https://league.example/api/matches/m-open/messages", "POST", cookie, { text: "Hola" }),
+      env,
+      params: { id: "m-open" }
+    });
+    assert.equal(write.status, 200);
+    assert.equal((await write.json()).text, "Hola");
+  });
+});
+
+test("crear partido rechaza una hora de fin anterior al inicio", async () => {
+  const { githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  const { onRequestPost } = await import("../functions/api/matches/index.js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPost({
+      request: request("https://league.example/api/matches", "POST", cookie, {
+        format: "singles",
+        date: "2026-11-20",
+        startTime: "18:00",
+        endTime: "17:00"
+      }),
+      env
+    });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).error, "La hora de fin debe ser posterior al inicio");
+  });
+});
+
+test("crear partido acepta solo la hora de inicio", async () => {
+  const { githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  const { onRequestPost } = await import("../functions/api/matches/index.js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPost({
+      request: request("https://league.example/api/matches", "POST", cookie, {
+        format: "singles",
+        date: "2026-11-20",
+        startTime: "18:00"
+      }),
+      env
+    });
+    assert.equal(response.status, 200);
+    assert.equal((await response.json()).endTime, "");
+  });
+});
+
+test("el perfil devuelve la posición del ranking y los seguidores", async () => {
+  const { files, githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  files.set("follows.json", encode([{ followerUserId: "u1", targetPlayerId: "p2" }]));
+  const { onRequestGet } = await import("../functions/api/players/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestGet({
+      request: request("https://league.example/api/players/p2", "GET", cookie),
+      env,
+      params: { id: "p2" }
+    });
+    const profile = await response.json();
+    assert.equal(profile.ranking, 2);
+    assert.equal(profile.points, 2);
+    assert.equal(profile.followers, 1);
+    assert.equal(profile.following, true);
+  });
+});
+
 test("seguir y dejar de seguir a un jugador persiste en follows.json", async () => {
   const { files, githubFetch } = createStore();
   const cookie = await cookieFor("u1");

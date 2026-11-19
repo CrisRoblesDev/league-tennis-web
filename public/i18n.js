@@ -281,6 +281,7 @@
       "Deporte": "Sport",
       "Nivel": "Level",
       "Zona": "Zone",
+      "Filtros": "Filters",
       "Orden": "Sort",
       "Todos": "All",
       "Todas": "All",
@@ -302,6 +303,23 @@
       "Abierto a cualquier jugador": "Open to any player",
       "Sin definir": "Not set",
       "Crear partido": "Create match",
+      "Filtrar partidos": "Filter matches",
+      "Ajusta nivel, zona, fecha u orden. El resultado se aplica al instante.": "Adjust level, area, date or sort. The result applies instantly.",
+      "Todas las zonas": "All areas",
+      "Limpiar filtros": "Clear filters",
+      "Ver partidos": "View matches",
+      "Define a quién retas, cuándo se juega y cómo se verá la tarjeta. Podrás ajustar todo después desde el partido.": "Decide who you challenge, when it is played and how the card will look. You can adjust everything later from the match.",
+      "1 · Formato y jugadores": "1 · Format and players",
+      "En dobles puedes jugar sin compañero fijo. Si dejas un puesto abierto, cualquier jugador podrá pedir la plaza.": "In doubles you can play without a fixed teammate. Leave a spot open and any player can request it.",
+      "2 · Fecha y lugar": "2 · Date and place",
+      "Basta con la hora de inicio; añade la de fin si quieres reservar la cancha. El chat del grupo se cierra cinco días después de que el partido quede finalizado.": "The start time is enough; add the end time if you want to book a court. The group chat closes five days after the match is finalized.",
+      "3 · Configuración": "3 · Settings",
+      "Ajusta el nivel, el número de sets y lo que el grupo debe saber antes de jugar.": "Set the level, number of sets and what the group should know before playing.",
+      "Notas para el grupo": "Notes for the group",
+      "Mi nivel": "My level",
+      "Mi zona": "My area",
+      "Ej. Cancha 1": "e.g. Court 1",
+      "Ej. Lleva pelotas nuevas, se juega en pista dura": "e.g. Bring new balls, hard court",
       "Ver detalle": "View details",
       "Chat": "Chat",
       "Configurar": "Manage",
@@ -338,6 +356,11 @@
       "Desafiar": "Challenge",
       "Seguir": "Follow",
       "Dejar de seguir": "Unfollow",
+      "Seguidores": "Followers",
+      "Siguiendo": "Following",
+      "País": "Country",
+      "Solicitud enviada": "Request sent",
+      "Fin (opcional)": "End (optional)",
       "Perfil": "Profile",
       "Puntos": "Points",
       "Partidos": "Matches",
@@ -870,7 +893,12 @@
     if (coordinatedCounts && locale === "ru") return `${coordinatedCounts[1]} ${russianCountWord(Number(coordinatedCounts[1]), "матч согласован", "матча согласованы", "матчей согласовано")}`;
     if (coordinatedCounts && locale === "he") return `${coordinatedCounts[1]} משחקים תואמו`;
     const countLabel = source.match(/^(\d+) (jugadores|partidos)$/);
-    if (countLabel && locale === "en") return `${countLabel[1]} ${countLabel[2] === "jugadores" ? "players" : "matches"}`;
+    if (countLabel && locale === "en") {
+      const noun = countLabel[2] === "jugadores" ? "player" : "match";
+      return `${countLabel[1]} ${noun}${Number(countLabel[1]) === 1 ? "" : "s"}`;
+    }
+    const activeCount = source.match(/^(\d+) activos$/);
+    if (activeCount && locale === "en") return `${activeCount[1]} active`;
     const chatCountdown = source.match(/^El chat cierra en (\d+) (día|días)\.$/);
     if (chatCountdown && locale === "en") return `Chat closes in ${chatCountdown[1]} ${chatCountdown[2] === "día" ? "day" : "days"}.`;
     return source;

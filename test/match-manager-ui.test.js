@@ -73,6 +73,55 @@ test("la app móvil ocupa la pantalla y fija la barra inferior", () => {
   assert.match(mobile, /\.match-app-nav\s*\{[^}]*env\(safe-area-inset-bottom/);
 });
 
+test("los filtros viven en un solo modal y ya no existe el de deporte", () => {
+  const html = read("index.html");
+  const modal = html.slice(html.indexOf('id="matchFilterModal"'), html.indexOf('id="matchCreateModal"'));
+  const panel = html.slice(html.indexOf('id="desafios"'), html.indexOf('data-hub-panel="store"'));
+  assert.match(panel, /MatchManager\.openFilters\(\)/);
+  assert.match(panel, /id="matchFilterSummary"/);
+  assert.doesNotMatch(panel, /matchSportFilter/);
+  assert.match(modal, /class="match-filters"/);
+  assert.match(modal, /id="matchLevelFilter"/);
+  assert.match(modal, /id="matchZoneFilter"[^>]*list="matchZoneList"/);
+  assert.match(modal, /id="matchDateFilter"/);
+  assert.match(modal, /id="matchOrderFilter"/);
+  assert.match(modal, /MatchManager\.resetFilters\(\)/);
+  assert.doesNotMatch(html, /matchSportFilter/);
+});
+
+test("el modal de filtros se presenta como hoja inferior en móvil", () => {
+  const css = read("styles.css");
+  const manager = css.slice(css.indexOf("/* ===== MATCH MANAGER ===== */"));
+  const mobile = manager.slice(manager.indexOf("@media (max-width: 700px)"));
+  assert.match(manager, /\.match-filter-toggle\s*\{/);
+  assert.match(manager, /\.match-filter-box\s*\{/);
+  assert.match(manager, /\.match-filter-actions\s*\{/);
+  assert.match(mobile, /\.modal:has\(\.match-filter-box\)\s*\{[^}]*align-items:\s*flex-end/);
+  assert.match(mobile, /\.match-filter-box\s*\{[^}]*border-radius:\s*22px 22px 0 0/);
+});
+
+test("crear partido permite jugar sin compañero y con zona escrita a mano", () => {
+  const html = read("index.html");
+  const modal = html.slice(html.indexOf('id="matchCreateModal"'), html.indexOf('id="profileEditModal"'));
+  assert.equal([...modal.matchAll(/value="">Abierto a cualquier jugador/g)].length, 3);
+  assert.match(modal, /id="matchCreateTeammate"/);
+  assert.match(modal, /name="zone"[^>]*list="matchZoneList"/);
+  assert.match(html, /<datalist id="matchZoneList">/);
+  assert.match(modal, /name="startTime"/);
+  assert.match(modal, /name="endTime"/);
+  assert.match(modal, /name="notes"/);
+});
+
+test("las pestañas del gestor también se ven en escritorio", () => {
+  const css = read("styles.css");
+  const manager = css.slice(css.indexOf("/* ===== MATCH MANAGER ===== */"));
+  const desktop = manager.slice(0, manager.indexOf("@media (max-width: 1080px)"));
+  const mobile = manager.slice(manager.indexOf("@media (max-width: 700px)"));
+  assert.doesNotMatch(desktop, /\.match-tabs\.match-app-nav\s*\{\s*display:\s*none/);
+  assert.match(desktop, /\.match-tabs\s*\{[^}]*display:\s*flex/);
+  assert.match(mobile, /\.match-app-nav\s*\{[^}]*display:\s*flex/);
+});
+
 test("el botón de escritorio no flota sobre los campos del formulario", () => {
   const css = read("styles.css");
   const manager = css.slice(css.indexOf("/* ===== MATCH MANAGER ===== */"));

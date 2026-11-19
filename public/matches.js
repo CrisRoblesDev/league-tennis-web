@@ -71,24 +71,62 @@
     return names.length ? names.join(" / ") : tr("Por definir");
   }
 
+  function timeRange(match) {
+    return match.endTime ? `${match.startTime || ""} – ${match.endTime}` : (match.startTime || "");
+  }
+
+  function filterValues() {
+    return {
+      level: document.getElementById("matchLevelFilter")?.value || "",
+      zone: (document.getElementById("matchZoneFilter")?.value || "").trim().toLowerCase(),
+      date: document.getElementById("matchDateFilter")?.value || "",
+      order: document.getElementById("matchOrderFilter")?.value || "date"
+    };
+  }
+
   function filteredMatches() {
-    const sport = document.getElementById("matchSportFilter")?.value || "";
-    const level = document.getElementById("matchLevelFilter")?.value || "";
-    const zone = document.getElementById("matchZoneFilter")?.value || "";
-    const date = document.getElementById("matchDateFilter")?.value || "";
-    const order = document.getElementById("matchOrderFilter")?.value || "date";
+    const filters = filterValues();
     let items = state.matches;
     if (state.tab === "mine") items = items.filter(isMine);
     if (state.tab === "open") items = items.filter(match => match.status === "open");
     items = items.filter(match =>
-      (!sport || match.sport === sport) &&
-      (!level || match.level === level) &&
-      (!zone || match.zone === zone) &&
-      (!date || match.date === date)
+      (!filters.level || match.level === filters.level) &&
+      (!filters.zone || String(match.zone || "").toLowerCase().includes(filters.zone)) &&
+      (!filters.date || match.date === filters.date)
     );
-    return [...items].sort((a, b) => order === "newest"
+    return [...items].sort((a, b) => filters.order === "newest"
       ? String(b.created || "").localeCompare(String(a.created || ""))
       : String(a.date || "").localeCompare(String(b.date || "")));
+  }
+
+  function renderFilterSummary() {
+    const filters = filterValues();
+    const active = [filters.level, filters.zone && tr("Zona"), filters.date].filter(Boolean).length;
+    const summary = document.getElementById("matchFilterSummary");
+    if (summary) summary.textContent = active ? tr(`${active} activos`) : tr("Todos");
+    const zoneList = document.getElementById("matchZoneList");
+    if (zoneList) {
+      const zones = [...new Set([
+        ...state.matches.map(match => match.zone),
+        ...state.players.map(player => player.zone)
+      ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
+      zoneList.innerHTML = zones.map(zone => `<option value="${esc(zone)}"></option>`).join("");
+    }
+  }
+
+  function openFilters() {
+    renderFilterSummary();
+    window.openModal("matchFilterModal");
+  }
+
+  function resetFilters() {
+    ["matchLevelFilter", "matchZoneFilter", "matchDateFilter"].forEach(id => {
+      const field = document.getElementById(id);
+      if (field) field.value = "";
+    });
+    const order = document.getElementById("matchOrderFilter");
+    if (order) order.value = "date";
+    renderList();
   }
 
   function matchCard(match) {
@@ -103,9 +141,10 @@
       <article class="match-card" style="--card-color:${esc(match.cardColor || "#d8f3dc")}">
         <div class="match-card-top">
           <span class="match-status" data-status="${esc(match.status)}">${tr(status)}</span>
+          ${pending.includes(me?.id) && match.status === "open" ? `<span class="match-status" data-status="pending">${tr("Solicitud enviada")}</span>` : ""}
           <span class="match-meta"><span>${tr(match.format === "doubles" ? "Dobles" : "Individual")}</span></span>
         </div>
-        <h3>${esc(date)} · ${esc(match.startTime || "")}</h3>
+        <h3>${esc(date)} · ${esc(timeRange(match))}</h3>
         <div class="match-meta">
           <span>${esc(match.court || tr("Cancha por definir"))}</span>
           <span>${esc(match.zone || tr("Zona libre"))}</span>
@@ -157,7 +196,9 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-selected", active ? "true" : "false");
     });
-    document.getElementById("matchFilters").hidden = state.tab === "players";
+    const filterBar = document.getElementById("matchFilterBar");
+    if (filterBar) filterBar.hidden = state.tab === "players";
+    renderFilterSummary();
     const items = state.tab === "players"
       ? state.players.filter(player => player.userId !== user()?.id)
       : filteredMatches();
@@ -207,8 +248,9 @@
       <div class="match-detail-head">
         <div>
           <span class="match-status" data-status="${esc(match.status)}">${tr(statusLabels[match.status] || match.status)}</span>
-          <h3>${esc(match.date || tr("Sin fecha"))} · ${esc(match.startTime || "")}</h3>
+          <h3>${esc(match.date || tr("Sin fecha"))} · ${esc(timeRange(match))}</h3>
           <p class="section-sub">${esc(match.court || "")} · ${esc(match.zone || "")} · ${tr("Mejor de")} ${esc(match.bestOf || 3)}</p>
+          ${match.notes ? `<p class="match-notes">${esc(match.notes)}</p>` : ""}
         </div>
         <button class="btn btn-secondary" type="button" data-match-action="back">${tr("Volver")}</button>
       </div>
@@ -233,12 +275,13 @@
             <h4>${tr("Fecha y configuración")}</h4>
             <form data-match-form="proposeDate">
               <label><span>${tr("Nueva fecha")}</span><input type="date" name="date" value="${esc(match.date || "")}" required></label>
-              <label><span>${tr("Nueva hora")}</span><input type="time" name="startTime" value="${esc(match.startTime || "")}" required></label>
+              <label><span>${tr("Inicio")}</span><input type="time" name="startTime" value="${esc(match.startTime || "")}" required></label>
+              <label><span>${tr("Fin (opcional)")}</span><input type="time" name="endTime" value="${esc(match.endTime || "")}"></label>
               <button class="btn btn-primary" type="submit">${tr("Proponer horario")}</button>
             </form>
             ${(match.dateProposals || []).filter(item => item.status === "pending").map(item => `
               <div class="match-card-actions">
-                <span class="match-meta"><span>${esc(item.date)} ${esc(item.startTime)}</span></span>
+                <span class="match-meta"><span>${esc(item.date)} ${esc(timeRange(item))}</span></span>
                 ${isCreator ? `<button class="btn btn-primary" type="button" data-match-action="acceptDate" data-proposal="${esc(item.id)}">${tr("Aceptar fecha")}</button>` : ""}
               </div>`).join("")}
           </div>
@@ -373,10 +416,11 @@
     renderList();
   }
 
-  async function patch(action, extra = {}) {
-    if (!state.detailId) return;
+  async function patch(action, extra = {}, id) {
+    const target = id || state.detailId;
+    if (!target) return;
     try {
-      const match = await request(`/api/matches/${encodeURIComponent(state.detailId)}`, {
+      const match = await request(`/api/matches/${encodeURIComponent(target)}`, {
         method: "PATCH",
         body: JSON.stringify({ action, ...extra })
       });
@@ -390,13 +434,13 @@
   }
 
   function fillCreateSelects() {
-    const options = playerOptions();
+    const options = `<option value="">${tr("Abierto a cualquier jugador")}</option>${playerOptions()}`;
     const teammate = document.getElementById("matchCreateTeammate");
     const opponent = document.getElementById("matchCreateOpponent");
     const opponent2 = document.getElementById("matchCreateOpponent2");
-    if (teammate) teammate.innerHTML = options;
-    if (opponent) opponent.innerHTML = `<option value="">${tr("Abierto a cualquier jugador")}</option>${options}`;
-    if (opponent2) opponent2.innerHTML = `<option value="">${tr("Sin definir")}</option>${options}`;
+    [teammate, opponent, opponent2].forEach(select => {
+      if (select) select.innerHTML = options;
+    });
   }
 
   function toggleCreateFormat() {
@@ -459,8 +503,13 @@
     }
     const values = Object.fromEntries(new FormData(form).entries());
     const doubles = values.format === "doubles";
+    if (values.endTime && values.endTime <= values.startTime) {
+      const notice = document.getElementById("matchCreateNotice");
+      if (notice) notice.textContent = tr("La hora de fin debe ser posterior al inicio.");
+      setCreateStep(1);
+      return;
+    }
     const payload = {
-      sport: "tennis",
       format: values.format,
       date: values.date,
       startTime: values.startTime,
@@ -468,6 +517,7 @@
       court: values.court,
       zone: values.zone,
       level: values.level,
+      notes: values.notes,
       bestOf: Number(values.bestOf),
       cardColor: values.cardColor,
       opponentPlayerId: values.opponentPlayerId || undefined,
@@ -504,8 +554,8 @@
       state.chatOpen = false;
       return renderList();
     }
-    if (action === "accept") return patch("acceptJoin");
-    if (action === "join") return patch("join");
+    if (action === "accept") return patch("acceptJoin", {}, id);
+    if (action === "join") return patch("join", {}, id);
     if (action === "acceptPlayer") return patch("acceptJoin", { playerId: button.dataset.player });
     if (action === "rejectPlayer") return patch("rejectJoin", { playerId: button.dataset.player });
     if (action === "acceptDate") return patch("acceptDate", { proposalId: button.dataset.proposal });
@@ -538,16 +588,20 @@
       state.detailId = null;
       detailView.hidden = false;
       listView.hidden = true;
+      const type = profile.category === "dobles_mixtos" ? "Dobles mixtos" : (profile.category === "dobles" ? "Dobles" : "Individual");
       detailView.innerHTML = `
         <div class="match-detail-head">
           <div class="match-player-head">${avatar(profile)}<div><h3>${esc(profile.name)}</h3>
-          <p>${esc(profile.category || "singles")} · ${esc(profile.level || "-")} · ${esc(profile.zone || "-")}</p></div></div>
+          <p>${tr(type)} · ${esc(profile.level || "-")} · ${esc(profile.zone || "-")}</p></div></div>
           <button class="btn btn-secondary" type="button" data-match-action="back">${tr("Volver")}</button>
         </div>
         <div class="match-player-stats">
-          <span>${esc(profile.points || 0)} ${tr("Puntos")}</span>
-          <span>${esc(profile.matches || 0)} ${tr("Partidos")}</span>
-          <span>${esc(profile.country || "-")}</span>
+          <span><b>${profile.ranking ? `#${esc(profile.ranking)}` : "—"}</b>${tr("Ranking")}</span>
+          <span><b>${esc(profile.points || 0)}</b>${tr("Puntos")}</span>
+          <span><b>${esc(profile.matches || 0)}</b>${tr("Partidos")}</span>
+          <span><b>${esc(profile.followers || 0)}</b>${tr("Seguidores")}</span>
+          <span><b>${esc(profile.followingCount || 0)}</b>${tr("Siguiendo")}</span>
+          <span><b>${esc(profile.country || "—")}</b>${tr("País")}</span>
         </div>
         <p class="section-sub">${esc(profile.bio || "")}</p>
         <div class="match-player-actions">
@@ -613,8 +667,8 @@
         startTimers();
       });
     });
-    ["matchSportFilter", "matchLevelFilter", "matchZoneFilter", "matchDateFilter", "matchOrderFilter"].forEach(id => {
-      document.getElementById(id)?.addEventListener("change", renderList);
+    ["matchLevelFilter", "matchZoneFilter", "matchDateFilter", "matchOrderFilter"].forEach(id => {
+      document.getElementById(id)?.addEventListener("input", renderList);
     });
     listView.addEventListener("click", handleAction);
     detailView.addEventListener("click", handleAction);
@@ -651,6 +705,8 @@
     init,
     refresh,
     openCreate,
+    openFilters,
+    resetFilters,
     setActive,
     openDetail,
     closeApp

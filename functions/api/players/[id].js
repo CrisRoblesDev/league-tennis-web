@@ -1,14 +1,27 @@
-import { gRead, gWrite, requireAuth, jsonResponse, MATCH_CATEGORIES, MODALITIES } from "../../_helpers.js";
+import { gRead, gWrite, requireAuth, jsonResponse, buildRanking, MATCH_CATEGORIES, MODALITIES } from "../../_helpers.js";
 
 export async function onRequestGet({ request, env, params }) {
   const userId = await requireAuth(request, env);
   if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
-  const [players, follows] = await Promise.all([gRead(env, "players"), gRead(env, "follows")]);
+  const [players, follows, results, tournaments] = await Promise.all([
+    gRead(env, "players"),
+    gRead(env, "follows"),
+    gRead(env, "challenges"),
+    gRead(env, "tournaments")
+  ]);
   const player = players.find(item => item && item.id === params.id);
   if (!player) return jsonResponse({ error: "Jugador no encontrado" }, 404);
+  const ranked = buildRanking(players, results, tournaments);
+  const position = ranked.findIndex(item => item.id === player.id);
+  const entry = ranked[position] || player;
   return jsonResponse({
     ...player,
-    following: follows.some(item => item && item.followerUserId === userId && item.targetPlayerId === player.id)
+    points: entry.points,
+    matches: entry.matches,
+    ranking: position >= 0 ? position + 1 : null,
+    following: follows.some(item => item && item.followerUserId === userId && item.targetPlayerId === player.id),
+    followers: follows.filter(item => item && item.targetPlayerId === player.id).length,
+    followingCount: follows.filter(item => item && item.followerUserId === player.userId).length
   });
 }
 
