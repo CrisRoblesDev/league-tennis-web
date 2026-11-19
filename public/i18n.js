@@ -382,6 +382,18 @@
       "Partido creado.": "Match created.",
       "No se pudo cargar": "Could not load",
       "Chat no disponible": "Chat unavailable",
+      "Abrir chat": "Open chat",
+      "Cerrar chat": "Close chat",
+      "Salir del partido": "Leave match",
+      "¿Salir de este partido? Tu plaza quedará libre.": "Leave this match? Your spot will be freed.",
+      "Has salido del partido.": "You left the match.",
+      "Quitar jugador": "Remove player",
+      "Quita a un jugador con la × de cada equipo. El creador del partido no se puede quitar.": "Remove a player with the × on each team. The match creator can't be removed.",
+      "No puedes quitar al creador del partido": "You can't remove the match creator",
+      "Como creador, cancela el partido": "As the creator, cancel the match instead",
+      "Este partido ya finalizó": "This match has already ended",
+      "No perteneces a este partido": "You are not part of this match",
+      "Jugador no encontrado en el partido": "Player not found in this match",
       "Dobles mixtos": "Mixed doubles"
     },
     ruExtra: {

@@ -142,6 +142,7 @@ async function login(e) {
     closeNavMenu();
     syncProfileHead();
     updateAuthUI();
+    window.dispatchEvent(new CustomEvent("authchange"));
     promptPhoneIfNeeded();
     await loadPlayers();
     if (window.TournamentApp && window.TournamentApp.reload) {
@@ -180,6 +181,7 @@ async function register(e) {
     closeNavMenu();
     syncProfileHead();
     updateAuthUI();
+    window.dispatchEvent(new CustomEvent("authchange"));
     promptPhoneIfNeeded();
     await loadPlayers();
     if (window.TournamentApp && window.TournamentApp.reload) {

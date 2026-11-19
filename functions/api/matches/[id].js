@@ -9,6 +9,10 @@ function isParticipant(match, playerId) {
   return Object.values(match.slots || {}).some(slot => slot.includes(playerId));
 }
 
+function participantCount(match) {
+  return Object.values(match.slots || {}).reduce((total, slot) => total + (Array.isArray(slot) ? slot.length : 0), 0);
+}
+
 export async function onRequestGet({ request, env, params }) {
   const userId = await requireAuth(request, env);
   if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
@@ -87,17 +91,29 @@ export async function onRequestPatch({ request, env, params }) {
     match.endTime = proposal.endTime;
     proposal.status = "accepted";
     match.status = "scheduled";
-  } else if (body.action === "replacePlayer") {
+  } else if (body.action === "removePlayer") {
     if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
-    if (!["A", "B"].includes(body.slot) || !match.slots[body.slot]?.includes(body.fromPlayerId)) {
-      return jsonResponse({ error: "Jugador no encontrado en el partido" }, 400);
+    const target = typeof body.playerId === "string" ? body.playerId : "";
+    const slot = ["A", "B"].find(key => (match.slots?.[key] || []).includes(target));
+    if (!slot) return jsonResponse({ error: "Jugador no encontrado en el partido" }, 400);
+    const creatorPlayer = players.find(item => item.userId === match.creatorUserId);
+    if (creatorPlayer && creatorPlayer.id === target) {
+      return jsonResponse({ error: "No puedes quitar al creador del partido" }, 400);
     }
-    if (!players.some(item => item.id === body.toPlayerId)) {
-      return jsonResponse({ error: "Jugador inválido" }, 400);
+    match.slots[slot] = match.slots[slot].filter(id => id !== target);
+    match.pendingRequests = (match.pendingRequests || []).filter(id => id !== target);
+    if (participantCount(match) < 2) match.status = "open";
+  } else if (body.action === "leave") {
+    if (!isParticipant(match, player.id)) return jsonResponse({ error: "No perteneces a este partido" }, 403);
+    if (creator) return jsonResponse({ error: "Como creador, cancela el partido" }, 403);
+    if (match.status === "completed" || match.status === "cancelled") {
+      return jsonResponse({ error: "Este partido ya finalizó" }, 409);
     }
-    match.slots[body.slot] = match.slots[body.slot].map(id =>
-      id === body.fromPlayerId ? body.toPlayerId : id
-    );
+    match.slots = Object.fromEntries(Object.entries(match.slots || {}).map(([key, ids]) =>
+      [key, (Array.isArray(ids) ? ids : []).filter(id => id !== player.id)]
+    ));
+    match.pendingRequests = (match.pendingRequests || []).filter(id => id !== player.id);
+    if (participantCount(match) < 2) match.status = "open";
   } else if (body.action === "setColor") {
     if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
     if (!COLOR.test(body.cardColor || "")) return jsonResponse({ error: "Color inválido" }, 400);

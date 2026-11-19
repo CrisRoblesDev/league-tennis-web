@@ -149,7 +149,7 @@ test("crear dobles con compañero y dos rivales llena ambos equipos", async () =
   });
 });
 
-test("reprogramar y reemplazar jugadores actualiza el partido persistido", async () => {
+test("reprogramar y quitar jugadores actualiza el partido persistido", async () => {
   const { files, githubFetch } = createStore();
   const cookieU1 = await cookieFor("u1");
   const cookieU2 = await cookieFor("u2");
@@ -211,22 +211,65 @@ test("reprogramar y reemplazar jugadores actualiza el partido persistido", async
     assert.equal(rescheduled.date, "2026-11-21");
     assert.equal(rescheduled.startTime, "19:00");
 
-    const replaced = await onRequestPatch({
+    const removed = await onRequestPatch({
       request: request("https://league.example/api/matches/m1", "PATCH", cookieU1, {
-        action: "replacePlayer",
-        slot: "B",
-        fromPlayerId: "p2",
-        toPlayerId: "p3"
+        action: "removePlayer",
+        playerId: "p2"
       }),
       env,
       params: { id: "m1" }
     });
-    assert.equal(replaced.status, 200);
-    assert.deepEqual((await replaced.json()).slots.B, ["p3"]);
+    assert.equal(removed.status, 200);
+    const afterRemove = await removed.json();
+    assert.deepEqual(afterRemove.slots.B, []);
+    assert.equal(afterRemove.status, "open");
 
     const stored = JSON.parse(atob(files.get("matches.json")));
     assert.equal(stored[0].date, "2026-11-21");
-    assert.deepEqual(stored[0].slots.B, ["p3"]);
+    assert.deepEqual(stored[0].slots.B, []);
+  });
+});
+
+test("un jugador puede salir del partido aceptado, pero no el creador", async () => {
+  const { files, githubFetch } = createStore();
+  const cookieU1 = await cookieFor("u1");
+  const cookieU2 = await cookieFor("u2");
+  await seedMatch(files, {
+    id: "m2",
+    creatorUserId: "u1",
+    creatorPlayerId: "p1",
+    sport: "tennis",
+    format: "singles",
+    date: "2026-11-20",
+    startTime: "18:00",
+    court: "Cancha 1",
+    zone: "Aventura / Sunny Isles",
+    level: "4.0",
+    bestOf: 3,
+    slots: { A: ["p1"], B: ["p2"] },
+    status: "scheduled",
+    pendingRequests: [],
+    dateProposals: [],
+    created: new Date().toISOString()
+  });
+  const { onRequestPatch } = await import("../functions/api/matches/[id].js");
+  await withFetch(githubFetch, async () => {
+    const creatorLeaves = await onRequestPatch({
+      request: request("https://league.example/api/matches/m2", "PATCH", cookieU1, { action: "leave" }),
+      env,
+      params: { id: "m2" }
+    });
+    assert.equal(creatorLeaves.status, 403);
+
+    const playerLeaves = await onRequestPatch({
+      request: request("https://league.example/api/matches/m2", "PATCH", cookieU2, { action: "leave" }),
+      env,
+      params: { id: "m2" }
+    });
+    assert.equal(playerLeaves.status, 200);
+    const left = await playerLeaves.json();
+    assert.deepEqual(left.slots.B, []);
+    assert.equal(left.status, "open");
   });
 });
 
