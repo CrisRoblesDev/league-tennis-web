@@ -37,9 +37,9 @@
     "zone": "Aventura / Sunny Isles",
     "role": "member",
     "created": "2026-11-03T02:50:34.509Z",
-    "membershipActive": false,
+    "membershipActive": true,
     "temporary": true,
-    "nationality": "Argentina"
+    "nationality": null
   },
   {
     "id": "user-56b60b3d-8236-46d5-aaa2-542d5ca0586b",
