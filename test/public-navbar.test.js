@@ -20,7 +20,7 @@ test("la sección visible marca su enlace en el navbar", () => {
   assert.match(main, /initNavScrollSpy\(\);/);
 });
 
-test("las etiquetas del navbar se ven en pantallas de portátil", () => {
+test("el navbar de escritorio muestra solo los iconos y despliega la etiqueta al pasar el cursor", () => {
   assert.doesNotMatch(
     css,
     /@media \(max-width: 1680px\) \{[\s\S]*?\.nav a span \{ display: none; \}/,
@@ -28,8 +28,36 @@ test("las etiquetas del navbar se ven en pantallas de portátil", () => {
   );
   assert.match(
     css,
-    /@media \(max-width: 1279px\) and \(min-width: 641px\) \{\s*\.nav a \{[^}]*\}\s*\.nav a span \{ display: none; \}/,
-    "las etiquetas solo pueden ocultarse en la franja estrecha, con iconos visibles"
+    /@media \(min-width: 1081px\) \{[\s\S]*?\.nav a > span \{\s*max-width: 0;[\s\S]*?opacity: 0;/,
+    "las etiquetas deben empezar plegadas en escritorio, dejando solo los iconos"
+  );
+  assert.match(
+    css,
+    /\.nav-group:focus-within > a > span \{ max-width: 13em; opacity: 1; \}/,
+    "la etiqueta debe desplegarse al pasar el cursor o al enfocar el enlace"
+  );
+  assert.doesNotMatch(
+    css,
+    /@media \(max-width: 1279px\) and \(min-width: 641px\)/,
+    "ya no debe existir la franja que ocultaba etiquetas y desactivaba el submenú"
+  );
+});
+
+test("el submenú de Campeonatos se abre pegado al enlace en escritorio", () => {
+  assert.match(
+    css,
+    /\.nav-sub \{ position: absolute; top: 100%; left: 0;/,
+    "el submenú debe tocar el enlace para que el cursor no pierda el hover"
+  );
+  assert.match(
+    css,
+    /\.nav-group:hover \.nav-sub,\s*\n\s*\.nav-group:focus-within \.nav-sub \{ display: block; \}/,
+    "el submenú debe abrirse con hover y con foco de teclado"
+  );
+  assert.doesNotMatch(
+    css,
+    /\.nav \{ display: flex;[^}]*overflow-x: auto;/,
+    "el navbar no debe recortar sus desplegables"
   );
 });
 

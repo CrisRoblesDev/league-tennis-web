@@ -2817,7 +2817,10 @@ function closeAdminDynamicEditModal() {
 function openProfileEditModal() {
   if (!currentUser) return;
   const form = document.getElementById("profileEditForm");
-  if (!form) return;
+  if (!form) {
+    window.location.href = "/?perfil=1";
+    return;
+  }
   form.elements.namedItem("name").value = currentUser.name || "";
   form.elements.namedItem("email").value = currentUser.email || "";
   form.elements.namedItem("phone").value = currentUser.phone || "";
@@ -3399,6 +3402,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   loadRanking();
   if (new URLSearchParams(window.location.search).get("admin") === "login") {
     openModal("loginModal");
+  }
+  if (new URLSearchParams(window.location.search).get("perfil") === "1" && currentUser) {
+    openProfileEditModal();
   }
   } catch (error) {
     console.error("Error inicializando la aplicación:", error);
