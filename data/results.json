@@ -88,5 +88,50 @@
     "created": "2026-11-18T19:05:44.945Z",
     "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
     "moderatedAt": "2026-11-18T19:05:52.897Z"
+  },
+  {
+    "id": "result-f643e079-f377-451e-940c-7c9ba2266645",
+    "winnerId": "player-a223eaf3-c486-4b42-a07d-126e387352b9",
+    "loserId": "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
+    "category": "singles",
+    "tournamentId": "tournament-womens-35-2026",
+    "matchId": "xmwmk56ln3",
+    "score": "6-0, 6-1",
+    "playedAt": "2026-11-18",
+    "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "status": "confirmed",
+    "created": "2026-11-18T22:50:25.824Z",
+    "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "moderatedAt": "2026-11-18T22:50:33.439Z"
+  },
+  {
+    "id": "result-9b1a3d0a-a344-43bc-9cc1-e77252bb0ef9",
+    "winnerId": "player-701d5943-166d-4204-973e-13b8c225e963",
+    "loserId": "player-c5754a9b-a317-4369-af64-ee5b44757471",
+    "category": "singles",
+    "tournamentId": "tournament-womens-35-2026",
+    "matchId": "xmwmk5i8r4",
+    "score": "6-7, 6-1, 6-0",
+    "playedAt": "2026-11-12",
+    "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "status": "confirmed",
+    "created": "2026-11-18T22:52:30.911Z",
+    "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "moderatedAt": "2026-11-18T22:52:37.599Z"
+  },
+  {
+    "id": "result-1f88756c-5bee-414f-9a09-505460cbbe56",
+    "winnerId": "player-76298acf-664b-4115-a7ab-b07211d56106",
+    "loserId": "player-2097de7a-ce8e-4ba3-8645-5f7e8f52cbc0",
+    "category": "singles",
+    "tournamentId": "tournament-womens-35-2026",
+    "matchId": "xmwmk4x382",
+    "score": "6-0, 6-3",
+    "playedAt": "2026-11-10",
+    "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "status": "confirmed",
+    "created": "2026-11-18T22:54:53.323Z",
+    "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "moderatedAt": "2026-11-18T22:55:00.520Z"
   }
 ]

@@ -10,7 +10,7 @@
     "created": "2026-11-01T23:50:42.382Z",
     "membershipActive": false,
     "phone": "+56933465843",
-    "nationality": "Chile",
+    "nationality": "España",
     "photo": "/api/uploads/1794481660716-profile-user-7cfcae98-6a75-48d8-ae41-7846da06ca38.jpg",
     "country": "Chile"
   },
@@ -37,7 +37,7 @@
     "zone": "Aventura / Sunny Isles",
     "role": "member",
     "created": "2026-11-03T02:50:34.509Z",
-    "membershipActive": false,
+    "membershipActive": true,
     "temporary": true,
     "nationality": null
   },
@@ -318,7 +318,7 @@
     "name": "Simome matamalla",
     "email": "simonefranco2007@gmail.com",
     "password": "pbkdf2$100000$JYxqj4J6BM1ARnfNopEonw$JeVE3JF3-yktFExfVfRUN6UaG_j-W1tgk6tMp9YvtGo",
-    "level": "3.5",
+    "level": "3.0",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
     "created": "2026-11-04T16:28:24.429Z",
@@ -425,11 +425,24 @@
     "email": "nicolegi2001@hotmail.com",
     "password": "pbkdf2$100000$KtGOR8OLLivOgnD4iuNIvQ$kl5_5XaYGB2vxc86_6SkwWLkt6bJG_H-yvehl5Vlfec",
     "phone": "+13059272221",
-    "level": "4.0",
+    "level": "3.5",
     "zone": "Aventura / Sunny Isles",
     "nationality": "Argentina",
-    "role": "user",
+    "role": "member",
     "created": "2026-11-18T20:17:59.029Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-d6d3fbc3-d7bc-4beb-b120-5e75e9999ca6",
+    "name": "Jana",
+    "email": "spesjana@gmail.com",
+    "password": "pbkdf2$100000$Qv1NUsO_9n_zfCbTCeCOFg$cKspDVVgJoRxK1sqesI13okHVySeHlmSKNmkNdYUWp0",
+    "phone": "+1 (617) 955-3584",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": null,
+    "role": "member",
+    "created": "2026-11-18T23:02:31.970Z",
+    "membershipActive": true
   }
 ]
