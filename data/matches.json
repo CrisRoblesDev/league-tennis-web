@@ -90,5 +90,33 @@
     "result": null,
     "created": "2026-11-20T03:21:00.574Z",
     "updated": "2026-11-20T03:22:06.448Z"
+  },
+  {
+    "id": "match-d12d2bce-7ba9-43a5-8b19-d9a171b9a2f9",
+    "creatorUserId": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
+    "creatorPlayerId": "player-99183ac7-a450-456a-a359-6f32efb90402",
+    "sport": "tennis",
+    "format": "doubles",
+    "date": "2026-11-16",
+    "startTime": "06:35",
+    "endTime": "07:35",
+    "court": "2",
+    "zone": "Hallandale",
+    "level": "3.5",
+    "notes": "Ok",
+    "bestOf": 3,
+    "cardColor": "#00ff00",
+    "slots": {
+      "A": [
+        "player-99183ac7-a450-456a-a359-6f32efb90402"
+      ],
+      "B": []
+    },
+    "status": "open",
+    "pendingRequests": [],
+    "dateProposals": [],
+    "result": null,
+    "created": "2026-11-20T03:37:09.107Z",
+    "updated": "2026-11-20T03:37:09.107Z"
   }
 ]
