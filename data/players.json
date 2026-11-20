@@ -138,7 +138,13 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 11
+    "manualPoints": 11,
+    "country": "Brasil",
+    "bio": null,
+    "cardColor": "#0000ff",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b",
