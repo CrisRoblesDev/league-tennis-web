@@ -8,5 +8,15 @@
     "photo": null,
     "text": "Hola",
     "created": "2026-11-20T03:10:37.933Z"
+  },
+  {
+    "id": "message-f657cb15-f4cc-4c00-aef1-050d1c0c4867",
+    "matchId": "match-c628cc53-e568-40c7-aa8f-ade909a9bc4a",
+    "userId": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
+    "playerId": "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
+    "name": "Simome matamalla",
+    "photo": null,
+    "text": "Quiero jugar",
+    "created": "2026-11-20T03:11:48.098Z"
   }
 ]
