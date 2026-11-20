@@ -1,6 +1,6 @@
 [
   {
-    "id": "match-25cc2170-7aef-47ab-84bf-10ddae0ebfa2",
+    "id": "match-e01638e4-6baf-4e3c-a68c-e704f2365e49",
     "creatorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
     "creatorPlayerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
     "sport": "tennis",
@@ -24,7 +24,7 @@
     "pendingRequests": [],
     "dateProposals": [],
     "result": null,
-    "created": "2026-11-20T02:56:15.237Z",
-    "updated": "2026-11-20T02:56:15.237Z"
+    "created": "2026-11-20T02:56:15.934Z",
+    "updated": "2026-11-20T02:56:15.934Z"
   }
 ]
