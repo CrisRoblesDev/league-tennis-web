@@ -252,7 +252,13 @@
     "manualPoints": 17,
     "category": "singles",
     "gender": "hombres",
-    "created": "2026-11-11T20:51:22.744Z"
+    "created": "2026-11-11T20:51:22.744Z",
+    "country": "Rusia",
+    "bio": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-4361b4ac-9912-4ad7-a404-c80839d29d20",
