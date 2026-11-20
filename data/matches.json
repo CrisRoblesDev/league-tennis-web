@@ -30,37 +30,6 @@
     "updated": "2026-11-20T03:00:13.209Z"
   },
   {
-    "id": "match-c628cc53-e568-40c7-aa8f-ade909a9bc4a",
-    "creatorUserId": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
-    "creatorPlayerId": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
-    "sport": "tennis",
-    "format": "doubles",
-    "date": "2026-11-26",
-    "startTime": "06:00",
-    "endTime": "07:00",
-    "court": "5",
-    "zone": "Aventura / Sunny Isles",
-    "level": "3.5",
-    "notes": "",
-    "bestOf": 3,
-    "cardColor": "#ff00ff",
-    "slots": {
-      "A": [
-        "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
-        "player-ce03213f-4c11-44ad-bf02-d13ccac959d0"
-      ],
-      "B": [
-        "player-99183ac7-a450-456a-a359-6f32efb90402"
-      ]
-    },
-    "status": "scheduled",
-    "pendingRequests": [],
-    "dateProposals": [],
-    "result": null,
-    "created": "2026-11-20T03:00:59.453Z",
-    "updated": "2026-11-20T11:58:01.875Z"
-  },
-  {
     "id": "match-e414d9ef-9c47-44c3-87c5-16bbb30b931e",
     "creatorUserId": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
     "creatorPlayerId": "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
