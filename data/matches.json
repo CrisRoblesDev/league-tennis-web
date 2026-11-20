@@ -21,7 +21,7 @@
         "player-2097de7a-ce8e-4ba3-8645-5f7e8f52cbc0"
       ]
     },
-    "status": "completed",
+    "status": "cancelled",
     "pendingRequests": [],
     "dateProposals": [],
     "result": {
@@ -29,6 +29,6 @@
       "reportedBy": "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
     },
     "created": "2026-11-19T20:33:35.477Z",
-    "updated": "2026-11-19T23:33:02.261Z"
+    "updated": "2026-11-20T00:52:47.661Z"
   }
 ]
