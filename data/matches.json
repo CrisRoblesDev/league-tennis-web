@@ -47,16 +47,16 @@
     "bestOf": 3,
     "cardColor": "#d8f3dc",
     "slots": {
-      "A": [
+      "A": [],
+      "B": [
         "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
-      ],
-      "B": []
+      ]
     },
     "status": "open",
     "pendingRequests": [],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-20T00:54:00.612Z",
-    "updated": "2026-11-20T00:54:00.612Z"
+    "updated": "2026-11-20T00:54:07.934Z"
   }
 ]
