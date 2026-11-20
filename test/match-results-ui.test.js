@@ -19,7 +19,8 @@ function fakeElement() {
     },
     contains() { return true; },
     classList: {
-      toggle() {},
+      toggles: [],
+      toggle(name, on) { this.toggles.push([name, on]); },
       add() {},
       remove() {}
     },
@@ -59,6 +60,16 @@ function setup({ players = [], matches = [], results = [], profile = null } = {}
     leagueI18n: { translate: value => value, locale: "es" },
     showToast() {},
     openModal() {},
+    closeModal() {},
+    confirm: () => true,
+    TennisScore: {
+      createEditor: () => ({
+        setNames() {},
+        setSets() {},
+        score: () => "6-4, 6-2",
+        validate: () => ({ ok: true, winnerIndex: 0 })
+      })
+    },
     matchMedia: () => ({ matches: false })
   };
   globalThis.document = {
@@ -185,4 +196,130 @@ test("el perfil de jugador muestra el Historial de desafíos con control desliza
     target: { closest: () => ({ dataset: { matchAction: "historyNext" } }) }
   }));
   assert.ok(track.scrollLeft > 0);
+});
+
+test("el creador elimina su desafío con confirmación", async () => {
+  const players = [
+    { id: "p1", userId: "u1", name: "Yo" },
+    { id: "p2", userId: "u2", name: "Ana" }
+  ];
+  const matches = [{ id: "m1", creatorUserId: "u1", status: "scheduled", slots: { A: ["p1"], B: ["p2"] } }];
+  const { get, calls } = setup({ players, matches });
+  await flush();
+  window.MatchManager.openDetail("m1");
+  const detailView = get("matchDetailView");
+  assert.match(detailView.innerHTML, /data-match-action="delete"/);
+
+  detailView.listeners.click.forEach(handler => handler({
+    target: { closest: () => ({ dataset: { matchAction: "delete" } }) }
+  }));
+  await flush();
+
+  const call = calls.find(item => item.method === "DELETE");
+  assert.ok(call, "Debe enviar DELETE /api/matches/:id");
+  assert.equal(call.endpoint, "/api/matches/m1");
+});
+
+test("Registrar resultado abre el formulario de desafíos y envía el marcador al partido", async () => {
+  const players = [
+    { id: "p1", userId: "u1", name: "Yo" },
+    { id: "p2", userId: "u2", name: "Ana" }
+  ];
+  const matches = [{ id: "m1", creatorUserId: "u1", status: "scheduled", slots: { A: ["p1"], B: ["p2"] } }];
+  const { get, calls } = setup({ players, matches });
+  await flush();
+
+  window.MatchManager.openResultForm();
+  const form = get("challengeResultForm");
+  assert.match(form.innerHTML, /Yo/);
+  assert.match(form.innerHTML, /Ana/);
+  assert.match(form.innerHTML, /challengeResultScoreEditor/);
+
+  form.elements = { namedItem: name => ({ value: name === "matchId" ? "m1" : "" }) };
+  form.listeners.submit.forEach(handler => handler({ preventDefault() {}, target: form }));
+  await flush();
+
+  const call = calls.find(item => item.method === "PATCH" && item.body?.action === "reportResult");
+  assert.ok(call, "Debe enviar reportResult al partido elegido");
+  assert.equal(call.endpoint, "/api/matches/m1");
+  assert.equal(call.body.score, "6-4, 6-2");
+});
+
+test("Jugadores usa su propio carrusel y muestra el estilo guardado del perfil", async () => {
+  const players = [{
+    id: "p2", userId: "u2", name: "Ana", category: "singles",
+    cardColor: "#123456", avatarBorder: "#ff0000", nameColor: "#00ff00",
+    bio: "Juego al fondo", courts: ["Cancha 1"]
+  }];
+  const { get, playersTab } = setup({ players });
+  await flush();
+  playersTab.listeners.click.forEach(handler => handler());
+
+  const listView = get("matchListView");
+  assert.ok(listView.classList.toggles.some(([name, on]) => name === "is-players" && on));
+  assert.match(listView.innerHTML, /--profile-card-color:#123456/);
+  assert.match(listView.innerHTML, /--profile-avatar-border:#ff0000/);
+  assert.match(listView.innerHTML, /--profile-name-color:#00ff00/);
+  assert.match(listView.innerHTML, /Juego al fondo/);
+  assert.match(listView.innerHTML, /Cancha 1/);
+});
+
+test("el editor de estilo está junto a Filtros y guarda la personalización del jugador", async () => {
+  const own = {
+    id: "p1", userId: "u1", name: "Yo",
+    cardColor: "#111111", avatarBorder: "#222222", nameColor: "#333333",
+    bio: "Mi bio", courts: ["Cancha 1"], country: "Argentina"
+  };
+  const { get, calls } = setup({ players: [own], profile: own });
+  await flush();
+  window.MatchManager.openStyleForm();
+  await flush();
+
+  const form = get("playerStyleForm");
+  ["cardColor", "avatarBorder", "nameColor", "bio", "courts", "country"].forEach(name => {
+    assert.match(form.innerHTML, new RegExp(`name="${name}"`));
+  });
+  assert.match(form.innerHTML, /list="styleCountryList"/);
+
+  const values = {
+    cardColor: "#123456", avatarBorder: "#ff0000", nameColor: "#00ff00",
+    bio: "Juego al fondo", courts: "Cancha 1, Cancha 2", country: "Argentina"
+  };
+  form.elements = { namedItem: name => ({ value: values[name] || "" }) };
+  form.listeners.submit.forEach(handler => handler({ preventDefault() {}, target: form }));
+  await flush();
+
+  const call = calls.find(item => item.method === "PATCH" && item.endpoint === "/api/players/p1");
+  assert.ok(call, "Debe guardar el estilo en el perfil del jugador");
+  assert.equal(call.body.cardColor, "#123456");
+  assert.equal(call.body.avatarBorder, "#ff0000");
+  assert.equal(call.body.nameColor, "#00ff00");
+  assert.equal(call.body.bio, "Juego al fondo");
+  assert.equal(call.body.courts, "Cancha 1, Cancha 2");
+  assert.equal(call.body.country, "Argentina");
+
+  const html = fs.readFileSync(path.join(process.cwd(), "public/index.html"), "utf8");
+  assert.match(html, /id="matchFilterBar"[\s\S]{0,1200}MatchManager\.openStyleForm\(\)/);
+});
+
+test("el perfil de jugador muestra su estilo y bandera", async () => {
+  const profile = {
+    id: "p2", userId: "u2", name: "Ana", category: "singles",
+    cardColor: "#123456", avatarBorder: "#ff0000", nameColor: "#00ff00",
+    bio: "Juego al fondo", courts: ["Cancha 1"], country: "Argentina"
+  };
+  const { get, playersTab } = setup({ players: [profile], profile });
+  await flush();
+  playersTab.listeners.click.forEach(handler => handler());
+  get("matchListView").listeners.click.forEach(handler => handler({
+    target: { closest: () => ({ dataset: { matchAction: "profile", id: "p2" } }) }
+  }));
+  await flush();
+
+  const detailView = get("matchDetailView");
+  assert.match(detailView.innerHTML, /--profile-card-color:#123456/);
+  assert.match(detailView.innerHTML, /--profile-avatar-border:#ff0000/);
+  assert.match(detailView.innerHTML, /Juego al fondo/);
+  assert.match(detailView.innerHTML, /Cancha 1/);
+  assert.match(detailView.innerHTML, /Argentina/);
 });

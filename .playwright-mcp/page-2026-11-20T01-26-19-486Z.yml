@@ -1,0 +1,264 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - link "League Tennis Aventura" [ref=e3] [cursor=pointer]:
+      - /url: /
+      - img "Logo League Tennis Aventura" [ref=e4]
+      - generic [ref=e5]:
+        - generic [ref=e6]: LEAGUE TENNIS AVENTURA
+        - generic [ref=e7]: MIAMI · LIGA DE TENIS
+    - navigation "Secciones" [ref=e8]:
+      - link "Campeonatos" [ref=e10] [cursor=pointer]:
+        - /url: "#torneo"
+        - generic: CAMPEONATOS
+      - link "Encuentra tu partner" [ref=e15] [cursor=pointer]:
+        - /url: "#desafios"
+        - generic: ENCUENTRA TU PARTNER
+      - link "Reglamento" [ref=e18] [cursor=pointer]:
+        - /url: "#reglamento"
+        - generic: REGLAMENTO
+      - link "Accesorios" [ref=e21] [cursor=pointer]:
+        - /url: "#accesorios"
+        - generic: ACCESORIOS
+      - link "Libros" [ref=e24] [cursor=pointer]:
+        - /url: "#libros"
+        - generic: LIBROS
+      - link "Membresía" [ref=e27] [cursor=pointer]:
+        - /url: "#membresia"
+        - generic: MEMBRESÍA
+    - generic [ref=e30]:
+      - generic [ref=e31]:
+        - generic [ref=e32]: Idioma
+        - combobox "Idioma" [ref=e33] [cursor=pointer]:
+          - option "Español" [selected]
+          - option "English"
+          - option "Русский"
+          - option "עברית"
+      - generic [ref=e34]:
+        - button "Iniciar sesión" [ref=e35] [cursor=pointer]
+        - button "Registrarse" [ref=e36] [cursor=pointer]
+  - generic [ref=e37]:
+    - generic [ref=e38]:
+      - text: Miami, Florida · Liga de tenis
+      - heading "Tu próximo partido empieza aquí." [level=1] [ref=e39]: Tu próximo partidoempieza aquí.
+      - paragraph [ref=e40]: Compite en Miami. Encuentra torneos por nivel, sigue tu posición en el ranking y juega con una comunidad que ama el tenis.
+      - generic [ref=e41]:
+        - button "Únete a la liga" [ref=e42] [cursor=pointer]
+        - button "Explorar campeonatos" [ref=e43] [cursor=pointer]
+      - generic [ref=e44]:
+        - generic [ref=e45]: 01 Compite
+        - generic [ref=e46]: 02 Sube en el ranking
+        - generic [ref=e47]: 03 Encuentra tu comunidad
+    - generic [ref=e48]:
+      - generic [ref=e49]: PRÓXIMO EN LA LIGA
+      - heading "Sin campeonatos disponibles" [level=3] [ref=e50]
+      - generic [ref=e51]: Próximamente
+      - paragraph [ref=e52]: Consulta los campeonatos disponibles en la liga.
+      - button "Ver campeonato" [ref=e53] [cursor=pointer]
+  - main [ref=e54]:
+    - region "Explorar la liga" [ref=e55]:
+      - link "01 Campeonatos Main Draw y calendario ↗" [ref=e56] [cursor=pointer]:
+        - /url: "#torneo"
+        - generic [ref=e57]: "01"
+        - generic [ref=e58]:
+          - generic [ref=e59]: Campeonatos
+          - generic [ref=e60]: Main Draw y calendario
+        - generic [ref=e61]: ↗
+      - link "02 Ranking Jugadores y puntos ↗" [ref=e62] [cursor=pointer]:
+        - /url: "#ranking"
+        - generic [ref=e63]: "02"
+        - generic [ref=e64]:
+          - generic [ref=e65]: Ranking
+          - generic [ref=e66]: Jugadores y puntos
+        - generic [ref=e67]: ↗
+      - link "03 Tienda oficial Accesorios y libros ↗" [ref=e68] [cursor=pointer]:
+        - /url: /tienda
+        - generic [ref=e69]: "03"
+        - generic [ref=e70]:
+          - generic [ref=e71]: Tienda oficial
+          - generic [ref=e72]: Accesorios y libros
+        - generic [ref=e73]: ↗
+    - generic [ref=e74]:
+      - generic [ref=e75]:
+        - generic [ref=e76]:
+          - generic [ref=e77]: JUEGA POR ALGO
+          - heading "Campeonatos" [level=2] [ref=e78]
+          - paragraph [ref=e79]: Consulta torneos, jugadores inscritos, rondas y marcadores publicados.
+        - generic [ref=e80]:
+          - link "Main Draw →" [ref=e81] [cursor=pointer]:
+            - /url: "#main-draw"
+          - link "Ranking →" [ref=e82] [cursor=pointer]:
+            - /url: "#ranking"
+          - link "¿Sin torneo? Encuentra un desafío →" [ref=e83] [cursor=pointer]:
+            - /url: "#desafios"
+      - status [ref=e89]:
+        - generic [ref=e92]: Cargando torneos…
+    - generic [ref=e93]:
+      - tablist "Explorar la liga" [ref=e94]:
+        - tab "Ranking" [selected] [ref=e95] [cursor=pointer]
+        - tab "Encuentra tu partner" [ref=e99] [cursor=pointer]
+        - tab "Accesorios y libros" [ref=e103] [cursor=pointer]
+      - tabpanel [ref=e107]:
+        - generic [ref=e108]:
+          - generic [ref=e109]:
+            - generic [ref=e110]: SUBE EN LA ESCALERILLA
+            - heading "Ranking" [level=2] [ref=e111]
+            - paragraph [ref=e112]: Cada partido confirmado cuenta. Encuentra tu posición y el próximo objetivo.
+          - generic [ref=e113]:
+            - combobox "Filtrar ranking" [ref=e114] [cursor=pointer]:
+              - option "Ranking general" [selected]
+            - group "Vista del ranking" [ref=e115]:
+              - button "Lista" [ref=e116] [cursor=pointer]
+              - button "3D" [ref=e117] [cursor=pointer]
+        - tablist "Modalidad del ranking" [ref=e118]:
+          - button "Hombres" [ref=e119] [cursor=pointer]
+          - button "Mujeres" [ref=e120] [cursor=pointer]
+        - generic [ref=e121]:
+          - combobox [ref=e122]:
+            - option "Todos los niveles" [selected]
+            - option "2.5"
+            - option "3.0"
+            - option "3.5"
+            - option "4.0"
+            - option "4.5"
+            - option "5.0"
+          - combobox [ref=e123]:
+            - option "Todas las categorías" [selected]
+            - option "Singles"
+            - option "Dobles"
+            - option "Dobles Mixtos"
+          - combobox [ref=e124]:
+            - option "Todas las zonas" [selected]
+            - option "Aventura / Sunny Isles"
+            - option "North Miami / Miami Gardens"
+            - option "Downtown / Brickell"
+            - option "Kendall / Doral"
+          - textbox "Buscar jugador..." [ref=e125]
+        - table [ref=e127]:
+          - rowgroup [ref=e128]:
+            - row [ref=e129]:
+              - columnheader "Pos." [ref=e130]
+              - columnheader "Jugador" [ref=e131]
+              - columnheader "Nivel" [ref=e132]
+              - columnheader "Categoría" [ref=e133]
+              - columnheader "Modalidad" [ref=e134]
+              - columnheader "Zona" [ref=e135]
+              - columnheader "Partidos" [ref=e136]
+              - columnheader "Puntos" [ref=e137]
+          - rowgroup
+    - generic [ref=e139]:
+      - generic [ref=e140]:
+        - generic [ref=e141]: ★ LEAGUE MEMBER
+        - heading "Vive la liga como un profesional." [level=2] [ref=e142]: Vive la ligacomo un profesional.
+        - paragraph [ref=e143]: Una membresía para quienes quieren jugar más, entrar antes y pertenecer a una comunidad que compite en serio.
+        - list [ref=e144]:
+          - listitem [ref=e145]:
+            - text: ✓
+            - generic [ref=e146]: "01"
+            - generic [ref=e147]:
+              - generic [ref=e148]: Acceso prioritario
+              - generic [ref=e149]: Asegura tu cupo en cada campeonato antes que nadie.
+          - listitem [ref=e150]:
+            - text: ✓
+            - generic [ref=e151]: "02"
+            - generic [ref=e152]:
+              - generic [ref=e153]: Beneficios exclusivos
+              - generic [ref=e154]: Libros digitales y ventajas reservadas para miembros.
+          - listitem [ref=e155]:
+            - text: ✓
+            - generic [ref=e156]: "03"
+            - generic [ref=e157]:
+              - generic [ref=e158]: Comunidad de competencia
+              - generic [ref=e159]: Jugadores verificados, desafíos y ranking activo.
+        - generic [ref=e160]:
+          - generic [ref=e161]: ✓ Cancela cuando quieras
+          - generic [ref=e162]: ✓ Pago seguro con Stripe
+      - article [ref=e163]:
+        - generic [ref=e164]: LEAGUE MEMBER
+        - heading "Planes de membresía" [level=3] [ref=e165]
+        - paragraph [ref=e166]: Cargando planes disponibles...
+    - generic [ref=e167]:
+      - generic [ref=e169]:
+        - generic [ref=e170]: CONOCE LAS REGLAS
+        - heading "Reglamento & FAQ" [level=2] [ref=e171]
+        - paragraph [ref=e172]: Todo lo que necesitas saber para competir, en dos vistas.
+      - tablist "Reglamento y preguntas frecuentes" [ref=e173]:
+        - tab "Reglamento" [selected] [ref=e174] [cursor=pointer]
+        - tab "FAQ" [ref=e178] [cursor=pointer]
+      - tabpanel [ref=e182]:
+        - generic [ref=e183]:
+          - generic [ref=e184]:
+            - heading "🎾 AVENTURA TENNIS LEAGUE" [level=3] [ref=e185]
+            - paragraph [ref=e186]: ¡Bienvenidos a nuestra comunidad de tenis en Miami! Conoce las reglas, modalidades y condiciones de participación.
+          - generic [aria-hidden] [ref=e187]:
+            - generic [ref=e188]:
+              - generic [ref=e189]: "8"
+              - text: reglas
+            - generic [ref=e190]:
+              - generic [ref=e191]: "9"
+              - text: respuestas
+        - generic [ref=e192]:
+          - group [ref=e193]:
+            - generic "01 1. Formato de partidos" [ref=e194] [cursor=pointer]:
+              - generic [ref=e195]: "01"
+              - generic [ref=e196]: 1. Formato de partidos
+              - generic [aria-hidden] [ref=e197]: ⌄
+            - list [ref=e199]:
+              - listitem [ref=e200]: Mejor de 3 sets.
+              - listitem [ref=e201]: Se jugará con ventaja normal.
+              - listitem [ref=e202]: Primeros 2 sets a 6 juegos, tie-break en 6-6.
+              - listitem [ref=e203]: "Empate a un set: Super Tie-Break a 10 puntos (diferencia de 2)."
+          - group [ref=e204]:
+            - generic "02 2. Torneos y categorías" [ref=e205] [cursor=pointer]:
+              - generic [ref=e206]: "02"
+              - generic [ref=e207]: 2. Torneos y categorías
+              - generic [aria-hidden] [ref=e208]: ⌄
+          - group [ref=e209]:
+            - generic "03 3. Niveles de juego" [ref=e210] [cursor=pointer]:
+              - generic [ref=e211]: "03"
+              - generic [ref=e212]: 3. Niveles de juego
+              - generic [aria-hidden] [ref=e213]: ⌄
+          - group [ref=e214]:
+            - generic "04 4. Ranking y resultados" [ref=e215] [cursor=pointer]:
+              - generic [ref=e216]: "04"
+              - generic [ref=e217]: 4. Ranking y resultados
+              - generic [aria-hidden] [ref=e218]: ⌄
+          - group [ref=e219]:
+            - generic "05 5. Programación de partidos" [ref=e220] [cursor=pointer]:
+              - generic [ref=e221]: "05"
+              - generic [ref=e222]: 5. Programación de partidos
+              - generic [aria-hidden] [ref=e223]: ⌄
+          - group [ref=e224]:
+            - generic "06 6. Responsabilidades del jugador" [ref=e225] [cursor=pointer]:
+              - generic [ref=e226]: "06"
+              - generic [ref=e227]: 6. Responsabilidades del jugador
+              - generic [aria-hidden] [ref=e228]: ⌄
+          - group [ref=e229]:
+            - generic "07 7. Ausencias y clima" [ref=e230] [cursor=pointer]:
+              - generic [ref=e231]: "07"
+              - generic [ref=e232]: 7. Ausencias y clima
+              - generic [aria-hidden] [ref=e233]: ⌄
+          - group [ref=e234]:
+            - generic "08 8. Fair play y reclamos" [ref=e235] [cursor=pointer]:
+              - generic [ref=e236]: "08"
+              - generic [ref=e237]: 8. Fair play y reclamos
+              - generic [aria-hidden] [ref=e238]: ⌄
+      - text: + + + + + + + + +
+      - generic [ref=e239]:
+        - paragraph [ref=e240]: 🎾 AVENTURA TENNIS LEAGUE
+        - paragraph [ref=e241]: YOUR TENNIS. YOUR PROFILE. YOUR COMMUNITY.
+        - paragraph [ref=e242]: 🌐 www.aventuratennisleague.com
+  - contentinfo [ref=e243]:
+    - generic [ref=e244]: LEAGUE TENNIS AVENTURAMiami, Florida · Tu liga, tu juego.
+    - generic [ref=e246]:
+      - link "Campeonatos" [ref=e247] [cursor=pointer]:
+        - /url: "#torneo"
+      - text: ·
+      - link "Ranking" [ref=e248] [cursor=pointer]:
+        - /url: "#ranking"
+      - text: ·
+      - link "Tienda" [ref=e249] [cursor=pointer]:
+        - /url: /tienda
+  - generic [ref=e250]: Error del servidor (404)
+  - generic [ref=e251]: "No se pudo cargar la tienda: Error del servidor (404)"
+  - generic [ref=e252]: "No se pudo cargar el ranking: Error del servidor (404)"
+  - generic [ref=e253]: "No se pudieron cargar los torneos: Error del servidor (404)"

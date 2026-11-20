@@ -1,5 +1,7 @@
 import { gRead, gWrite, requireAuth, jsonResponse, buildRanking, MATCH_CATEGORIES, MODALITIES } from "../../_helpers.js";
 
+const COLOR = /^#[0-9a-fA-F]{6}$/;
+
 export async function onRequestGet({ request, env, params }) {
   const userId = await requireAuth(request, env);
   if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
@@ -41,6 +43,11 @@ export async function onRequestPatch({ request, env, params }) {
   if (!b || typeof b !== "object" || Array.isArray(b)) {
     return jsonResponse({ error: "Datos inválidos" }, 400);
   }
+  const colorFields = ["cardColor", "avatarBorder", "nameColor"];
+  if (colorFields.some(field => b[field] !== undefined &&
+      !(typeof b[field] === "string" && COLOR.test(b[field])))) {
+    return jsonResponse({ error: "Color inválido" }, 400);
+  }
 
   const players = await gRead(env, "players");
   const idx = players.findIndex(p => p.id === playerId);
@@ -58,6 +65,14 @@ export async function onRequestPatch({ request, env, params }) {
   if (typeof b.country === "string") player.country = b.country.trim() || null;
   if (typeof b.bio === "string") player.bio = b.bio.trim().slice(0, 300) || null;
   if (typeof b.photoUrl === "string") player.photo = b.photoUrl.trim() || null;
+  colorFields.forEach(field => {
+    if (typeof b[field] === "string") player[field] = b[field];
+  });
+  if (typeof b.courts === "string" || Array.isArray(b.courts)) {
+    const values = Array.isArray(b.courts) ? b.courts : b.courts.split(",");
+    const courts = values.map(value => String(value).trim().slice(0, 40)).filter(Boolean).slice(0, 6);
+    player.courts = courts.length ? courts : null;
+  }
 
   await gWrite(env, "players", players);
   return jsonResponse(player);

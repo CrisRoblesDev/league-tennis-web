@@ -2524,17 +2524,24 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 .match-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .match-card-actions .btn { padding: 8px 12px; font-size: 12px; }
 .match-empty { grid-column: 1 / -1; padding: 34px 18px; border: 1px dashed rgba(16,36,58,.18); border-radius: 20px; text-align: center; color: #5d7078; background: rgba(255,255,255,.42); backdrop-filter: blur(10px); }
-.match-player-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--m-glass-line); border-radius: 24px; background: linear-gradient(158deg, rgba(255,255,255,.82), rgba(255,255,255,.35)); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); box-shadow: 0 24px 44px -32px rgba(16,36,58,.6), inset 0 1px 0 rgba(255,255,255,.9); }
+.match-player-card { display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--m-glass-line); border-radius: 24px; background: linear-gradient(158deg, rgba(255,255,255,.82), rgba(255,255,255,.35)); background-color: var(--profile-card-color, #eef4ef); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); box-shadow: 0 24px 44px -32px rgba(16,36,58,.6), inset 0 1px 0 rgba(255,255,255,.9); }
 .match-player-head { display: flex; align-items: center; gap: 12px; }
 .match-player-head .match-avatar { flex-basis: 54px; height: 54px; font-size: 17px; }
-.match-player-name { margin: 0; font-size: 16px; }
+.match-player-card .match-avatar, .match-detail-head .match-avatar { border: 3px solid var(--profile-avatar-border, rgba(255,255,255,.9)); box-shadow: 0 0 0 2px rgba(16,36,58,.12); }
+.match-player-name { margin: 0; font-size: 16px; color: var(--profile-name-color, var(--navy)); }
+.match-detail-head .match-player-head h3 { color: var(--profile-name-color, var(--navy)); }
 .match-player-head p { margin: 2px 0 0; font-size: 12px; color: #63757d; }
+.match-player-bio, .match-player-courts { margin: 0; font-size: 12px; line-height: 1.5; color: #43565f; }
+.match-player-courts::before { content: "🎾 "; }
 .match-player-stats { display: flex; gap: 8px; }
 .match-player-stats span { flex: 1; display: grid; gap: 2px; padding: 9px 10px; border: 1px solid rgba(255,255,255,.7); border-radius: 13px; background: rgba(255,255,255,.5); text-align: center; font-size: 11px; font-weight: 700; color: #5d7078; backdrop-filter: blur(8px); }
 .match-player-stats span b { font-size: 15px; font-weight: 900; color: var(--navy); }
 .match-notes { margin: 10px 0 0; padding: 10px 12px; border-left: 3px solid var(--m-lime); border-radius: 0 12px 12px 0; background: rgba(255,255,255,.5); color: #3b5160; font-size: 12px; line-height: 1.5; }
 .match-player-actions { display: flex; gap: 8px; }
 .match-player-actions .btn { flex: 1; }
+.match-card-grid.is-players { display: flex; gap: 16px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; padding: 4px 2px 16px; }
+.match-card-grid.is-players .match-player-card { flex: 0 0 clamp(260px, 30vw, 360px); scroll-snap-align: start; scroll-snap-stop: always; }
+.style-country-flag { min-width: 28px; font-size: 20px; }
 
 .match-detail { position: fixed; z-index: 1300; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: min(760px, calc(100vw - 32px)); max-height: 88dvh; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 28px; background: linear-gradient(165deg, rgba(250,251,246,.94), rgba(233,241,236,.9)); backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 0 0 100vmax rgba(7,20,33,.5), 0 40px 100px -20px rgba(7,20,33,.55), inset 0 1px 0 #fff; }
 .match-detail-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 20px 22px; border-bottom: 1px solid rgba(255,255,255,.6); background: rgba(250,251,246,.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
@@ -2654,6 +2661,8 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
   .match-filter-actions { padding: 4px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
   .match-card-grid { display: flex; gap: 14px; margin-inline: calc(var(--page-gutter, 20px) * -1); padding: 4px var(--page-gutter, 20px) 20px; overflow-x: auto; scroll-snap-type: x mandatory; }
   .match-card { flex: 0 0 min(86vw, 380px); scroll-snap-align: center; }
+  .match-card-grid.is-players { --player-slide-height: min(66dvh, 520px); flex-direction: column; gap: 12px; max-height: var(--player-slide-height); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; }
+  .match-card-grid.is-players .match-player-card { flex: 0 0 auto; min-height: calc(var(--player-slide-height) - 12px); scroll-snap-align: start; }
 
   body.match-app-open, html:has(body.match-app-open) { overflow: hidden; }
   body.match-app-open #desafios {

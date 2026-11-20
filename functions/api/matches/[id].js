@@ -211,3 +211,19 @@ export async function onRequestPatch({ request, env, params }) {
   await gWrite(env, "matches", matches);
   return jsonResponse(match);
 }
+
+export async function onRequestDelete({ request, env, params }) {
+  const userId = await requireAuth(request, env);
+  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  const matches = await gRead(env, "matches");
+  const index = matches.findIndex(item => item && item.id === params.id);
+  if (index < 0) return jsonResponse({ error: "Partido no encontrado" }, 404);
+  if (matches[index].creatorUserId !== userId) return jsonResponse({ error: "No autorizado" }, 403);
+
+  matches.splice(index, 1);
+  await gWrite(env, "matches", matches);
+  const messages = await gRead(env, "matchMessages");
+  const remaining = messages.filter(message => message && message.matchId !== params.id);
+  if (remaining.length !== messages.length) await gWrite(env, "matchMessages", remaining);
+  return jsonResponse({ ok: true, id: params.id });
+}

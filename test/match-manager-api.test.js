@@ -590,3 +590,44 @@ test("el creador puede mover jugadores entre equipos", async () => {
     assert.deepEqual(swapped.slots.B, ["p1"]);
   });
 });
+
+test("el creador puede borrar su desafío y se borran sus mensajes", async () => {
+  const { files, githubFetch } = createStore();
+  const cookieU1 = await cookieFor("u1");
+  const cookieU2 = await cookieFor("u2");
+  await seedMatch(files, {
+    id: "m-delete",
+    creatorUserId: "u1",
+    slots: { A: ["p1"], B: ["p2"] },
+    status: "scheduled",
+    pendingRequests: [],
+    dateProposals: []
+  });
+  files.set("matchMessages.json", encode([
+    { id: "msg1", matchId: "m-delete", text: "hola" },
+    { id: "msg2", matchId: "m-other", text: "otro" }
+  ]));
+  const api = await import("../functions/api/matches/[id].js");
+  assert.equal(typeof api.onRequestDelete, "function", "Debe existir DELETE /api/matches/:id");
+
+  await withFetch(githubFetch, async () => {
+    const denied = await api.onRequestDelete({
+      request: request("https://league.example/api/matches/m-delete", "DELETE", cookieU2),
+      env,
+      params: { id: "m-delete" }
+    });
+    assert.equal(denied.status, 403);
+
+    const deleted = await api.onRequestDelete({
+      request: request("https://league.example/api/matches/m-delete", "DELETE", cookieU1),
+      env,
+      params: { id: "m-delete" }
+    });
+    assert.equal(deleted.status, 200);
+
+    const matches = JSON.parse(atob(files.get("matches.json")));
+    assert.equal(matches.some(item => item.id === "m-delete"), false);
+    const messages = JSON.parse(atob(files.get("matchMessages.json")));
+    assert.deepEqual(messages.map(item => item.id), ["msg2"]);
+  });
+});

@@ -1,0 +1,317 @@
+- generic [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - link "League Tennis Aventura" [ref=f1e3] [cursor=pointer]:
+      - /url: /
+      - img "Logo League Tennis Aventura" [ref=f1e4]
+      - generic [ref=f1e5]: LEAGUE TENNIS AVENTURA
+    - button "Menu" [ref=f1e231] [cursor=pointer]
+  - generic [ref=f1e38]:
+    - text: Miami, Florida · Liga de tenis
+    - heading "Tu próximo partido empieza aquí." [level=1] [ref=f1e39]: Tu próximo partidoempieza aquí.
+    - paragraph [ref=f1e40]: Compite en Miami. Encuentra torneos por nivel, sigue tu posición en el ranking y juega con una comunidad que ama el tenis.
+    - generic [ref=f1e41]:
+      - button "Únete a la liga" [ref=f1e42] [cursor=pointer]
+      - button "Explorar campeonatos" [ref=f1e43] [cursor=pointer]
+    - generic [ref=f1e44]:
+      - generic [ref=f1e45]: 01 Compite
+      - generic [ref=f1e46]: 02 Sube en el ranking
+      - generic [ref=f1e47]: 03 Encuentra tu comunidad
+  - main [ref=f1e54]:
+    - region "Explorar la liga" [ref=f1e55]:
+      - link "01 Campeonatos Main Draw y calendario" [ref=f1e235] [cursor=pointer]:
+        - /url: "#torneo"
+        - generic [ref=f1e57]: "01"
+        - generic [ref=f1e58]:
+          - generic [ref=f1e59]: Campeonatos
+          - generic [ref=f1e60]: Main Draw y calendario
+      - link "02 Ranking Jugadores y puntos" [ref=f1e236] [cursor=pointer]:
+        - /url: "#ranking"
+        - generic [ref=f1e63]: "02"
+        - generic [ref=f1e64]:
+          - generic [ref=f1e65]: Ranking
+          - generic [ref=f1e66]: Jugadores y puntos
+      - link "03 Tienda oficial Accesorios y libros" [ref=f1e237] [cursor=pointer]:
+        - /url: /tienda
+        - generic [ref=f1e69]: "03"
+        - generic [ref=f1e70]:
+          - generic [ref=f1e71]: Tienda oficial
+          - generic [ref=f1e72]: Accesorios y libros
+    - generic [ref=f1e74]:
+      - generic [ref=f1e75]:
+        - generic [ref=f1e76]:
+          - generic [ref=f1e77]: JUEGA POR ALGO
+          - heading "Campeonatos" [level=2] [ref=f1e78]
+          - paragraph [ref=f1e79]: Consulta torneos, jugadores inscritos, rondas y marcadores publicados.
+        - generic [ref=f1e80]:
+          - link "Main Draw →" [ref=f1e81] [cursor=pointer]:
+            - /url: "#main-draw"
+          - link "Ranking →" [ref=f1e82] [cursor=pointer]:
+            - /url: "#ranking"
+          - link "¿Sin torneo? Encuentra un desafío →" [ref=f1e83] [cursor=pointer]:
+            - /url: "#desafios"
+      - generic [ref=f1e240]:
+        - heading "No se pudieron cargar los torneos" [level=3] [ref=f1e241]
+        - paragraph [ref=f1e242]: Error del servidor (404)
+        - button "Reintentar" [ref=f1e243] [cursor=pointer]
+    - generic [ref=f1e90]:
+      - tablist "Explorar la liga" [ref=f1e91]:
+        - tab "Ranking" [ref=f1e92] [cursor=pointer]
+        - tab "Encuentra tu partner" [selected] [ref=f1e96] [cursor=pointer]
+        - tab "Accesorios y libros" [ref=f1e100] [cursor=pointer]
+      - tabpanel [ref=f1e104]:
+        - generic [ref=f1e244]:
+          - button "Cerrar" [ref=f1e245]
+          - strong [ref=f1e248]: ENCUENTRA TU PARTNER
+        - generic [ref=f1e110]:
+          - generic [ref=f1e249]: 7 jugadores
+          - button "+ Crear partido" [ref=f1e111] [cursor=pointer]
+          - button "+ Registrar resultado" [ref=f1e112] [cursor=pointer]
+        - generic [ref=f1e250]:
+          - tablist "Gestor de partidos" [ref=f1e251]:
+            - tab "Mis partidos" [ref=f1e252] [cursor=pointer]
+            - tab "Partidos abiertos" [ref=f1e257] [cursor=pointer]
+            - tab "Jugadores" [selected] [ref=f1e262] [cursor=pointer]
+          - generic [ref=f1e269]:
+            - generic [ref=f1e270]:
+              - searchbox "Buscar por nombre" [ref=f1e275]
+              - button "Filtros Todos" [ref=f1e276] [cursor=pointer]:
+                - generic [ref=f1e279]: Filtros
+                - emphasis [ref=f1e280]: Todos
+              - button "Editar estilo" [active] [ref=f1e281] [cursor=pointer]
+            - generic [ref=f1e288]:
+              - article [ref=f1e503]:
+                - generic [ref=f1e504]:
+                  - generic [ref=f1e505]: J
+                  - generic [ref=f1e506]:
+                    - heading "Jugador 3" [level=3] [ref=f1e507]
+                    - paragraph [ref=f1e508]: Individual · 3.5 · -
+                - generic [ref=f1e509]:
+                  - generic [ref=f1e510]: 0 Puntos
+                  - generic [ref=f1e511]: 0 Partidos
+                - generic [ref=f1e512]:
+                  - button "Desafiar" [ref=f1e513] [cursor=pointer]
+                  - button "Seguir" [ref=f1e514] [cursor=pointer]
+                  - button "Perfil" [ref=f1e515] [cursor=pointer]
+              - article [ref=f1e516]:
+                - generic [ref=f1e517]:
+                  - generic [ref=f1e518]: J
+                  - generic [ref=f1e519]:
+                    - heading "Jugador 4" [level=3] [ref=f1e520]
+                    - paragraph [ref=f1e521]: Individual · 3.5 · -
+                - generic [ref=f1e522]:
+                  - generic [ref=f1e523]: 0 Puntos
+                  - generic [ref=f1e524]: 0 Partidos
+                - generic [ref=f1e525]:
+                  - button "Desafiar" [ref=f1e526] [cursor=pointer]
+                  - button "Seguir" [ref=f1e527] [cursor=pointer]
+                  - button "Perfil" [ref=f1e528] [cursor=pointer]
+              - article [ref=f1e529]:
+                - generic [ref=f1e530]:
+                  - generic [ref=f1e531]: J
+                  - generic [ref=f1e532]:
+                    - heading "Jugador 5" [level=3] [ref=f1e533]
+                    - paragraph [ref=f1e534]: Individual · 3.5 · -
+                - generic [ref=f1e535]:
+                  - generic [ref=f1e536]: 0 Puntos
+                  - generic [ref=f1e537]: 0 Partidos
+                - generic [ref=f1e538]:
+                  - button "Desafiar" [ref=f1e539] [cursor=pointer]
+                  - button "Seguir" [ref=f1e540] [cursor=pointer]
+                  - button "Perfil" [ref=f1e541] [cursor=pointer]
+              - article [ref=f1e542]:
+                - generic [ref=f1e543]:
+                  - generic [ref=f1e544]: J
+                  - generic [ref=f1e545]:
+                    - heading "Jugador 6" [level=3] [ref=f1e546]
+                    - paragraph [ref=f1e547]: Individual · 3.5 · -
+                - generic [ref=f1e548]:
+                  - generic [ref=f1e549]: 0 Puntos
+                  - generic [ref=f1e550]: 0 Partidos
+                - generic [ref=f1e551]:
+                  - button "Desafiar" [ref=f1e552] [cursor=pointer]
+                  - button "Seguir" [ref=f1e553] [cursor=pointer]
+                  - button "Perfil" [ref=f1e554] [cursor=pointer]
+              - article [ref=f1e555]:
+                - generic [ref=f1e556]:
+                  - generic [ref=f1e557]: J
+                  - generic [ref=f1e558]:
+                    - heading "Jugador 7" [level=3] [ref=f1e559]
+                    - paragraph [ref=f1e560]: Individual · 3.5 · -
+                - generic [ref=f1e561]:
+                  - generic [ref=f1e562]: 0 Puntos
+                  - generic [ref=f1e563]: 0 Partidos
+                - generic [ref=f1e564]:
+                  - button "Desafiar" [ref=f1e565] [cursor=pointer]
+                  - button "Seguir" [ref=f1e566] [cursor=pointer]
+                  - button "Perfil" [ref=f1e567] [cursor=pointer]
+              - article [ref=f1e568]:
+                - generic [ref=f1e569]:
+                  - generic [ref=f1e570]: J
+                  - generic [ref=f1e571]:
+                    - heading "Jugador 8" [level=3] [ref=f1e572]
+                    - paragraph [ref=f1e573]: Individual · 3.5 · -
+                - generic [ref=f1e574]:
+                  - generic [ref=f1e575]: 0 Puntos
+                  - generic [ref=f1e576]: 0 Partidos
+                - generic [ref=f1e577]:
+                  - button "Desafiar" [ref=f1e578] [cursor=pointer]
+                  - button "Seguir" [ref=f1e579] [cursor=pointer]
+                  - button "Perfil" [ref=f1e580] [cursor=pointer]
+              - article [ref=f1e581]:
+                - generic [ref=f1e582]:
+                  - generic [ref=f1e583]: J
+                  - generic [ref=f1e584]:
+                    - heading "Jugador 9" [level=3] [ref=f1e585]
+                    - paragraph [ref=f1e586]: Individual · 3.5 · -
+                - generic [ref=f1e587]:
+                  - generic [ref=f1e588]: 0 Puntos
+                  - generic [ref=f1e589]: 0 Partidos
+                - generic [ref=f1e590]:
+                  - button "Desafiar" [ref=f1e591] [cursor=pointer]
+                  - button "Seguir" [ref=f1e592] [cursor=pointer]
+                  - button "Perfil" [ref=f1e593] [cursor=pointer]
+    - generic [ref=f1e119]:
+      - generic [ref=f1e120]:
+        - generic [ref=f1e121]: ★ LEAGUE MEMBER
+        - heading "Vive la liga como un profesional." [level=2] [ref=f1e122]: Vive la ligacomo un profesional.
+        - paragraph [ref=f1e123]: Una membresía para quienes quieren jugar más, entrar antes y pertenecer a una comunidad que compite en serio.
+        - list [ref=f1e124]:
+          - listitem [ref=f1e125]:
+            - text: ✓
+            - generic [ref=f1e126]: "01"
+            - generic [ref=f1e127]:
+              - generic [ref=f1e128]: Acceso prioritario
+              - generic [ref=f1e129]: Asegura tu cupo en cada campeonato antes que nadie.
+          - listitem [ref=f1e130]:
+            - text: ✓
+            - generic [ref=f1e131]: "02"
+            - generic [ref=f1e132]:
+              - generic [ref=f1e133]: Beneficios exclusivos
+              - generic [ref=f1e134]: Libros digitales y ventajas reservadas para miembros.
+          - listitem [ref=f1e135]:
+            - text: ✓
+            - generic [ref=f1e136]: "03"
+            - generic [ref=f1e137]:
+              - generic [ref=f1e138]: Comunidad de competencia
+              - generic [ref=f1e139]: Jugadores verificados, desafíos y ranking activo.
+        - generic [ref=f1e140]:
+          - generic [ref=f1e141]: ✓ Cancela cuando quieras
+          - generic [ref=f1e142]: ✓ Pago seguro con Stripe
+      - article [ref=f1e143]:
+        - generic [ref=f1e144]: LEAGUE MEMBER
+        - heading "Planes de membresía" [level=3] [ref=f1e145]
+        - paragraph [ref=f1e146]: Cargando planes disponibles...
+    - generic [ref=f1e147]:
+      - generic [ref=f1e149]:
+        - generic [ref=f1e150]: CONOCE LAS REGLAS
+        - heading "Reglamento & FAQ" [level=2] [ref=f1e151]
+        - paragraph [ref=f1e152]: Todo lo que necesitas saber para competir, en dos vistas.
+      - tablist "Reglamento y preguntas frecuentes" [ref=f1e153]:
+        - tab "Reglamento" [selected] [ref=f1e154] [cursor=pointer]
+        - tab "FAQ" [ref=f1e158] [cursor=pointer]
+      - tabpanel [ref=f1e162]:
+        - generic [ref=f1e163]:
+          - generic [ref=f1e164]:
+            - heading "🎾 AVENTURA TENNIS LEAGUE" [level=3] [ref=f1e165]
+            - paragraph [ref=f1e166]: ¡Bienvenidos a nuestra comunidad de tenis en Miami! Conoce las reglas, modalidades y condiciones de participación.
+          - generic [aria-hidden] [ref=f1e167]:
+            - generic [ref=f1e168]:
+              - generic [ref=f1e169]: "8"
+              - text: reglas
+            - generic [ref=f1e170]:
+              - generic [ref=f1e171]: "9"
+              - text: respuestas
+        - generic [ref=f1e172]:
+          - group [ref=f1e173]:
+            - generic "01 1. Formato de partidos" [ref=f1e174] [cursor=pointer]:
+              - generic [ref=f1e175]: "01"
+              - generic [ref=f1e176]: 1. Formato de partidos
+              - generic [aria-hidden] [ref=f1e177]: ⌄
+            - list [ref=f1e179]:
+              - listitem [ref=f1e180]: Mejor de 3 sets.
+              - listitem [ref=f1e181]: Se jugará con ventaja normal.
+              - listitem [ref=f1e182]: Primeros 2 sets a 6 juegos, tie-break en 6-6.
+              - listitem [ref=f1e183]: "Empate a un set: Super Tie-Break a 10 puntos (diferencia de 2)."
+          - group [ref=f1e184]:
+            - generic "02 2. Torneos y categorías" [ref=f1e185] [cursor=pointer]:
+              - generic [ref=f1e186]: "02"
+              - generic [ref=f1e187]: 2. Torneos y categorías
+              - generic [aria-hidden] [ref=f1e188]: ⌄
+          - group [ref=f1e189]:
+            - generic "03 3. Niveles de juego" [ref=f1e190] [cursor=pointer]:
+              - generic [ref=f1e191]: "03"
+              - generic [ref=f1e192]: 3. Niveles de juego
+              - generic [aria-hidden] [ref=f1e193]: ⌄
+          - group [ref=f1e194]:
+            - generic "04 4. Ranking y resultados" [ref=f1e195] [cursor=pointer]:
+              - generic [ref=f1e196]: "04"
+              - generic [ref=f1e197]: 4. Ranking y resultados
+              - generic [aria-hidden] [ref=f1e198]: ⌄
+          - group [ref=f1e199]:
+            - generic "05 5. Programación de partidos" [ref=f1e200] [cursor=pointer]:
+              - generic [ref=f1e201]: "05"
+              - generic [ref=f1e202]: 5. Programación de partidos
+              - generic [aria-hidden] [ref=f1e203]: ⌄
+          - group [ref=f1e204]:
+            - generic "06 6. Responsabilidades del jugador" [ref=f1e205] [cursor=pointer]:
+              - generic [ref=f1e206]: "06"
+              - generic [ref=f1e207]: 6. Responsabilidades del jugador
+              - generic [aria-hidden] [ref=f1e208]: ⌄
+          - group [ref=f1e209]:
+            - generic "07 7. Ausencias y clima" [ref=f1e210] [cursor=pointer]:
+              - generic [ref=f1e211]: "07"
+              - generic [ref=f1e212]: 7. Ausencias y clima
+              - generic [aria-hidden] [ref=f1e213]: ⌄
+          - group [ref=f1e214]:
+            - generic "08 8. Fair play y reclamos" [ref=f1e215] [cursor=pointer]:
+              - generic [ref=f1e216]: "08"
+              - generic [ref=f1e217]: 8. Fair play y reclamos
+              - generic [aria-hidden] [ref=f1e218]: ⌄
+      - text: + + + + + + + + +
+      - generic [ref=f1e219]:
+        - paragraph [ref=f1e220]: 🎾 AVENTURA TENNIS LEAGUE
+        - paragraph [ref=f1e221]: YOUR TENNIS. YOUR PROFILE. YOUR COMMUNITY.
+        - paragraph [ref=f1e222]: 🌐 www.aventuratennisleague.com
+  - contentinfo [ref=f1e223]:
+    - generic [ref=f1e224]: LEAGUE TENNIS AVENTURAMiami, Florida · Tu liga, tu juego.
+    - generic [ref=f1e226]:
+      - link "Campeonatos" [ref=f1e227] [cursor=pointer]:
+        - /url: "#torneo"
+      - text: ·
+      - link "Ranking" [ref=f1e228] [cursor=pointer]:
+        - /url: "#ranking"
+      - text: ·
+      - link "Tienda" [ref=f1e229] [cursor=pointer]:
+        - /url: /tienda
+  - generic [ref=f1e595]:
+    - generic [ref=f1e596]:
+      - heading "Editar estilo de jugador" [level=2] [ref=f1e597]
+      - button "×" [ref=f1e598] [cursor=pointer]
+    - paragraph [ref=f1e599]: Personaliza tus tarjetas en Jugadores y en tu perfil. El país se busca por nombre y muestra su bandera.
+    - generic [ref=f1e600]:
+      - generic [ref=f1e601]:
+        - generic [ref=f1e602]: Color de la tarjeta
+        - textbox "Color de la tarjeta" [ref=f1e603]: "#123456"
+      - generic [ref=f1e604]:
+        - generic [ref=f1e605]: Borde del avatar
+        - textbox "Borde del avatar" [ref=f1e606]: "#ff0000"
+      - generic [ref=f1e607]:
+        - generic [ref=f1e608]: Color del nombre
+        - textbox "Color del nombre" [ref=f1e609]: "#00ff00"
+      - generic [ref=f1e610]:
+        - generic [ref=f1e611]: Sobre mí
+        - textbox "Sobre mí" [ref=f1e612]:
+          - /placeholder: Cuéntales a los demás cómo juegas
+          - text: Juego al fondo
+      - generic [ref=f1e613]:
+        - generic [ref=f1e614]: Canchas donde juegas
+        - textbox "Canchas donde juegas" [ref=f1e615]:
+          - /placeholder: Ej. Cancha 1, Cancha 2
+          - text: Cancha 1, Cancha 2
+      - generic [ref=f1e616]:
+        - generic [ref=f1e617]: País / Bandera
+        - combobox "País / Bandera" [ref=f1e618]: Argentina
+        - generic [aria-hidden] [ref=f1e619]: 🇦🇷
+      - generic [ref=f1e620]:
+        - generic [ref=f1e621]: Vista previa en Jugadores y tu perfil
+        - button "Guardar estilo" [ref=f1e622] [cursor=pointer]

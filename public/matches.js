@@ -29,6 +29,7 @@
     playerSearch: "",
     pickedPlayerId: null,
     dragPlayerId: null,
+    resultEditor: null,
     messages: [],
     expiresAt: 0,
     lastAuth: null,
@@ -63,6 +64,18 @@
       return `<img class="match-avatar" src="${esc(player.photo)}" alt="" loading="lazy">`;
     }
     return `<span class="match-avatar">${esc(String(player.name || "?").charAt(0).toUpperCase())}</span>`;
+  }
+
+  function profileStyle(player) {
+    return [
+      player.cardColor && `--profile-card-color:${esc(player.cardColor)}`,
+      player.avatarBorder && `--profile-avatar-border:${esc(player.avatarBorder)}`,
+      player.nameColor && `--profile-name-color:${esc(player.nameColor)}`
+    ].filter(Boolean).join(";");
+  }
+
+  function countryFlag(name) {
+    return (window.LeagueCountries || []).find(country => country.name === name)?.flag || "";
   }
 
   function isMine(match) {
@@ -173,8 +186,10 @@
   function playerCard(player) {
     const following = state.follows.some(item => item.targetPlayerId === player.id);
     const type = player.category === "dobles_mixtos" ? "Dobles mixtos" : (player.category === "dobles" ? "Dobles" : "Individual");
+    const style = profileStyle(player);
+    const courts = Array.isArray(player.courts) ? player.courts : [];
     return `
-      <article class="match-player-card">
+      <article class="match-player-card"${style ? ` style="${style}"` : ""}>
         <div class="match-player-head">
           ${avatar(player)}
           <div>
@@ -182,6 +197,8 @@
             <p>${tr(type)} · ${esc(player.level || "-")} · ${esc(player.zone || "-")}</p>
           </div>
         </div>
+        ${player.bio ? `<p class="match-player-bio">${esc(player.bio)}</p>` : ""}
+        ${courts.length ? `<p class="match-player-courts">${courts.map(court => esc(court)).join(" · ")}</p>` : ""}
         <div class="match-player-stats">
           <span>${esc(player.points || 0)} ${tr("Puntos")}</span>
           <span>${esc(player.matches || 0)} ${tr("Partidos")}</span>
@@ -197,6 +214,7 @@
   function renderList() {
     detailView.hidden = true;
     listView.hidden = false;
+    listView.classList.toggle("is-players", state.tab === "players");
     document.querySelectorAll("[data-match-tab]").forEach(button => {
       const active = button.dataset.matchTab === state.tab;
       button.classList.toggle("is-active", active);
@@ -345,11 +363,9 @@
             <label><span>${tr("Color de la tarjeta")}</span><input type="color" name="cardColor" value="${esc(match.cardColor || "#d8f3dc")}"></label>
             <button class="btn btn-secondary" type="submit">${tr("Guardar color")}</button>
           </form>
-          <form data-match-form="reportResult">
-            <label><span>${tr("Marcador (6-4, 4-6, 10-7)")}</span><input name="score" required></label>
-            <button class="btn btn-dark" type="submit">${tr("Registrar resultado")}</button>
-          </form>
+          <button class="btn btn-dark" type="button" data-match-action="openResultForm" data-id="${esc(match.id)}">${tr("Registrar resultado")}</button>
           <button class="btn btn-secondary" type="button" data-match-action="cancel">${tr("Cancelar partido")}</button>
+          <button class="btn btn-danger" type="button" data-match-action="delete">${tr("Eliminar desafío")}</button>
         </div>` : ""}
       </div>`;
   }
@@ -678,6 +694,109 @@
     </section>`;
   }
 
+  function openStyleForm() {
+    if (!user()) return window.openModal("loginModal");
+    const player = myPlayer();
+    if (!player) return notify(tr("Necesitas un perfil de jugador"));
+    const form = document.getElementById("playerStyleForm");
+    if (!form) return;
+    const courts = Array.isArray(player.courts) ? player.courts.join(", ") : "";
+    form.innerHTML = `
+      <label><span>${tr("Color de la tarjeta")}</span><input type="color" name="cardColor" value="${esc(player.cardColor || "#d8f3dc")}"></label>
+      <label><span>${tr("Borde del avatar")}</span><input type="color" name="avatarBorder" value="${esc(player.avatarBorder || "#ffffff")}"></label>
+      <label><span>${tr("Color del nombre")}</span><input type="color" name="nameColor" value="${esc(player.nameColor || "#1f2933")}"></label>
+      <label class="full"><span>${tr("Sobre mí")}</span><textarea name="bio" maxlength="300" rows="3" placeholder="${tr("Cuéntales a los demás cómo juegas")}">${esc(player.bio || "")}</textarea></label>
+      <label class="full"><span>${tr("Canchas donde juegas")}</span><input name="courts" value="${esc(courts)}" placeholder="${tr("Ej. Cancha 1, Cancha 2")}"></label>
+      <label class="full"><span>${tr("País / Bandera")}</span>
+        <input id="styleCountryInput" name="country" list="styleCountryList" value="${esc(player.country || "")}" placeholder="${tr("Busca tu país")}" autocomplete="off">
+        <b id="styleCountryFlag" class="style-country-flag" aria-hidden="true">${esc(countryFlag(player.country))}</b>
+      </label>
+      <div class="profile-form-actions full">
+        <span class="saved-indicator">${tr("Vista previa en Jugadores y tu perfil")}</span>
+        <button class="btn btn-primary" type="submit">${tr("Guardar estilo")}</button>
+      </div>`;
+    const datalist = document.getElementById("styleCountryList");
+    if (datalist) {
+      datalist.innerHTML = (window.LeagueCountries || []).map(country =>
+        `<option value="${esc(country.name)}" label="${esc(country.flag)} ${esc(country.name)}"></option>`).join("");
+    }
+    form.querySelector?.("#styleCountryInput")?.addEventListener("input", syncStyleCountryFlag);
+    window.openModal("playerStyleModal");
+  }
+
+  function syncStyleCountryFlag() {
+    const value = document.getElementById("styleCountryInput")?.value || "";
+    const flag = document.getElementById("styleCountryFlag");
+    if (flag) flag.textContent = countryFlag(value);
+  }
+
+  async function submitStyleForm(event) {
+    event.preventDefault();
+    const form = event.target;
+    const values = ["cardColor", "avatarBorder", "nameColor", "bio", "courts", "country"]
+      .reduce((result, name) => {
+        result[name] = form.elements.namedItem(name)?.value || "";
+        return result;
+      }, {});
+    try {
+      const playerId = myPlayer()?.id;
+      const updated = await request(`/api/players/${encodeURIComponent(playerId)}`, {
+        method: "PATCH",
+        body: JSON.stringify(values)
+      });
+      const index = state.players.findIndex(item => item.id === playerId);
+      if (index >= 0) state.players[index] = { ...state.players[index], ...updated };
+      window.closeModal("playerStyleModal");
+      notify("Estilo guardado.");
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+
+  function openResultForm(matchId) {
+    if (!user()) return window.openModal("loginModal");
+    const form = document.getElementById("challengeResultForm");
+    if (!form) return;
+    const matches = state.matches.filter(match => isMine(match) &&
+      match.status !== "completed" && match.status !== "cancelled");
+    form.innerHTML = `
+      <label><span>${tr("Partido")}</span>
+        <select name="matchId" required>
+          <option value="">${tr("Selecciona un desafío")}</option>
+          ${matches.map(match => `<option value="${esc(match.id)}"${match.id === matchId ? " selected" : ""}>${esc(teamNames(match, "A"))} vs ${esc(teamNames(match, "B"))}</option>`).join("")}
+        </select>
+      </label>
+      <div class="score-editor-root" id="challengeResultScoreEditor"></div>
+      <button class="btn btn-primary full" type="submit">${tr("Guardar resultado")}</button>`;
+    form.querySelector?.("select")?.addEventListener("change", syncResultEditor);
+    window.openModal("challengeResultModal");
+    syncResultEditor();
+  }
+
+  function syncResultEditor() {
+    const form = document.getElementById("challengeResultForm");
+    const root = document.getElementById("challengeResultScoreEditor");
+    const match = state.matches.find(item => item.id === form?.elements?.namedItem("matchId")?.value);
+    if (!root || !match || !window.TennisScore?.createEditor) return;
+    state.resultEditor = window.TennisScore.createEditor(root, {
+      playerAName: teamNames(match, "A"),
+      playerBName: teamNames(match, "B"),
+      initialSets: match.bestOf === 5 ? 3 : 2
+    });
+  }
+
+  async function submitChallengeResult(event) {
+    event.preventDefault();
+    const form = document.getElementById("challengeResultForm");
+    const matchId = form?.elements?.namedItem("matchId")?.value;
+    if (!matchId) return notify(tr("Selecciona un desafío"));
+    if (!state.resultEditor) syncResultEditor();
+    const validation = state.resultEditor?.validate?.();
+    if (validation && !validation.ok) return notify(validation.message || tr("Revisa el marcador"));
+    await patch("reportResult", { score: state.resultEditor.score() }, matchId);
+    window.closeModal("challengeResultModal");
+  }
+
   async function handleAction(event) {
     const button = event.target.closest("[data-match-action]");
     if (!button || (!listView.contains(button) && !detailView.contains(button))) return;
@@ -720,6 +839,19 @@
     if (action === "historyPrev") return scrollProfileHistory(-1);
     if (action === "historyNext") return scrollProfileHistory(1);
     if (action === "acceptDate") return patch("acceptDate", { proposalId: button.dataset.proposal });
+    if (action === "openResultForm") return openResultForm(id || state.detailId);
+    if (action === "delete") {
+      if (!window.confirm(tr("¿Eliminar este desafío? Se borrará el partido y su chat."))) return;
+      try {
+        await request(`/api/matches/${encodeURIComponent(state.detailId)}`, { method: "DELETE" });
+        state.matches = state.matches.filter(item => item.id !== state.detailId);
+        closeDetail();
+        notify("Desafío eliminado.");
+      } catch (error) {
+        notify(error.message);
+      }
+      return;
+    }
     if (action === "cancel") return patch("cancel");
     if (action === "leave") {
       if (!window.confirm(tr("¿Salir de este partido? Tu plaza quedará libre."))) return;
@@ -760,8 +892,10 @@
       detailView.hidden = false;
       listView.hidden = true;
       const type = profile.category === "dobles_mixtos" ? "Dobles mixtos" : (profile.category === "dobles" ? "Dobles" : "Individual");
+      const style = profileStyle(profile);
+      const courts = Array.isArray(profile.courts) ? profile.courts : [];
       detailView.innerHTML = `
-        <div class="match-detail-head">
+        <div class="match-detail-head"${style ? ` style="${style}"` : ""}>
           <div class="match-player-head">${avatar(profile)}<div><h3>${esc(profile.name)}</h3>
           <p>${tr(type)} · ${esc(profile.level || "-")} · ${esc(profile.zone || "-")}</p></div></div>
           <button class="btn btn-secondary" type="button" data-match-action="back">${tr("Volver")}</button>
@@ -772,9 +906,10 @@
           <span><b>${esc(profile.matches || 0)}</b>${tr("Partidos")}</span>
           <span><b>${esc(profile.followers || 0)}</b>${tr("Seguidores")}</span>
           <span><b>${esc(profile.followingCount || 0)}</b>${tr("Siguiendo")}</span>
-          <span><b>${esc(profile.country || "—")}</b>${tr("País")}</span>
+          <span><b>${esc(profile.country ? `${countryFlag(profile.country)} ${profile.country}` : "—")}</b>${tr("País")}</span>
         </div>
         <p class="section-sub">${esc(profile.bio || "")}</p>
+        ${courts.length ? `<p class="match-player-courts">${courts.map(court => esc(court)).join(" · ")}</p>` : ""}
         <div class="match-player-actions">
           <button class="btn btn-primary" type="button" data-match-action="challenge" data-id="${esc(profile.id)}">${tr("Desafiar")}</button>
           <button class="btn btn-secondary" type="button" data-match-action="${profile.following ? "unfollow" : "follow"}" data-id="${esc(profile.id)}">${tr(profile.following ? "Dejar de seguir" : "Seguir")}</button>
@@ -882,6 +1017,8 @@
       if (state.chatOpen && event.target === chatSheet) closeChat();
     });
     createForm?.addEventListener("submit", createMatch);
+    document.getElementById("challengeResultForm")?.addEventListener("submit", submitChallengeResult);
+    document.getElementById("playerStyleForm")?.addEventListener("submit", submitStyleForm);
     document.getElementById("matchCreateFormat")?.addEventListener("change", toggleCreateFormat);
     createSteps.forEach(button => button.addEventListener("click", () => setCreateStep(Number(button.dataset.createStep))));
     document.getElementById("matchCreateBack")?.addEventListener("click", () => setCreateStep(state.createStep - 1));
@@ -922,6 +1059,9 @@
     resetFilters,
     setActive,
     openDetail,
+    openResultForm,
+    syncResultEditor,
+    openStyleForm,
     closeApp
   };
 

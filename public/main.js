@@ -36,6 +36,8 @@ function countryFlag(name) {
   return country ? country.flag : "";
 }
 
+window.LeagueCountries = COUNTRIES;
+
 let currentUser = null;
 let pendingProfilePhotoFile = null;
 let players = [];
