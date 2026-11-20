@@ -26,6 +26,9 @@
     profileId: null,
     chatId: null,
     chatOpen: false,
+    playerSearch: "",
+    pickedPlayerId: null,
+    dragPlayerId: null,
     messages: [],
     expiresAt: 0,
     lastAuth: null,
@@ -200,14 +203,22 @@
       button.setAttribute("aria-selected", active ? "true" : "false");
     });
     const filterBar = document.getElementById("matchFilterBar");
-    if (filterBar) filterBar.hidden = state.tab === "players";
+    const filterToggle = filterBar?.querySelector?.(".match-filter-toggle");
+    if (filterToggle) filterToggle.hidden = state.tab === "players";
+    const search = document.getElementById("matchPlayerSearch");
+    if (search) search.hidden = state.tab !== "players";
+    const searchWrap = document.getElementById("matchPlayerSearchWrap");
+    if (searchWrap) searchWrap.hidden = state.tab !== "players";
     renderFilterSummary();
+    const locale = window.leagueI18n?.locale || "es";
+    const query = state.playerSearch.trim().toLocaleLowerCase(locale);
     const items = state.tab === "players"
-      ? state.players.filter(player => player.userId !== user()?.id)
+      ? state.players.filter(player => player.userId !== user()?.id &&
+          (!query || String(player.name || "").toLocaleLowerCase(locale).includes(query)))
       : filteredMatches();
     listView.innerHTML = items.length
       ? items.map(item => state.tab === "players" ? playerCard(item) : matchCard(item)).join("")
-      : `<div class="match-empty">${tr(state.tab === "players" ? "No hay jugadores disponibles." : "No hay partidos con estos filtros.")}</div>`;
+      : `<div class="match-empty">${tr(query && state.tab === "players" ? "No hay jugadores con ese nombre." : state.tab === "players" ? "No hay jugadores disponibles." : "No hay partidos con estos filtros.")}</div>`;
     if (count) count.textContent = tr(`${items.length} ${state.tab === "players" ? "jugadores" : "partidos"}`);
   }
 
@@ -243,13 +254,24 @@
     return state.players.find(player => player.userId === match.creatorUserId)?.id || "";
   }
 
+  function canArrangeMatch(match) {
+    return Boolean(match && match.creatorUserId === user()?.id &&
+      match.status !== "completed" && match.status !== "cancelled");
+  }
+
   function teamRows(match, isCreator) {
     const owner = creatorPlayerId(match);
     const locked = match.status === "completed" || match.status === "cancelled";
+    const canArrange = isCreator && !locked;
     return ["A", "B"].map(slot => {
-      const rows = (match.slots?.[slot] || []).map(id => {
+      const rows = (match.slots?.[slot] || []).map((id, index) => {
         const canRemove = isCreator && !locked && id !== owner;
-        return `<div class="match-team-row">
+        const picked = canArrange && state.pickedPlayerId === id;
+        const arrangeAttrs = canArrange
+          ? `draggable="true" data-match-player="${esc(id)}" data-match-action="pickPlayer" data-player="${esc(id)}" data-slot="${slot}" data-index="${index}" data-match-drop="true" data-drop-slot="${slot}" data-drop-index="${index}"`
+          : "";
+        return `<div class="match-team-row ${picked ? "is-picked" : ""}" ${arrangeAttrs}>
+          ${canArrange ? '<span class="match-drag-handle" aria-hidden="true">⋮⋮</span>' : ""}
           ${avatar(playerById(id))}
           <span class="match-team-name">${esc(playerById(id)?.name || tr("Jugador"))}</span>
           ${canRemove ? `<button class="match-team-remove" type="button" data-match-action="removePlayer" data-player="${esc(id)}" title="${tr("Quitar jugador")}" aria-label="${tr("Quitar jugador")}">
@@ -259,7 +281,7 @@
       }).join("");
       return `<div class="match-team match-team-block">
         <span class="match-team-label">${slot}</span>
-        <div class="match-team-list">${rows || `<span class="match-team-empty">${tr("Por definir")}</span>`}</div>
+        <div class="match-team-list" ${canArrange ? `data-match-drop="true" data-match-action="dropPlayer" data-slot="${slot}"` : ""}>${rows || `<span class="match-team-empty">${tr("Por definir")}</span>`}</div>
       </div>`;
     }).join("");
   }
@@ -318,7 +340,7 @@
         ${isCreator ? `
         <div class="match-panel">
           <h4>${tr("Gestionar jugadores y estilo")}</h4>
-          <p class="match-form-hint">${tr("Quita a un jugador con la × de cada equipo. El creador del partido no se puede quitar.")}</p>
+          <p class="match-form-hint">${tr("Arrastra a un jugador a otro equipo o toca al jugador y luego el equipo destino. El creador del partido no se puede quitar.")}</p>
           <form data-match-form="setColor" class="match-card-actions">
             <label><span>${tr("Color de la tarjeta")}</span><input type="color" name="cardColor" value="${esc(match.cardColor || "#d8f3dc")}"></label>
             <button class="btn btn-secondary" type="submit">${tr("Guardar color")}</button>
@@ -448,6 +470,8 @@
 
   function openDetail(id) {
     state.detailId = id;
+    state.pickedPlayerId = null;
+    state.dragPlayerId = null;
     renderDetail();
     startTimers();
     detailView.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -456,6 +480,8 @@
   function closeDetail() {
     state.detailId = null;
     state.profileId = null;
+    state.pickedPlayerId = null;
+    state.dragPlayerId = null;
     startTimers();
     renderList();
   }
@@ -583,6 +609,75 @@
     }
   }
 
+  function resultUserIds(result, side) {
+    const key = side === "winner" ? "winnerUserIds" : "loserUserIds";
+    if (Array.isArray(result?.[key]) && result[key].length) return result[key];
+    const single = result?.[side === "winner" ? "winnerUserId" : "loserUserId"];
+    return single ? [single] : [];
+  }
+
+  function resultNames(result, side, ids) {
+    const key = side === "winner" ? "winnerNames" : "loserNames";
+    if (Array.isArray(result?.[key]) && result[key].length) return result[key];
+    const single = result?.[side === "winner" ? "winnerName" : "loserName"];
+    return single ? [single] : ids.map(id => playerById(id)?.name).filter(Boolean);
+  }
+
+  function isChallengeResult(result) {
+    return Boolean(result && (!result.status || result.status === "confirmed") &&
+      (result.source === "desafio" || result.type === "Partido desafío" ||
+        (result.challengeId && !result.tournamentId && !result.matchId)));
+  }
+
+  function scrollProfileHistory(direction) {
+    const track = document.getElementById("matchHistoryTrack");
+    if (!track) return;
+    const step = Math.max(track.clientWidth || 300, 240) * 0.8;
+    track.scrollLeft = Math.max(0, Number(track.scrollLeft || 0) + direction * step);
+  }
+
+  function profileHistoryMarkup(results, profile) {
+    const userId = profile?.userId || "";
+    const name = profile?.name || "";
+    const history = (Array.isArray(results) ? results : []).filter(result => {
+      if (!isChallengeResult(result)) return false;
+      const winners = resultUserIds(result, "winner");
+      const losers = resultUserIds(result, "loser");
+      return winners.includes(userId) || losers.includes(userId) ||
+        resultNames(result, "winner", winners).includes(name) ||
+        resultNames(result, "loser", losers).includes(name);
+    });
+    if (!history.length) {
+      return `<section class="match-profile-history"><h4>${tr("Historial")}</h4><div class="match-empty">${tr("No hay resultados registrados.")}</div></section>`;
+    }
+    return `<section class="match-profile-history">
+      <div class="match-history-head">
+        <h4>${tr("Historial")}</h4>
+        <div class="match-history-controls">
+          <button class="btn btn-sm btn-secondary" type="button" data-match-action="historyPrev" aria-label="${tr("Anterior")}">‹</button>
+          <button class="btn btn-sm btn-secondary" type="button" data-match-action="historyNext" aria-label="${tr("Siguiente")}">›</button>
+        </div>
+      </div>
+      <div id="matchHistoryTrack" class="match-history-track" tabindex="0" aria-label="${tr("Historial")}">
+        ${history.map(result => {
+          const winners = resultUserIds(result, "winner");
+          const losers = resultUserIds(result, "loser");
+          const won = winners.includes(userId);
+          const rivals = won
+            ? resultNames(result, "loser", losers)
+            : resultNames(result, "winner", winners);
+          const date = result.playedAt || result.created || "";
+          return `<article class="match-history-card">
+            <span class="match-history-type">${esc(result.type || tr("Partido desafío"))}</span>
+            <b>${tr(won ? "Victoria" : "Derrota")}</b>
+            <span>${esc(rivals.join(" / ") || tr("Jugador"))}</span>
+            <small>${esc(result.score || "-")}${date ? ` · ${esc(String(date).slice(0, 10))}` : ""}</small>
+          </article>`;
+        }).join("")}
+      </div>
+    </section>`;
+  }
+
   async function handleAction(event) {
     const button = event.target.closest("[data-match-action]");
     if (!button || (!listView.contains(button) && !detailView.contains(button))) return;
@@ -604,6 +699,26 @@
     if (action === "acceptPlayer") return patch("acceptJoin", { playerId: button.dataset.player });
     if (action === "rejectPlayer") return patch("rejectJoin", { playerId: button.dataset.player });
     if (action === "removePlayer") return patch("removePlayer", { playerId: button.dataset.player });
+    if (action === "pickPlayer" || action === "dropPlayer") {
+      const match = state.matches.find(item => item.id === state.detailId);
+      if (!canArrangeMatch(match)) return;
+      const playerId = state.pickedPlayerId || state.dragPlayerId;
+      const dropSlot = button.dataset.dropSlot || button.dataset.slot;
+      if (action === "pickPlayer" && (!playerId || playerId === button.dataset.player || !dropSlot)) {
+        state.pickedPlayerId = button.dataset.player || null;
+        renderDetail();
+        return;
+      }
+      if (!playerId) return;
+      const payload = { playerId, slot: dropSlot };
+      const dropIndex = button.dataset.dropIndex ?? button.dataset.index;
+      if (dropIndex !== undefined) payload.index = Number(dropIndex);
+      state.pickedPlayerId = null;
+      state.dragPlayerId = null;
+      return patch("movePlayer", payload);
+    }
+    if (action === "historyPrev") return scrollProfileHistory(-1);
+    if (action === "historyNext") return scrollProfileHistory(1);
     if (action === "acceptDate") return patch("acceptDate", { proposalId: button.dataset.proposal });
     if (action === "cancel") return patch("cancel");
     if (action === "leave") {
@@ -636,7 +751,10 @@
 
   async function openProfile(playerId) {
     try {
-      const profile = await request(`/api/players/${encodeURIComponent(playerId)}`);
+      const [profile, results] = await Promise.all([
+        request(`/api/players/${encodeURIComponent(playerId)}`),
+        request("/api/results").catch(() => [])
+      ]);
       state.profileId = playerId;
       state.detailId = null;
       detailView.hidden = false;
@@ -660,7 +778,8 @@
         <div class="match-player-actions">
           <button class="btn btn-primary" type="button" data-match-action="challenge" data-id="${esc(profile.id)}">${tr("Desafiar")}</button>
           <button class="btn btn-secondary" type="button" data-match-action="${profile.following ? "unfollow" : "follow"}" data-id="${esc(profile.id)}">${tr(profile.following ? "Dejar de seguir" : "Seguir")}</button>
-        </div>`;
+        </div>
+        ${profileHistoryMarkup(results, profile)}`;
     } catch (error) {
       notify(error.message);
     }
@@ -724,9 +843,39 @@
     ["matchLevelFilter", "matchZoneFilter", "matchDateFilter", "matchOrderFilter"].forEach(id => {
       document.getElementById(id)?.addEventListener("input", renderList);
     });
+    const playerSearch = document.getElementById("matchPlayerSearch");
+    playerSearch?.addEventListener("input", event => {
+      state.playerSearch = event?.target?.value ?? playerSearch.value ?? "";
+      renderList();
+    });
     listView.addEventListener("click", handleAction);
     detailView.addEventListener("click", handleAction);
     detailView.addEventListener("submit", handleForm);
+    detailView.addEventListener("dragstart", event => {
+      const row = event.target?.closest?.("[data-match-player]");
+      if (!row || !canArrangeMatch(state.matches.find(item => item.id === state.detailId))) return;
+      state.dragPlayerId = row.dataset.matchPlayer;
+      state.pickedPlayerId = state.dragPlayerId;
+      event.dataTransfer?.setData?.("text/plain", state.dragPlayerId);
+      if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+    });
+    detailView.addEventListener("dragover", event => {
+      if (event.target?.closest?.("[data-match-drop]")) event.preventDefault();
+    });
+    detailView.addEventListener("drop", event => {
+      const target = event.target?.closest?.("[data-match-drop]");
+      if (!target) return;
+      event.preventDefault();
+      const match = state.matches.find(item => item.id === state.detailId);
+      const playerId = state.dragPlayerId || event.dataTransfer?.getData?.("text/plain");
+      if (!canArrangeMatch(match) || !playerId) return;
+      const payload = { playerId, slot: target.dataset.dropSlot || target.dataset.slot };
+      if (target.dataset.dropIndex !== undefined) payload.index = Number(target.dataset.dropIndex);
+      state.pickedPlayerId = null;
+      state.dragPlayerId = null;
+      patch("movePlayer", payload);
+    });
+    detailView.addEventListener("dragend", () => { state.dragPlayerId = null; });
     chatForm?.addEventListener("submit", handleForm);
     document.addEventListener("click", event => {
       if (event.target?.closest?.("[data-match-chat-close]")) return closeChat();

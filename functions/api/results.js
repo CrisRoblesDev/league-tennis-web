@@ -6,15 +6,30 @@ export async function onRequestGet(context) {
     gRead(env, "challenges"),
     gRead(env, "players")
   ]);
-  const names = new Map(players.map(player => [player.id, player.name]));
-  const owners = new Map(players.map(player => [player.id, player.userId]));
+  const byId = new Map(players.map(player => [player.id, player]));
+  const idsFor = (result, side) => {
+    const key = side === "winner" ? "winnerIds" : "loserIds";
+    return Array.isArray(result[key]) && result[key].length
+      ? result[key]
+      : [result[`${side}Id`]].filter(Boolean);
+  };
+  const sidesFor = (result, side) => {
+    const entries = idsFor(result, side).map(id => byId.get(id)).filter(Boolean);
+    return {
+      [`${side}Ids`]: entries.map(player => player.id),
+      [`${side}Names`]: entries.map(player => player.name),
+      [`${side}UserIds`]: entries.map(player => player.userId).filter(Boolean)
+    };
+  };
   return jsonResponse(results
     .map(result => ({
       ...result,
-      winnerName: names.get(result.winnerId) || "Jugador",
-      loserName: names.get(result.loserId) || "Jugador",
-      winnerUserId: owners.get(result.winnerId),
-      loserUserId: owners.get(result.loserId)
+      winnerName: byId.get(result.winnerId)?.name || "Jugador",
+      loserName: byId.get(result.loserId)?.name || "Jugador",
+      winnerUserId: byId.get(result.winnerId)?.userId,
+      loserUserId: byId.get(result.loserId)?.userId,
+      ...sidesFor(result, "winner"),
+      ...sidesFor(result, "loser")
     }))
     .sort((left, right) => new Date(right.created) - new Date(left.created)));
 }

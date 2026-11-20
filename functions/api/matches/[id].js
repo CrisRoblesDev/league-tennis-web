@@ -1,4 +1,4 @@
-import { gRead, gWrite, requireAuth, jsonResponse } from "../../_helpers.js";
+import { gRead, gWrite, requireAuth, jsonResponse, validateMatchScore, awardRankingPoint } from "../../_helpers.js";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -42,6 +42,7 @@ export async function onRequestPatch({ request, env, params }) {
   const player = players.find(item => item.userId === userId);
   if (!player) return jsonResponse({ error: "Necesitas un perfil de jugador" }, 403);
   const creator = match.creatorUserId === userId;
+  const locked = match.status === "completed" || match.status === "cancelled";
 
   if (body.action === "join") {
     if (match.status !== "open") return jsonResponse({ error: "Partido cerrado" }, 409);
@@ -114,6 +115,31 @@ export async function onRequestPatch({ request, env, params }) {
     ));
     match.pendingRequests = (match.pendingRequests || []).filter(id => id !== player.id);
     if (participantCount(match) < 2) match.status = "open";
+  } else if (body.action === "movePlayer") {
+    if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
+    if (locked) return jsonResponse({ error: "Este partido ya finalizó" }, 409);
+    const target = typeof body.playerId === "string" ? body.playerId : "";
+    const from = ["A", "B"].find(key => (match.slots?.[key] || []).includes(target));
+    const to = body.slot === "A" || body.slot === "B" ? body.slot : "";
+    if (!from || !to) return jsonResponse({ error: "Jugador o equipo no válido" }, 400);
+    const source = match.slots[from] || [];
+    const destination = match.slots[to] || [];
+    if (from !== to && destination.length >= OPEN_SLOTS) {
+      return jsonResponse({ error: "El equipo ya tiene dos jugadores" }, 409);
+    }
+    const index = Number.isInteger(body.index)
+      ? Math.max(0, Math.min(destination.length, body.index))
+      : destination.length;
+    if (from === to) {
+      const reordered = source.filter(id => id !== target);
+      reordered.splice(index, 0, target);
+      match.slots[to] = reordered;
+    } else {
+      match.slots[from] = source.filter(id => id !== target);
+      const moved = [...destination];
+      moved.splice(index, 0, target);
+      match.slots[to] = moved;
+    }
   } else if (body.action === "setColor") {
     if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
     if (!COLOR.test(body.cardColor || "")) return jsonResponse({ error: "Color inválido" }, 400);
@@ -123,10 +149,59 @@ export async function onRequestPatch({ request, env, params }) {
     match.status = "cancelled";
   } else if (body.action === "reportResult") {
     if (!isParticipant(match, player.id)) return jsonResponse({ error: "No autorizado" }, 403);
-    if (typeof body.score !== "string" || !/^\d{1,2}-\d{1,2}(,\s*\d{1,2}-\d{1,2})*$/.test(body.score.trim())) {
-      return jsonResponse({ error: "Resultado inválido" }, 400);
+    if (locked || match.result?.resultId) {
+      return jsonResponse({ error: "Este partido ya tiene un resultado registrado" }, 409);
     }
-    match.result = { score: body.score.trim(), reportedBy: player.id };
+    const parsedScore = validateMatchScore(body.score);
+    if (!parsedScore) {
+      return jsonResponse({ error: "Ingresa un marcador válido al mejor de 5 sets (por ejemplo 6-4, 4-6, 10-7)." }, 400);
+    }
+    const winnerSlot = parsedScore.winnerIndex === 0 ? "A" : "B";
+    const loserSlot = parsedScore.winnerIndex === 0 ? "B" : "A";
+    const winnerIds = [...new Set(match.slots?.[winnerSlot] || [])];
+    const loserIds = [...new Set(match.slots?.[loserSlot] || [])];
+    if (!winnerIds.length || !loserIds.length) {
+      return jsonResponse({ error: "Ambos equipos deben tener jugadores para registrar el resultado" }, 400);
+    }
+    const score = body.score.trim();
+    const now = new Date().toISOString();
+    const userIdsFor = ids => ids.map(id => players.find(item => item.id === id)?.userId).filter(Boolean);
+    const result = {
+      id: `result-${crypto.randomUUID()}`,
+      winnerId: winnerIds[0],
+      loserId: loserIds[0],
+      winnerIds,
+      loserIds,
+      winnerUserIds: userIdsFor(winnerIds),
+      loserUserIds: userIdsFor(loserIds),
+      category: match.format === "doubles" ? "dobles" : "singles",
+      tournamentId: null,
+      matchId: null,
+      challengeId: match.id,
+      source: "desafio",
+      type: "Partido desafío",
+      score,
+      playedAt: match.date || now,
+      reportedBy: player.id,
+      status: "confirmed",
+      created: now
+    };
+    const results = await gRead(env, "challenges");
+    results.push(result);
+    await awardRankingPoint(env, result);
+    await gWrite(env, "challenges", results);
+    match.result = {
+      resultId: result.id,
+      score,
+      type: result.type,
+      source: result.source,
+      status: result.status,
+      winnerId: result.winnerId,
+      loserId: result.loserId,
+      winnerIds,
+      loserIds,
+      reportedBy: player.id
+    };
     match.status = "completed";
   } else {
     return jsonResponse({ error: "Acción no válida" }, 400);

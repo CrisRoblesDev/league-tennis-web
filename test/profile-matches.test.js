@@ -150,3 +150,41 @@ test("muestra error solo si fallan ambas fuentes", async () => {
 
   assert.match(container.innerHTML, /No se pudieron cargar los partidos: Sin conexión/);
 });
+
+test("Mis partidos incluye los desafíos registrados como Partido desafío", async () => {
+  const currentUser = { id: "user-ana" };
+  const players = [{ id: "player-ana", userId: "user-ana" }];
+  const api = async endpoint => {
+    if (endpoint === "/api/tournament") return { tournaments: [] };
+    if (endpoint === "/api/tournaments") return { users: [], tournaments: [] };
+    if (endpoint === "/api/results") return [{
+      id: "result-1",
+      source: "desafio",
+      type: "Partido desafío",
+      status: "confirmed",
+      score: "6-4, 6-2",
+      playedAt: "2026-11-18T10:00:00.000Z",
+      winnerUserIds: ["user-ana"],
+      loserUserIds: ["user-beto"],
+      winnerNames: ["Ana"],
+      loserNames: ["Beto"]
+    }];
+    throw new Error(`Endpoint inesperado: ${endpoint}`);
+  };
+  const container = { innerHTML: "" };
+  const document = { getElementById: id => id === "profileMatchesList" ? container : null };
+  const loadProfileMatches = loadProfileMatchesFunction()(
+    api,
+    players,
+    currentUser,
+    document,
+    value => String(value ?? "")
+  );
+
+  await loadProfileMatches();
+
+  assert.match(container.innerHTML, /Partido desafío/);
+  assert.match(container.innerHTML, /Beto/);
+  assert.match(container.innerHTML, /6-4, 6-2/);
+  assert.doesNotMatch(container.innerHTML, /No tienes partidos asignados/);
+});

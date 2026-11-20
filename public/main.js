@@ -2470,7 +2470,7 @@ html += '<button type="button" data-module-btn="members" onclick="setAdminModule
 
   html += '<section class="admin-section admin-module" data-module="results" hidden><h3>Resultados de partidos</h3><p class="admin-section-help">Confirma, rechaza o elimina un reporte. Los resultados confirmados impactan el ranking.</p><button class="btn btn-primary" type="button" style="margin-bottom:10px" onclick="openAdminResultForm()">Registrar resultado nuevo</button><div class="grid grid-2 admin-records">' + (pendingResults.length ? pendingResults.map(function(r) {
     return '<article class="card admin-record"><span class="tag ' + (r.status === "disputed" ? "tag-red" : "") + '">' + (r.status === "disputed" ? "En disputa" : "Pendiente") + '</span><h4>' + escapeHtml(r.winnerName) + ' vs ' + escapeHtml(r.loserName) + '</h4><p class="muted">' + escapeHtml(r.score) + '</p><div class="admin-form-actions"><button class="btn btn-primary" onclick="moderateResult(\'' + escapeHtml(r.id) + '\',\'confirm\')">Confirmar</button><button class="btn btn-secondary" onclick="moderateResult(\'' + escapeHtml(r.id) + '\',\'reject\')">Rechazar</button><button class="btn btn-danger" onclick="deleteAdminResult(\'' + escapeHtml(r.id) + '\')">Eliminar</button></div></article>';
-  }).join("") : '<p class="muted">No hay resultados pendientes.</p>') + '</div><details class="admin-history"><summary>Historial de resultados (' + results.length + ')</summary><div class="table-wrap"><table><thead><tr><th>Partido</th><th>Marcador</th><th>Estado</th><th>Fecha</th><th></th></tr></thead><tbody>' + results.map(function(r) { return '<tr><td>' + escapeHtml(r.winnerName) + ' vs ' + escapeHtml(r.loserName) + '</td><td>' + escapeHtml(r.score) + '</td><td>' + r.status + '</td><td>' + (r.playedAt ? formatLocalDate(r.playedAt) : '-') + '</td><td><button class="btn btn-sm btn-danger" onclick="deleteAdminResult(\'' + escapeHtml(r.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div></details>' + '<form id="adminResultForm" class="admin-form admin-result-form" hidden><h4 class="full admin-form-title" id="adminResultFormTitle">Registrar resultado nuevo</h4><p class="full muted" id="adminResultFormDesc">Al guardar, volverá a estado pendiente para que el rival confirme el cambio. Elige el torneo, luego el partido: los 2 jugadores se colocan solos.</p><label>Torneo<select name="tournamentId" required><option value="">Seleccionar torneo</option></select></label><label>Elige el partido<select name="matchId" size="6" required><option value="">Seleccionar tarjeta del main draw</option></select></label><div class="result-players full"><div class="result-player"><b id="adminPlayerAName">—</b><small>Elige un partido del torneo…</small></div><span class="result-vs">vs</span><div class="result-player"><b id="adminPlayerBName">—</b><small>Los 2 jugadores se colocan solos</small></div></div><input type="hidden" name="winnerId" id="adminWinnerHidden"><input type="hidden" name="loserId" id="adminLoserHidden"><input type="hidden" name="score" id="adminScoreHidden"><div class="full" id="adminScoreEditor"></div><label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label><label>Fecha<input name="playedAt" type="date" required></label><div class="admin-form-actions full"><button class="btn btn-primary">Guardar y solicitar confirmación</button><button type="button" class="btn btn-secondary" onclick="cancelAdminResultEdit()">Cancelar</button></div></form></section>';
+  }).join("") : '<p class="muted">No hay resultados pendientes.</p>') + '</div><details class="admin-history"><summary>Historial de resultados (' + results.length + ')</summary><div class="table-wrap"><table><thead><tr><th>Partido</th><th>Marcador</th><th>Estado</th><th>Fecha</th><th></th></tr></thead><tbody>' + results.map(function(r) { return '<tr><td><span class="tag tag-blue">' + escapeHtml(resultTypeLabel(r)) + '</span> ' + escapeHtml(r.winnerName) + ' vs ' + escapeHtml(r.loserName) + '</td><td>' + escapeHtml(r.score) + '</td><td>' + r.status + '</td><td>' + (r.playedAt ? formatLocalDate(r.playedAt) : '-') + '</td><td><button class="btn btn-sm btn-danger" onclick="deleteAdminResult(\'' + escapeHtml(r.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div></details>' + '<form id="adminResultForm" class="admin-form admin-result-form" hidden><h4 class="full admin-form-title" id="adminResultFormTitle">Registrar resultado nuevo</h4><p class="full muted" id="adminResultFormDesc">Al guardar, volverá a estado pendiente para que el rival confirme el cambio. Elige el torneo, luego el partido: los 2 jugadores se colocan solos.</p><label>Torneo<select name="tournamentId" required><option value="">Seleccionar torneo</option></select></label><label>Elige el partido<select name="matchId" size="6" required><option value="">Seleccionar tarjeta del main draw</option></select></label><div class="result-players full"><div class="result-player"><b id="adminPlayerAName">—</b><small>Elige un partido del torneo…</small></div><span class="result-vs">vs</span><div class="result-player"><b id="adminPlayerBName">—</b><small>Los 2 jugadores se colocan solos</small></div></div><input type="hidden" name="winnerId" id="adminWinnerHidden"><input type="hidden" name="loserId" id="adminLoserHidden"><input type="hidden" name="score" id="adminScoreHidden"><div class="full" id="adminScoreEditor"></div><label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label><label>Fecha<input name="playedAt" type="date" required></label><div class="admin-form-actions full"><button class="btn btn-primary">Guardar y solicitar confirmación</button><button type="button" class="btn btn-secondary" onclick="cancelAdminResultEdit()">Cancelar</button></div></form></section>';
 
   html += '<section class="admin-section admin-module" data-module="players" hidden><h3>Jugadores de la liga</h3><p class="admin-section-help">Administra el nombre, nivel y zona que aparecen en la clasificación. Los perfiles con historial deportivo no se pueden borrar.</p><form id="adminPlayerForm" class="admin-form" hidden><input type="hidden" name="playerId"><label class="full">Cuenta vinculada<select name="accountId" required><option value="">Selecciona una cuenta sin perfil</option>' + playersWithoutProfile.map(function(user) { return '<option value="' + escapeHtml(user.id) + '">' + escapeHtml(user.name) + ' · ' + escapeHtml(user.email) + '</option>'; }).join("") + '</select></label><label>Nombre público<input name="name" maxlength="100" required></label><label>Nivel<select name="level" required>' + levels.map(function(level) { return '<option value="' + level + '">' + level + '</option>'; }).join("") + '</select></label><label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label><label>Modalidad<select name="gender" required><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label><label class="full">Zona<select name="zone" required><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label><div class="admin-form-actions full"><button class="btn btn-primary">Guardar perfil</button><button type="button" class="btn btn-secondary" onclick="resetAdminPlayerForm()">Cancelar</button></div></form><button class="btn btn-primary" style="margin-bottom:16px" type="button" onclick="openAdminDynamicEditModal(\'adminPlayerForm\', \'Nuevo jugador\')">Nuevo jugador</button><button class="btn btn-secondary" style="margin-bottom:16px;margin-left:8px" type="button" onclick="openPlayerTransferForm()">Fix Traspasar datos</button><form id="adminPlayerTransferForm" class="admin-form" hidden><p class="full muted">Mueve todo el historial deportivo y los datos de cuenta de un jugador a otro, y elimina el perfil y la cuenta de origen. Úsalo solo para corregir datos al migrar.</p><label>Jugador de origen<select name="sourcePlayerId" required onchange="updatePlayerTransferPreview()"><option value="">Seleccionar origen</option>' + players.map(function(player) { return '<option value="' + escapeHtml(player.id) + '">' + escapeHtml(player.name) + ' · ' + escapeHtml(player.level) + '</option>'; }).join("") + '</select></label><label>Jugador destino<select name="targetPlayerId" required onchange="updatePlayerTransferPreview()"><option value="">Seleccionar destino</option>' + players.map(function(player) { return '<option value="' + escapeHtml(player.id) + '">' + escapeHtml(player.name) + ' · ' + escapeHtml(player.level) + '</option>'; }).join("") + '</select></label><p class="full" id="playerTransferPreview" role="status">Elige origen y destino.</p><div class="admin-form-actions full"><button class="btn btn-danger" type="submit">Traspasar datos</button><button class="btn btn-secondary" type="button" onclick="closeAdminDynamicEditModal()">Cancelar</button></div></form><div class="table-wrap"><table><thead><tr><th>Jugador</th><th>Email</th><th>Nivel</th><th>Categoría</th><th>Modalidad</th><th>Zona</th><th>Partidos</th><th>Puntos</th><th>Acciones</th></tr></thead><tbody>' + players.map(function(player) { return '<tr><td>' + escapeHtml(player.name) + '</td><td>' + escapeHtml(player.email || '-') + '</td><td>' + escapeHtml(player.level) + '</td><td>' + escapeHtml(CATEGORY_LABELS[player.category || "singles"] || "Singles") + '</td><td>' + escapeHtml(GENDER_LABELS[player.gender || "hombres"] || "Hombres") + '</td><td>' + escapeHtml(player.zone) + '</td><td>' + Number(player.matches) + '</td><td>' + Number(player.points) + '</td><td><button class="btn btn-sm btn-dark" onclick="editAdminPlayer(\'' + escapeHtml(player.id) + '\')">Editar</button><button class="btn btn-sm btn-danger" onclick="deleteAdminPlayer(\'' + escapeHtml(player.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div></section>';
 
@@ -3065,6 +3065,7 @@ function showProfileTab(tabName, btn) {
   });
 
   if (tabName === "partidos") loadProfileMatches();
+  else if (tabName === "historial") loadProfileHistory();
   else if (tabName === "pendientes") loadProfilePendingResults();
   else if (tabName === "reportar") initProfileResultForm();
 }
@@ -3075,9 +3076,10 @@ async function loadProfileMatches() {
   const player = players.find(p => p && p.userId === currentUser.id);
   container.innerHTML = '<div class="loader-tennis" role="status" aria-live="polite"><span class="court"><span class="ball"></span></span><span>Cargando partidos…</span></div>';
   try {
-    const [legacyResult, referenceResult] = await Promise.allSettled([
+    const [legacyResult, referenceResult, challengeResult] = await Promise.allSettled([
       api("/api/tournament"),
-      api("/api/tournaments")
+      api("/api/tournaments"),
+      api("/api/results")
     ]);
     if (legacyResult.status === "rejected" && referenceResult.status === "rejected") {
       throw new Error(referenceResult.reason?.message || legacyResult.reason?.message || "No se pudieron cargar los partidos.");
@@ -3113,7 +3115,41 @@ async function loadProfileMatches() {
         };
       });
     });
-    const list = [...referenceList, ...legacyList];
+    const challengeResults = challengeResult.status === "fulfilled" && Array.isArray(challengeResult.value)
+      ? challengeResult.value
+      : [];
+    const winnerIdsFor = result => [
+      result.winnerUserId,
+      ...(Array.isArray(result.winnerUserIds) ? result.winnerUserIds : [])
+    ].filter(Boolean);
+    const loserIdsFor = result => [
+      result.loserUserId,
+      ...(Array.isArray(result.loserUserIds) ? result.loserUserIds : [])
+    ].filter(Boolean);
+    const challengeList = challengeResults.filter(result =>
+      result.status === "confirmed" &&
+      (result.source === "desafio" || result.type === "Partido desafío" ||
+        (result.challengeId && !result.tournamentId && !result.matchId)) &&
+      [...winnerIdsFor(result), ...loserIdsFor(result)].includes(currentUser.id)
+    ).map(result => {
+      const won = winnerIdsFor(result).includes(currentUser.id);
+      const names = Array.isArray(won ? result.loserNames : result.winnerNames)
+        ? (won ? result.loserNames : result.winnerNames)
+        : [];
+      const rival = names.length
+        ? names.join(" / ")
+        : ((won ? result.loserName : result.winnerName) || "Jugador");
+      return {
+        tournament: "Partido desafío",
+        status: "Confirmado",
+        round: won ? "Victoria" : "Derrota",
+        playerAName: currentUser.name || "Tú",
+        playerBName: rival,
+        winnerId: won ? currentUser.id : "rival",
+        score: result.score || ""
+      };
+    });
+    const list = [...challengeList, ...referenceList, ...legacyList];
     if (!list.length) {
       container.innerHTML = '<p class="empty-note">No tienes partidos asignados en ningún torneo.</p>';
       return;
@@ -3175,6 +3211,74 @@ async function loadProfilePendingResults() {
   } catch (error) {
     container.innerHTML = `<p class="empty-note">No se pudieron cargar: ${escapeHtml(error.message)}</p>`;
   }
+}
+
+function resultTypeLabel(result) {
+  if (!result) return "Partido";
+  if (result.source === "desafio" || result.type === "Partido desafío" ||
+      (result.challengeId && !result.tournamentId && !result.matchId)) return "Partido desafío";
+  return result.tournamentId || result.matchId ? "Torneo" : "Partido";
+}
+
+function resultSideIds(result, side) {
+  const key = side === "winner" ? "winnerUserIds" : "loserUserIds";
+  if (Array.isArray(result?.[key]) && result[key].length) return result[key];
+  const single = result?.[side === "winner" ? "winnerUserId" : "loserUserId"];
+  return single ? [single] : [];
+}
+
+function resultSideNames(result, side, ids) {
+  const key = side === "winner" ? "winnerNames" : "loserNames";
+  if (Array.isArray(result?.[key]) && result[key].length) return result[key];
+  const single = result?.[side === "winner" ? "winnerName" : "loserName"];
+  return single ? [single] : ids;
+}
+
+function isProfileChallengeResult(result) {
+  return Boolean(result && result.status === "confirmed" &&
+    (result.source === "desafio" || result.type === "Partido desafío" ||
+      (result.challengeId && !result.tournamentId && !result.matchId)));
+}
+
+async function loadProfileHistory() {
+  const container = document.getElementById("profileHistoryList");
+  if (!container || !currentUser) return;
+  container.innerHTML = '<p class="empty-note">Cargando historial…</p>';
+  try {
+    const results = await api("/api/results");
+    const history = (Array.isArray(results) ? results : []).filter(result =>
+      isProfileChallengeResult(result) &&
+      [...resultSideIds(result, "winner"), ...resultSideIds(result, "loser")].includes(currentUser.id));
+    if (!history.length) {
+      container.innerHTML = '<p class="empty-note">No hay resultados registrados.</p>';
+      return;
+    }
+    container.innerHTML = history.map(result => {
+      const won = resultSideIds(result, "winner").includes(currentUser.id);
+      const rivals = resultSideNames(result, won ? "loser" : "winner",
+        resultSideIds(result, won ? "loser" : "winner"));
+      const date = result.playedAt || result.created || "";
+      return `<article class="profile-history-card" role="listitem">
+        <div class="profile-history-card-head">
+          <b>${escapeHtml(resultTypeLabel(result))}</b>
+          <span class="tag ${won ? "" : "tag-red"}">${won ? "Victoria" : "Derrota"}</span>
+        </div>
+        <p class="muted">${escapeHtml(rivals.join(" / ") || "Jugador")}</p>
+        <p><b>${escapeHtml(result.score || "-")}</b>${date ? ` · ${escapeHtml(formatLocalDate(date))}` : ""}</p>
+      </article>`;
+    }).join("");
+  } catch (error) {
+    container.innerHTML = `<p class="empty-note">No se pudo cargar el historial: ${escapeHtml(error.message)}</p>`;
+  }
+}
+
+function scrollProfileHistory(direction) {
+  const track = document.getElementById("profileHistoryList");
+  if (!track) return;
+  const current = Number(track.scrollLeft || 0);
+  const step = Math.max(track.clientWidth || 300, 240) * 0.8;
+  const target = current + direction * step;
+  track.scrollLeft = direction < 0 && target < step ? 0 : Math.max(0, target);
 }
 
 async function respondProfilePending(resultId, action) {

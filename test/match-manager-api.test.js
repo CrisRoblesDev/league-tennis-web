@@ -421,3 +421,172 @@ test("seguir y dejar de seguir a un jugador persiste en follows.json", async () 
     assert.deepEqual(JSON.parse(atob(files.get("follows.json"))), []);
   });
 });
+
+test("finalizar un desafío guarda Partido desafío y suma 1 punto al ganador", async () => {
+  const { files, githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  files.set("ranking2026.json", encode([
+    { player: "Ana", points: 0 },
+    { player: "Bruno", points: 0 }
+  ]));
+  await seedMatch(files, {
+    id: "m-result",
+    creatorUserId: "u1",
+    creatorPlayerId: "p1",
+    format: "singles",
+    slots: { A: ["p1"], B: ["p2"] },
+    status: "scheduled",
+    pendingRequests: [],
+    dateProposals: [],
+    created: new Date().toISOString()
+  });
+  const { onRequestPatch } = await import("../functions/api/matches/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/matches/m-result", "PATCH", cookie, {
+        action: "reportResult",
+        score: "6-4, 6-2"
+      }),
+      env,
+      params: { id: "m-result" }
+    });
+    assert.equal(response.status, 200);
+    const match = await response.json();
+    assert.equal(match.status, "completed");
+    assert.equal(match.result.type, "Partido desafío");
+    assert.equal(match.result.source, "desafio");
+    assert.equal(match.result.status, "confirmed");
+    assert.equal(match.result.winnerId, "p1");
+    assert.equal(match.result.loserId, "p2");
+
+    const results = JSON.parse(atob(files.get("results.json")));
+    assert.equal(results.length, 1);
+    assert.equal(results[0].rankingPointAwarded, true);
+    assert.deepEqual(results[0].winnerUserIds, ["u1"]);
+    assert.deepEqual(results[0].loserUserIds, ["u2"]);
+
+    const ranking = JSON.parse(atob(files.get("ranking2026.json")));
+    assert.equal(ranking.find(entry => entry.player === "Ana").points, 1);
+    assert.equal(ranking.find(entry => entry.player === "Bruno").points, 0);
+
+    const duplicate = await onRequestPatch({
+      request: request("https://league.example/api/matches/m-result", "PATCH", cookie, {
+        action: "reportResult",
+        score: "6-4, 6-2"
+      }),
+      env,
+      params: { id: "m-result" }
+    });
+    assert.equal(duplicate.status, 409);
+    assert.equal(JSON.parse(atob(files.get("ranking2026.json"))).find(entry => entry.player === "Ana").points, 1);
+  });
+});
+
+test("un resultado inválido no cierra el desafío ni crea un registro", async () => {
+  const { files, githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  await seedMatch(files, {
+    id: "m-bad-score",
+    creatorUserId: "u1",
+    slots: { A: ["p1"], B: ["p2"] },
+    status: "scheduled",
+    pendingRequests: [],
+    dateProposals: []
+  });
+  const { onRequestPatch } = await import("../functions/api/matches/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/matches/m-bad-score", "PATCH", cookie, {
+        action: "reportResult",
+        score: "6-4"
+      }),
+      env,
+      params: { id: "m-bad-score" }
+    });
+    assert.equal(response.status, 400);
+    assert.equal(files.has("results.json"), false);
+    assert.equal(JSON.parse(atob(files.get("matches.json")))[0].status, "scheduled");
+  });
+});
+
+test("el resultado de un desafío en dobles suma 1 punto a cada ganador", async () => {
+  const { files, githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  files.set("ranking2026.json", encode([
+    { player: "Ana", points: 0 },
+    { player: "Bruno", points: 0 },
+    { player: "Carla", points: 0 }
+  ]));
+  await seedMatch(files, {
+    id: "m-doubles",
+    creatorUserId: "u1",
+    format: "doubles",
+    slots: { A: ["p1", "p3"], B: ["p2"] },
+    status: "scheduled",
+    pendingRequests: [],
+    dateProposals: []
+  });
+  const { onRequestPatch } = await import("../functions/api/matches/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/matches/m-doubles", "PATCH", cookie, {
+        action: "reportResult",
+        score: "4-6, 6-3, 10-8"
+      }),
+      env,
+      params: { id: "m-doubles" }
+    });
+    assert.equal(response.status, 200);
+    const results = JSON.parse(atob(files.get("results.json")));
+    assert.deepEqual(results[0].winnerIds, ["p1", "p3"]);
+    assert.deepEqual(results[0].loserIds, ["p2"]);
+    const ranking = JSON.parse(atob(files.get("ranking2026.json")));
+    assert.equal(ranking.find(entry => entry.player === "Ana").points, 1);
+    assert.equal(ranking.find(entry => entry.player === "Carla").points, 1);
+    assert.equal(ranking.find(entry => entry.player === "Bruno").points, 0);
+  });
+});
+
+test("el creador puede mover jugadores entre equipos", async () => {
+  const { files, githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  await seedMatch(files, {
+    id: "m-order",
+    creatorUserId: "u1",
+    format: "doubles",
+    slots: { A: ["p1"], B: ["p2"] },
+    status: "scheduled",
+    pendingRequests: [],
+    dateProposals: []
+  });
+  const { onRequestPatch } = await import("../functions/api/matches/[id].js");
+  await withFetch(githubFetch, async () => {
+    const first = await onRequestPatch({
+      request: request("https://league.example/api/matches/m-order", "PATCH", cookie, {
+        action: "movePlayer",
+        playerId: "p2",
+        slot: "A"
+      }),
+      env,
+      params: { id: "m-order" }
+    });
+    assert.equal(first.status, 200);
+    const moved = await first.json();
+    assert.deepEqual(moved.slots.A, ["p1", "p2"]);
+    assert.deepEqual(moved.slots.B, []);
+
+    const second = await onRequestPatch({
+      request: request("https://league.example/api/matches/m-order", "PATCH", cookie, {
+        action: "movePlayer",
+        playerId: "p1",
+        slot: "B"
+      }),
+      env,
+      params: { id: "m-order" }
+    });
+    assert.equal(second.status, 200);
+    const swapped = await second.json();
+    assert.deepEqual(swapped.slots.A, ["p2"]);
+    assert.deepEqual(swapped.slots.B, ["p1"]);
+  });
+});

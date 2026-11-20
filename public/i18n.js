@@ -394,7 +394,17 @@
       "Este partido ya finalizó": "This match has already ended",
       "No perteneces a este partido": "You are not part of this match",
       "Jugador no encontrado en el partido": "Player not found in this match",
-      "Dobles mixtos": "Mixed doubles"
+      "Dobles mixtos": "Mixed doubles",
+      "Partido desafío": "Challenge match",
+      "Historial": "History",
+      "Buscar por nombre": "Search by name",
+      "No hay jugadores con ese nombre.": "No players found with that name.",
+      "Arrastra a un jugador a otro equipo o toca al jugador y luego el equipo destino. El creador del partido no se puede quitar.": "Drag a player to another team, or tap the player and then the destination team. The match creator can't be removed.",
+      "No hay resultados registrados.": "No results recorded.",
+      "Victoria": "Win",
+      "Derrota": "Loss",
+      "Anterior": "Previous",
+      "Siguiente": "Next"
     },
     ruExtra: {
       "Idioma": "Язык", "MIAMI · LIGA DE TENIS": "МАЙАМИ · ТЕННИСНАЯ ЛИГА",

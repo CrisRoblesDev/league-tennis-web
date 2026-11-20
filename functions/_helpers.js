@@ -318,6 +318,14 @@ export async function requireAdmin(request, env) {
   };
 }
 
+function resultIds(result, side) {
+  const key = side === "winner" ? "winnerIds" : "loserIds";
+  const ids = Array.isArray(result?.[key]) && result[key].length
+    ? result[key]
+    : [result?.[`${side}Id`]].filter(Boolean);
+  return [...new Set(ids)];
+}
+
 export function rankPlayers(players, results) {
   const ranked = players.map(player => ({
     ...player,
@@ -328,12 +336,18 @@ export function rankPlayers(players, results) {
 
   for (const result of results) {
     if (result.status !== "confirmed") continue;
-    const winner = byId.get(result.winnerId);
-    const loser = byId.get(result.loserId);
-    if (!winner || !loser) continue;
-    winner.points += 1;
-    winner.matches += 1;
-    loser.matches += 1;
+    const winners = resultIds(result, "winner");
+    const losers = resultIds(result, "loser");
+    winners.forEach(id => {
+      const winner = byId.get(id);
+      if (!winner) return;
+      winner.points += 1;
+      winner.matches += 1;
+    });
+    losers.forEach(id => {
+      const loser = byId.get(id);
+      if (loser) loser.matches += 1;
+    });
   }
   return ranked.sort((left, right) => right.points - left.points);
 }
@@ -347,18 +361,20 @@ export async function awardRankingPoint(env, result) {
     gRead(env, "ranking2026"),
     gRead(env, "players")
   ]);
-  const winner = players.find(player => player.id === result.winnerId);
-  if (!winner) return;
+  const winners = players.filter(player => resultIds(result, "winner").includes(player.id));
+  if (!winners.length) return;
   const list = Array.isArray(ranking) ? ranking : [];
-  const key = String(winner.name || "").trim().toLowerCase();
-  const entry = list.find(item =>
-    item && typeof item.player === "string" && item.player.trim().toLowerCase() === key
-  );
-  if (entry) {
-    entry.points = (Number.isFinite(entry.points) ? entry.points : 0) + 1;
-  } else {
-    list.push({ player: winner.name, points: 1 });
-  }
+  winners.forEach(winner => {
+    const key = String(winner.name || "").trim().toLowerCase();
+    const entry = list.find(item =>
+      item && typeof item.player === "string" && item.player.trim().toLowerCase() === key
+    );
+    if (entry) {
+      entry.points = (Number.isFinite(entry.points) ? entry.points : 0) + 1;
+    } else {
+      list.push({ player: winner.name, points: 1 });
+    }
+  });
   await gWrite(env, "ranking2026", list);
   result.rankingPointAwarded = true;
 }
@@ -373,13 +389,17 @@ export function buildRanking(playersList, results, tournaments = [], tournamentI
     points: Number.isFinite(player.manualPoints) ? player.manualPoints : (Number.isFinite(player.points) ? player.points : 0)
   }));
   const byId = new Map(ranked.map(player => [player.id, player]));
-  const tally = (winnerId, loserId) => {
-    const winner = byId.get(winnerId);
-    const loser = byId.get(loserId);
-    if (!winner) return;
-    winner.points += 1;
-    winner.matches += 1;
-    if (loser) loser.matches += 1;
+  const tally = (winnerIds, loserIds) => {
+    winnerIds.forEach(id => {
+      const winner = byId.get(id);
+      if (!winner) return;
+      winner.points += 1;
+      winner.matches += 1;
+    });
+    loserIds.forEach(id => {
+      const loser = byId.get(id);
+      if (loser) loser.matches += 1;
+    });
   };
 
   let scopedResults = Array.isArray(results) ? results.filter(result => result.status === "confirmed") : [];
@@ -389,11 +409,11 @@ export function buildRanking(playersList, results, tournaments = [], tournamentI
     scopedResults = [];
     scopedTournaments = scopedTournaments.filter(tournament => tournament.id === tournamentId);
   }
-  scopedResults.forEach(result => tally(result.winnerId, result.loserId));
+  scopedResults.forEach(result => tally(resultIds(result, "winner"), resultIds(result, "loser")));
   scopedTournaments.forEach(tournament => {
     (tournament.matches || []).forEach(match => {
       if (!match || match.status !== "completed" || !match.winnerId || match.score === "BYE") return;
-      tally(match.winnerId, match.winnerId === match.playerAId ? match.playerBId : match.playerAId);
+      tally([match.winnerId], [match.winnerId === match.playerAId ? match.playerBId : match.playerAId]);
     });
   });
   return ranked.sort((left, right) => right.points - left.points);

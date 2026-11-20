@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildRanking,
   getSession,
   hashPw,
   rankPlayers,
@@ -56,6 +57,47 @@ test("ranking awards points only for confirmed results", () => {
     ["p2", 0, 1]
   ]);
   assert.deepEqual(players.map(player => player.points), [0, 0]);
+});
+
+test("buildRanking awards one point to every winner of a doubles challenge result", () => {
+  const players = [
+    { id: "p1", points: 0, matches: 0 },
+    { id: "p2", points: 0, matches: 0 },
+    { id: "p3", points: 0, matches: 0 }
+  ];
+  const ranked = buildRanking(players, [{
+    status: "confirmed",
+    winnerId: "p1",
+    loserId: "p2",
+    winnerIds: ["p1", "p3"],
+    loserIds: ["p2"],
+    source: "desafio"
+  }], []);
+  const byId = new Map(ranked.map(player => [player.id, player]));
+
+  assert.deepEqual(["p1", "p3"].map(id => [byId.get(id).points, byId.get(id).matches]), [[1, 1], [1, 1]]);
+  assert.deepEqual([byId.get("p2").points, byId.get("p2").matches], [0, 1]);
+});
+
+test("rankPlayers awards one point to every winner of a doubles challenge result", () => {
+  const players = [
+    { id: "p1", points: 0, matches: 0 },
+    { id: "p2", points: 0, matches: 0 },
+    { id: "p3", points: 0, matches: 0 }
+  ];
+  const ranked = rankPlayers(players, [{
+    status: "confirmed",
+    winnerId: "p1",
+    loserId: "p2",
+    winnerIds: ["p1", "p3"],
+    loserIds: ["p2"],
+    source: "desafio"
+  }]);
+  const byId = new Map(ranked.map(player => [player.id, player]));
+
+  assert.equal(byId.get("p1").points, 1);
+  assert.equal(byId.get("p3").points, 1);
+  assert.equal(byId.get("p2").points, 0);
 });
 
 test("match scores must be complete and the selected winner must win two sets", () => {
