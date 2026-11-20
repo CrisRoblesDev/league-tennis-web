@@ -123,5 +123,10 @@
     "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
     "targetPlayerId": "player-c5754a9b-a317-4369-af64-ee5b44757471",
     "created": "2026-11-20T03:48:39.460Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
+    "created": "2026-11-20T03:48:40.956Z"
   }
 ]
