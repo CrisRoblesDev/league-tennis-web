@@ -111,18 +111,18 @@
         "player-8bc1391d-4981-424e-8bc9-16e6a6238b78"
       ],
       "B": [
-        "player-ce03213f-4c11-44ad-bf02-d13ccac959d0"
+        "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
+        "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b"
       ]
     },
-    "status": "open",
+    "status": "scheduled",
     "pendingRequests": [
-      "player-5c2f42df-d427-482f-9921-b05016c77af9",
-      "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b"
+      "player-5c2f42df-d427-482f-9921-b05016c77af9"
     ],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-20T03:37:09.107Z",
-    "updated": "2026-11-20T12:11:06.211Z"
+    "updated": "2026-11-20T12:11:44.492Z"
   },
   {
     "id": "match-f40ae570-ee7a-4934-9cb3-b5871be426a2",
