@@ -15,10 +15,10 @@
     "bestOf": 3,
     "cardColor": "#d8f3dc",
     "slots": {
-      "A": [],
-      "B": [
+      "A": [
         "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
-      ]
+      ],
+      "B": []
     },
     "status": "scheduled",
     "pendingRequests": [],
@@ -34,6 +34,6 @@
     ],
     "result": null,
     "created": "2026-11-20T00:54:00.612Z",
-    "updated": "2026-11-20T00:54:58.763Z"
+    "updated": "2026-11-20T01:53:38.193Z"
   }
 ]
