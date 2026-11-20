@@ -10,7 +10,13 @@
     "created": "2026-11-02T00:54:44.696Z",
     "manualPoints": 4,
     "category": "singles",
-    "gender": "hombres"
+    "gender": "hombres",
+    "country": "Brasil",
+    "bio": null,
+    "cardColor": "#00ffff",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-e6f56afa-2d57-41e2-a158-6c5c8cf52664",
