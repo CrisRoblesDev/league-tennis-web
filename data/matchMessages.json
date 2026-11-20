@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "message-35319e09-4902-4e7e-87f5-62eed98acd3b",
+    "matchId": "match-c628cc53-e568-40c7-aa8f-ade909a9bc4a",
+    "userId": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+    "playerId": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
+    "name": "Roberto Estrugo",
+    "photo": null,
+    "text": "Hola",
+    "created": "2026-11-20T03:10:37.933Z"
+  }
+]
