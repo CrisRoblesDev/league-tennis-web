@@ -114,12 +114,13 @@
     "status": "open",
     "pendingRequests": [
       "player-5c2f42df-d427-482f-9921-b05016c77af9",
-      "player-8bc1391d-4981-424e-8bc9-16e6a6238b78"
+      "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
+      "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b"
     ],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-20T03:37:09.107Z",
-    "updated": "2026-11-20T12:08:43.211Z"
+    "updated": "2026-11-20T12:09:09.964Z"
   },
   {
     "id": "match-f40ae570-ee7a-4934-9cb3-b5871be426a2",
