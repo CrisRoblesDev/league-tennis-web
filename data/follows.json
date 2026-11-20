@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "followerUserId": "user-94c3d05c-a460-4993-b0f7-1c92f3ac470e",
+    "targetPlayerId": "player-17abe526-2ec4-4bf1-ae85-54b13e682911",
+    "created": "2026-11-20T01:55:24.001Z"
+  }
+]
