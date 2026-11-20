@@ -333,3 +333,53 @@ test("la tarjeta del desafío muestra su nivel", async () => {
   await flush();
   assert.match(get("matchListView").innerHTML, /class="match-level"[^>]*>4\.0/);
 });
+
+test("un dobles muestra dos plazas por equipo y los tres cupos pendientes", async () => {
+  const players = [{ id: "p1", userId: "u1", name: "Yo" }];
+  const matches = [{
+    id: "m1", creatorUserId: "u1", status: "open", format: "doubles",
+    slots: { A: ["p1"], B: [] }
+  }];
+  const { get } = setup({ players, matches });
+  await flush();
+  window.MatchManager.openDetail("m1");
+
+  const html = get("matchDetailView").innerHTML;
+  assert.equal((html.match(/class="match-team-row[^"]*"/g) || []).length, 4);
+  assert.equal((html.match(/Por definir/g) || []).length, 3);
+});
+
+test("la tarjeta de un dobles muestra dos plazas por equipo", async () => {
+  const players = [
+    { id: "p1", userId: "u1", name: "Yo" },
+    { id: "p2", userId: "u2", name: "Ana" }
+  ];
+  const matches = [{
+    id: "m1", creatorUserId: "u1", status: "open", format: "doubles",
+    slots: { A: ["p1"], B: ["p2"] }
+  }];
+  const { get } = setup({ players, matches });
+  await flush();
+
+  const html = get("matchListView").innerHTML;
+  assert.equal((html.match(/class="match-team-player"/g) || []).length, 4);
+  assert.equal((html.match(/Por definir/g) || []).length, 2);
+});
+
+test("un singles mantiene una sola plaza por equipo", async () => {
+  const players = [
+    { id: "p1", userId: "u1", name: "Yo" },
+    { id: "p2", userId: "u2", name: "Ana" }
+  ];
+  const matches = [{
+    id: "m1", creatorUserId: "u1", status: "scheduled",
+    slots: { A: ["p1"], B: ["p2"] }
+  }];
+  const { get } = setup({ players, matches });
+  await flush();
+  window.MatchManager.openDetail("m1");
+
+  const html = get("matchDetailView").innerHTML;
+  assert.equal((html.match(/class="match-team-row[^"]*"/g) || []).length, 2);
+  assert.equal((html.match(/Por definir/g) || []).length, 0);
+});

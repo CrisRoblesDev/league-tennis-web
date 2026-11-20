@@ -90,6 +90,10 @@
     return names.length ? names.join(" / ") : tr("Por definir");
   }
 
+  function teamCapacity(match) {
+    return match.format === "doubles" ? 2 : 1;
+  }
+
   function timeRange(match) {
     return match.endTime ? `${match.startTime || ""} – ${match.endTime}` : (match.startTime || "");
   }
@@ -171,8 +175,14 @@
           <span>${tr("Mejor de")} ${esc(match.bestOf || 3)}</span>
         </div>
         <div class="match-teams">
-          <div class="match-team"><span class="match-team-label">A</span>${avatar(playerById(match.slots?.A?.[0]))}<span>${esc(teamNames(match, "A"))}</span></div>
-          <div class="match-team"><span class="match-team-label">B</span>${avatar(playerById(match.slots?.B?.[0]))}<span>${esc(teamNames(match, "B"))}</span></div>
+          ${["A", "B"].map(slot => {
+            const ids = match.slots?.[slot] || [];
+            const players = Array.from({ length: teamCapacity(match) }, (_, index) => {
+              const player = playerById(ids[index]);
+              return `<span class="match-team-player">${player ? avatar(player) : '<span class="match-avatar is-empty">+</span>'}<span>${esc(player?.name || tr("Por definir"))}</span></span>`;
+            }).join("");
+            return `<div class="match-team"><span class="match-team-label">${slot}</span>${players}</div>`;
+          }).join("")}
         </div>
         <div class="match-card-actions">
           <button class="btn btn-dark" type="button" data-match-action="detail" data-id="${esc(match.id)}">${tr("Ver detalle")}</button>
@@ -282,8 +292,12 @@
     const owner = creatorPlayerId(match);
     const locked = match.status === "completed" || match.status === "cancelled";
     const canArrange = isCreator && !locked;
+    const capacity = teamCapacity(match);
     return ["A", "B"].map(slot => {
-      const rows = (match.slots?.[slot] || []).map((id, index) => {
+      const ids = match.slots?.[slot] || [];
+      const rows = Array.from({ length: capacity }, (_, index) => {
+        const id = ids[index];
+        if (!id) return `<div class="match-team-row is-empty"><span class="match-avatar is-empty">+</span><span class="match-team-empty">${tr("Por definir")}</span></div>`;
         const canRemove = isCreator && !locked && id !== owner;
         const picked = canArrange && state.pickedPlayerId === id;
         const arrangeAttrs = canArrange
@@ -300,7 +314,7 @@
       }).join("");
       return `<div class="match-team match-team-block">
         <span class="match-team-label">${slot}</span>
-        <div class="match-team-list" ${canArrange ? `data-match-drop="true" data-match-action="dropPlayer" data-slot="${slot}"` : ""}>${rows || `<span class="match-team-empty">${tr("Por definir")}</span>`}</div>
+        <div class="match-team-list" ${canArrange ? `data-match-drop="true" data-match-action="dropPlayer" data-slot="${slot}"` : ""}>${rows}</div>
       </div>`;
     }).join("");
   }
