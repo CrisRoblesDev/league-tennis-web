@@ -52,12 +52,13 @@
     },
     "status": "open",
     "pendingRequests": [
-      "player-ce03213f-4c11-44ad-bf02-d13ccac959d0"
+      "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
+      "player-99183ac7-a450-456a-a359-6f32efb90402"
     ],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-20T03:00:59.453Z",
-    "updated": "2026-11-20T03:11:40.202Z"
+    "updated": "2026-11-20T03:22:20.690Z"
   },
   {
     "id": "match-e414d9ef-9c47-44c3-87c5-16bbb30b931e",
