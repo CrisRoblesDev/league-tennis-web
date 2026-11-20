@@ -76,22 +76,22 @@
     "cardColor": "#00ff00",
     "slots": {
       "A": [
-        "player-99183ac7-a450-456a-a359-6f32efb90402"
+        "player-99183ac7-a450-456a-a359-6f32efb90402",
+        "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
       ],
       "B": [
         "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
         "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b"
       ]
     },
-    "status": "open",
+    "status": "scheduled",
     "pendingRequests": [
-      "player-5c2f42df-d427-482f-9921-b05016c77af9",
-      "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
+      "player-5c2f42df-d427-482f-9921-b05016c77af9"
     ],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-20T03:37:09.107Z",
-    "updated": "2026-11-20T19:04:55.649Z"
+    "updated": "2026-11-20T19:05:01.334Z"
   },
   {
     "id": "match-f40ae570-ee7a-4934-9cb3-b5871be426a2",
