@@ -1,25 +1,5 @@
 [
   {
-    "id": "message-dfe3a083-8d75-4f1a-a351-6eb47f3b9d0c",
-    "matchId": "match-1e5194e9-e927-41ad-98fa-4c36bf1150aa",
-    "userId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
-    "playerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
-    "name": "Jesús Har",
-    "photo": null,
-    "text": "Hola",
-    "created": "2026-11-19T22:26:16.372Z"
-  },
-  {
-    "id": "message-287fe67d-a1f0-4c06-b237-0e717e33619c",
-    "matchId": "match-1e5194e9-e927-41ad-98fa-4c36bf1150aa",
-    "userId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
-    "playerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
-    "name": "Jesús Har",
-    "photo": null,
-    "text": "Hola qué tal prueba",
-    "created": "2026-11-19T22:26:29.435Z"
-  },
-  {
     "id": "message-310037e8-fe94-4814-b465-8e79cb707142",
     "matchId": "match-3d6ef2be-403f-4c0a-b66c-039f538f6236",
     "userId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
