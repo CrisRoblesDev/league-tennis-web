@@ -81,10 +81,12 @@
       "B": []
     },
     "status": "open",
-    "pendingRequests": [],
+    "pendingRequests": [
+      "player-99183ac7-a450-456a-a359-6f32efb90402"
+    ],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-20T03:21:00.574Z",
-    "updated": "2026-11-20T03:21:00.574Z"
+    "updated": "2026-11-20T03:22:06.448Z"
   }
 ]
