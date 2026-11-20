@@ -322,7 +322,13 @@
     "manualPoints": 0,
     "category": "singles",
     "gender": "mujeres",
-    "created": "2026-11-13T19:22:58.469Z"
+    "created": "2026-11-13T19:22:58.469Z",
+    "country": "Brasil",
+    "bio": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-a223eaf3-c486-4b42-a07d-126e387352b9",
