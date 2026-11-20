@@ -113,11 +113,13 @@
       "B": []
     },
     "status": "open",
-    "pendingRequests": [],
+    "pendingRequests": [
+      "player-2097de7a-ce8e-4ba3-8645-5f7e8f52cbc0"
+    ],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-20T03:37:09.107Z",
-    "updated": "2026-11-20T03:37:09.107Z"
+    "updated": "2026-11-20T09:24:48.885Z"
   },
   {
     "id": "match-f40ae570-ee7a-4934-9cb3-b5871be426a2",
