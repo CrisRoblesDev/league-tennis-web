@@ -18,5 +18,15 @@
     "photo": null,
     "text": "Quiero jugar",
     "created": "2026-11-20T03:11:48.098Z"
+  },
+  {
+    "id": "message-de8f0e7b-c6d0-4608-84a0-98ce216abf5a",
+    "matchId": "match-c628cc53-e568-40c7-aa8f-ade909a9bc4a",
+    "userId": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
+    "playerId": "player-99183ac7-a450-456a-a359-6f32efb90402",
+    "name": "Felipe Camposano",
+    "photo": null,
+    "text": "Q",
+    "created": "2026-11-20T03:23:40.565Z"
   }
 ]
