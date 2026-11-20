@@ -144,7 +144,9 @@
     "score": "6-0, 6-2",
     "playedAt": "2026-11-19",
     "reportedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
-    "status": "pending",
-    "created": "2026-11-20T04:03:37.348Z"
+    "status": "confirmed",
+    "created": "2026-11-20T04:03:37.348Z",
+    "moderatedBy": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "moderatedAt": "2026-11-20T04:03:46.805Z"
   }
 ]
