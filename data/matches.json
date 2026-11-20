@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "id": "match-25cc2170-7aef-47ab-84bf-10ddae0ebfa2",
+    "creatorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "creatorPlayerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
+    "sport": "tennis",
+    "format": "singles",
+    "date": "2026-11-27",
+    "startTime": "06:29",
+    "endTime": "08:51",
+    "court": "1",
+    "zone": "Aventura / Sunny Isles",
+    "level": "4.0",
+    "notes": "Ball",
+    "bestOf": 3,
+    "cardColor": "#0000ff",
+    "slots": {
+      "A": [
+        "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
+      ],
+      "B": []
+    },
+    "status": "open",
+    "pendingRequests": [],
+    "dateProposals": [],
+    "result": null,
+    "created": "2026-11-20T02:56:15.237Z",
+    "updated": "2026-11-20T02:56:15.237Z"
+  }
+]
