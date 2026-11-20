@@ -53,5 +53,10 @@
     "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
     "targetPlayerId": "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b",
     "created": "2026-11-20T03:43:18.558Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-cc06f448-6d9a-4cfa-bd2e-8e968255cb16",
+    "created": "2026-11-20T03:43:20.289Z"
   }
 ]
