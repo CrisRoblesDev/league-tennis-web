@@ -3,14 +3,18 @@ import { gRead, gWrite, requireAuth, jsonResponse, validateMatchScore, awardRank
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const COLOR = /^#[0-9a-fA-F]{6}$/;
-const OPEN_SLOTS = 2;
 
 function isParticipant(match, playerId) {
   return Object.values(match.slots || {}).some(slot => slot.includes(playerId));
 }
 
-function participantCount(match) {
-  return Object.values(match.slots || {}).reduce((total, slot) => total + (Array.isArray(slot) ? slot.length : 0), 0);
+function teamCapacity(match) {
+  return match.format === "doubles" ? 2 : 1;
+}
+
+function isMatchFull(match) {
+  const capacity = teamCapacity(match);
+  return (match.slots?.A || []).length >= capacity && (match.slots?.B || []).length >= capacity;
 }
 
 export async function onRequestGet({ request, env, params }) {
@@ -56,11 +60,14 @@ export async function onRequestPatch({ request, env, params }) {
     if (!target) return jsonResponse({ error: "Solicitud no encontrada" }, 404);
     match.pendingRequests = (match.pendingRequests || []).filter(id => id !== target);
     if (!isParticipant(match, target)) {
-      const slot = match.slots.B.length <= match.slots.A.length ? "B" : "A";
-      if (match.slots[slot].length >= OPEN_SLOTS) return jsonResponse({ error: "Partido lleno" }, 409);
+      const capacity = teamCapacity(match);
+      const aOpen = match.slots.A.length < capacity;
+      const bOpen = match.slots.B.length < capacity;
+      const slot = aOpen && (!bOpen || match.slots.A.length <= match.slots.B.length) ? "A" : "B";
+      if (match.slots[slot].length >= capacity) return jsonResponse({ error: "Partido lleno" }, 409);
       match.slots[slot].push(target);
     }
-    match.status = "scheduled";
+    if (isMatchFull(match)) match.status = "scheduled";
   } else if (body.action === "rejectJoin") {
     if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
     match.pendingRequests = (match.pendingRequests || []).filter(id => id !== body.playerId);
@@ -103,7 +110,7 @@ export async function onRequestPatch({ request, env, params }) {
     }
     match.slots[slot] = match.slots[slot].filter(id => id !== target);
     match.pendingRequests = (match.pendingRequests || []).filter(id => id !== target);
-    if (participantCount(match) < 2) match.status = "open";
+    if (!isMatchFull(match) && match.status === "scheduled") match.status = "open";
   } else if (body.action === "leave") {
     if (!isParticipant(match, player.id)) return jsonResponse({ error: "No perteneces a este partido" }, 403);
     if (creator) return jsonResponse({ error: "Como creador, cancela el partido" }, 403);
@@ -114,7 +121,7 @@ export async function onRequestPatch({ request, env, params }) {
       [key, (Array.isArray(ids) ? ids : []).filter(id => id !== player.id)]
     ));
     match.pendingRequests = (match.pendingRequests || []).filter(id => id !== player.id);
-    if (participantCount(match) < 2) match.status = "open";
+    if (!isMatchFull(match) && match.status === "scheduled") match.status = "open";
   } else if (body.action === "movePlayer") {
     if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
     if (locked) return jsonResponse({ error: "Este partido ya finalizó" }, 409);
@@ -124,7 +131,7 @@ export async function onRequestPatch({ request, env, params }) {
     if (!from || !to) return jsonResponse({ error: "Jugador o equipo no válido" }, 400);
     const source = match.slots[from] || [];
     const destination = match.slots[to] || [];
-    if (from !== to && destination.length >= OPEN_SLOTS) {
+    if (from !== to && destination.length >= teamCapacity(match)) {
       return jsonResponse({ error: "El equipo ya tiene dos jugadores" }, 409);
     }
     const index = Number.isInteger(body.index)

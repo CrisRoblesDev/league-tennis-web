@@ -162,6 +162,7 @@
           <span class="match-status" data-status="${esc(match.status)}">${tr(status)}</span>
           ${pending.includes(me?.id) && match.status === "open" ? `<span class="match-status" data-status="pending">${tr("Solicitud enviada")}</span>` : ""}
           <span class="match-meta"><span>${tr(match.format === "doubles" ? "Dobles" : "Individual")}</span></span>
+          <span class="match-level" title="${tr("Nivel")}">${esc(match.level || tr("Nivel libre"))}</span>
         </div>
         <h3>${esc(date)} · ${esc(timeRange(match))}</h3>
         <div class="match-meta">
@@ -310,7 +311,7 @@
     listView.hidden = true;
     detailView.hidden = false;
     const me = myPlayer();
-    const canAccept = (match.pendingRequests || []).includes(me?.id);
+    const canAccept = match.status === "open" && (match.pendingRequests || []).includes(me?.id);
     const isCreator = match.creatorUserId === user()?.id;
     const isPlayer = Boolean(me) && ["A", "B"].some(slot => (match.slots?.[slot] || []).includes(me.id));
     const canLeave = isPlayer && !isCreator && match.status !== "completed" && match.status !== "cancelled";

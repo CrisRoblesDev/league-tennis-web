@@ -18,12 +18,14 @@ function createStore() {
   const files = new Map([
     ["users.json", encode([
       { id: "u1", name: "Ana", role: "user" },
-      { id: "u2", name: "Bruno", role: "user" }
+      { id: "u2", name: "Bruno", role: "user" },
+      { id: "u4", name: "Dana", role: "user" }
     ])],
     ["players.json", encode([
       { id: "p1", userId: "u1", name: "Ana", level: "4.0", zone: "Aventura / Sunny Isles", photo: null, points: 4, matches: 6 },
       { id: "p2", userId: "u2", name: "Bruno", level: "3.5", zone: "Kendall / Doral", photo: null, points: 2, matches: 5 },
-      { id: "p3", userId: null, name: "Carla", level: "3.5", zone: "Kendall / Doral", photo: null, points: 1, matches: 3 }
+      { id: "p3", userId: null, name: "Carla", level: "3.5", zone: "Kendall / Doral", photo: null, points: 1, matches: 3 },
+      { id: "p4", userId: "u4", name: "Dana", level: "4.0", zone: "Kendall / Doral", photo: null, points: 0, matches: 0 }
     ])]
   ]);
   const githubFetch = async (input, options = {}) => {
@@ -146,6 +148,49 @@ test("crear dobles con compañero y dos rivales llena ambos equipos", async () =
     assert.equal(match.format, "doubles");
     assert.deepEqual(match.slots.A, ["p1", "p3"]);
     assert.deepEqual(match.slots.B, ["p2"]);
+  });
+});
+
+test("un dobles admite cuatro jugadores con aceptaciones en distintos horarios", async () => {
+  const { githubFetch } = createStore();
+  const cookies = { u1: await cookieFor("u1"), u2: await cookieFor("u2"), u4: await cookieFor("u4") };
+  const { onRequestPost } = await import("../functions/api/matches/index.js");
+  const { onRequestPatch } = await import("../functions/api/matches/[id].js");
+  await withFetch(githubFetch, async () => {
+    const created = await onRequestPost({
+      request: request("https://league.example/api/matches", "POST", cookies.u1, {
+        format: "doubles", date: "2026-11-22", startTime: "10:00",
+        teammatePlayerId: "p3", opponentPlayerId: "p2"
+      }),
+      env
+    });
+    const match = await created.json();
+    assert.deepEqual(match.slots.A, ["p1", "p3"]);
+    assert.deepEqual(match.slots.B, ["p2"]);
+    assert.equal(match.status, "open");
+
+    const first = await onRequestPatch({
+      request: request(`https://league.example/api/matches/${match.id}`, "PATCH", cookies.u2, { action: "acceptJoin" }),
+      env, params: { id: match.id }
+    });
+    const afterFirst = await first.json();
+    assert.equal(afterFirst.status, "open");
+    assert.deepEqual(afterFirst.pendingRequests, []);
+
+    const join = await onRequestPatch({
+      request: request(`https://league.example/api/matches/${match.id}`, "PATCH", cookies.u4, { action: "join" }),
+      env, params: { id: match.id }
+    });
+    assert.equal(join.status, 200);
+
+    const second = await onRequestPatch({
+      request: request(`https://league.example/api/matches/${match.id}`, "PATCH", cookies.u4, { action: "acceptJoin" }),
+      env, params: { id: match.id }
+    });
+    const afterSecond = await second.json();
+    assert.equal(afterSecond.status, "scheduled");
+    assert.deepEqual(afterSecond.slots.A, ["p1", "p3"]);
+    assert.deepEqual(afterSecond.slots.B, ["p2", "p4"]);
   });
 });
 

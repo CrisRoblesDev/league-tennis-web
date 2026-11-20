@@ -323,3 +323,13 @@ test("el perfil de jugador muestra su estilo y bandera", async () => {
   assert.match(detailView.innerHTML, /Cancha 1/);
   assert.match(detailView.innerHTML, /Argentina/);
 });
+
+test("la tarjeta del desafío muestra su nivel", async () => {
+  const matches = [{
+    id: "m1", creatorUserId: "u1", status: "open", format: "doubles",
+    level: "4.0", slots: { A: ["p1"], B: [] }
+  }];
+  const { get } = setup({ matches });
+  await flush();
+  assert.match(get("matchListView").innerHTML, /class="match-level"[^>]*>4\.0/);
+});

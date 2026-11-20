@@ -2510,6 +2510,8 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 .match-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
 .match-card:hover { transform: translateY(-4px); box-shadow: 0 32px 52px -28px rgba(16,36,58,.65), inset 0 1px 0 rgba(255,255,255,.9); }
 .match-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.match-level { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:999px; border:1px solid rgba(39,110,74,.2); background:rgba(212,243,220,.9); color:#1d5137; font-size:10px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; }
+.match-level::before { content:"🎾"; font-size:11px; }
 .match-status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 10px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; }
 .match-status[data-status="open"] { background: #f4d35e; color: var(--navy); }
 .match-status[data-status="pending"] { background: #cfe0f7; color: #1f3557; }
