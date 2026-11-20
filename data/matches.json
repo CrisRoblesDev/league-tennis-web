@@ -51,10 +51,12 @@
       "B": []
     },
     "status": "open",
-    "pendingRequests": [],
+    "pendingRequests": [
+      "player-ce03213f-4c11-44ad-bf02-d13ccac959d0"
+    ],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-20T03:00:59.453Z",
-    "updated": "2026-11-20T03:01:13.243Z"
+    "updated": "2026-11-20T03:11:40.202Z"
   }
 ]
