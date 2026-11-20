@@ -1,1 +1,152 @@
-[]
+[
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-17abe526-2ec4-4bf1-ae85-54b13e682911",
+    "created": "2026-11-20T03:42:44.368Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-5c2f42df-d427-482f-9921-b05016c77af9",
+    "created": "2026-11-20T03:42:47.686Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-5882f81e-68d7-4047-a4e2-24ef8e247e12",
+    "created": "2026-11-20T03:42:52.200Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-4361b4ac-9912-4ad7-a404-c80839d29d20",
+    "created": "2026-11-20T03:42:54.668Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-d7ed665d-17d1-4349-8899-0522fcf95113",
+    "created": "2026-11-20T03:42:57.174Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-fc961c15-60f3-4cfc-b891-61a8054682d7",
+    "created": "2026-11-20T03:43:01.527Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-92700dae-122b-4a9e-a4bf-532798d4d138",
+    "created": "2026-11-20T03:43:05.543Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-bac7b039-5c06-4bbd-98da-344b47abd82d",
+    "created": "2026-11-20T03:43:11.918Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-f1070b0a-5b06-42a1-a677-2ff27405c7c3",
+    "created": "2026-11-20T03:43:14.293Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
+    "created": "2026-11-20T03:43:16.611Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b",
+    "created": "2026-11-20T03:43:18.558Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-cc06f448-6d9a-4cfa-bd2e-8e968255cb16",
+    "created": "2026-11-20T03:43:20.289Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-8154d502-9055-4692-9ece-4f03e9e1a9eb",
+    "created": "2026-11-20T03:43:21.925Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-171c8501-6929-494b-917d-f25368ad7e17",
+    "created": "2026-11-20T03:43:23.629Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-a223eaf3-c486-4b42-a07d-126e387352b9",
+    "created": "2026-11-20T03:43:29.308Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-76298acf-664b-4115-a7ab-b07211d56106",
+    "created": "2026-11-20T03:43:58.779Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-701d5943-166d-4204-973e-13b8c225e963",
+    "created": "2026-11-20T03:44:02.827Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-e6f56afa-2d57-41e2-a158-6c5c8cf52664",
+    "created": "2026-11-20T03:44:13.183Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-2097de7a-ce8e-4ba3-8645-5f7e8f52cbc0",
+    "created": "2026-11-20T03:44:23.174Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-32c50521-9127-4805-855e-ad15a8d0eb8e",
+    "created": "2026-11-20T03:44:25.491Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-27e46df1-084c-4861-9257-7d90d4cc5eda",
+    "created": "2026-11-20T03:44:27.386Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-99183ac7-a450-456a-a359-6f32efb90402",
+    "created": "2026-11-20T03:48:33.092Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-1554f1e0-7d32-4950-b127-efe3b3018b4a",
+    "created": "2026-11-20T03:48:36.095Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-59a3a389-c10c-4157-9d35-71d507974212",
+    "created": "2026-11-20T03:48:37.677Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-c5754a9b-a317-4369-af64-ee5b44757471",
+    "created": "2026-11-20T03:48:39.460Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-0d10cf64-24f7-4722-bb75-f99877df373d",
+    "created": "2026-11-20T03:48:45.005Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-04bd9057-7162-479f-b96b-25abb71f80e1",
+    "created": "2026-11-20T03:48:49.487Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-23bafe61-c6a8-4eb2-a9ce-e6ad2ca6fe9f",
+    "created": "2026-11-20T03:48:51.552Z"
+  },
+  {
+    "followerUserId": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
+    "targetPlayerId": "player-17abe526-2ec4-4bf1-ae85-54b13e682911",
+    "created": "2026-11-20T04:16:14.592Z"
+  },
+  {
+    "followerUserId": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
+    "targetPlayerId": "player-17abe526-2ec4-4bf1-ae85-54b13e682911",
+    "created": "2026-11-20T04:19:06.905Z"
+  }
+]

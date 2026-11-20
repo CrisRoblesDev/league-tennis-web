@@ -10,7 +10,13 @@
     "created": "2026-11-02T00:54:44.696Z",
     "manualPoints": 4,
     "category": "singles",
-    "gender": "hombres"
+    "gender": "hombres",
+    "country": "México",
+    "bio": null,
+    "cardColor": "#00ffff",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-e6f56afa-2d57-41e2-a158-6c5c8cf52664",
@@ -35,7 +41,15 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 0
+    "manualPoints": 0,
+    "country": "Argentina",
+    "bio": "Prueba",
+    "cardColor": "#ff00ff",
+    "avatarBorder": "#ffff00",
+    "nameColor": "#0000ff",
+    "courts": [
+      "Cancha en ..."
+    ]
   },
   {
     "id": "player-76298acf-664b-4115-a7ab-b07211d56106",
@@ -137,7 +151,13 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 4
+    "manualPoints": 4,
+    "country": "España",
+    "bio": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-99183ac7-a450-456a-a359-6f32efb90402",
@@ -149,7 +169,13 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-03T02:50:34.510Z"
+    "created": "2026-11-03T02:50:34.510Z",
+    "country": "Chile",
+    "bio": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-8154d502-9055-4692-9ece-4f03e9e1a9eb",
@@ -249,12 +275,16 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "mujeres",
-    "country": "",
-    "bio": "",
+    "country": "Rusia",
+    "bio": null,
     "photo": null,
     "matches": 0,
     "points": 0,
-    "created": "2026-11-12T20:07:42.345Z"
+    "created": "2026-11-12T20:07:42.345Z",
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-c5754a9b-a317-4369-af64-ee5b44757471",
@@ -332,7 +362,13 @@
     "manualPoints": 4,
     "category": "singles",
     "gender": "hombres",
-    "created": "2026-11-18T15:28:41.114Z"
+    "created": "2026-11-18T15:28:41.114Z",
+    "country": "Estados Unidos",
+    "bio": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-701d5943-166d-4204-973e-13b8c225e963",
