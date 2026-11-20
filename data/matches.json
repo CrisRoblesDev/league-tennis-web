@@ -52,7 +52,7 @@
         "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
       ]
     },
-    "status": "open",
+    "status": "scheduled",
     "pendingRequests": [],
     "dateProposals": [
       {
@@ -61,11 +61,11 @@
         "date": "2026-11-20",
         "startTime": "21:53",
         "endTime": "",
-        "status": "pending"
+        "status": "accepted"
       }
     ],
     "result": null,
     "created": "2026-11-20T00:54:00.612Z",
-    "updated": "2026-11-20T00:54:44.638Z"
+    "updated": "2026-11-20T00:54:58.763Z"
   }
 ]
