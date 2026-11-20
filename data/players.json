@@ -163,7 +163,13 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-03T02:50:34.510Z"
+    "created": "2026-11-03T02:50:34.510Z",
+    "country": "Brasil",
+    "bio": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-8154d502-9055-4692-9ece-4f03e9e1a9eb",
