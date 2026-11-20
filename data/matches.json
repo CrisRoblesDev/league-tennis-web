@@ -20,7 +20,7 @@
       ],
       "B": []
     },
-    "status": "scheduled",
+    "status": "cancelled",
     "pendingRequests": [],
     "dateProposals": [
       {
@@ -34,6 +34,6 @@
     ],
     "result": null,
     "created": "2026-11-20T00:54:00.612Z",
-    "updated": "2026-11-20T01:53:38.193Z"
+    "updated": "2026-11-20T01:53:46.237Z"
   }
 ]
