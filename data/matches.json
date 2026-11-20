@@ -21,7 +21,7 @@
         "player-2097de7a-ce8e-4ba3-8645-5f7e8f52cbc0"
       ]
     },
-    "status": "completed",
+    "status": "cancelled",
     "pendingRequests": [],
     "dateProposals": [],
     "result": {
@@ -29,6 +29,43 @@
       "reportedBy": "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
     },
     "created": "2026-11-19T20:33:35.477Z",
-    "updated": "2026-11-19T23:33:02.261Z"
+    "updated": "2026-11-20T00:52:47.661Z"
+  },
+  {
+    "id": "match-3d6ef2be-403f-4c0a-b66c-039f538f6236",
+    "creatorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "creatorPlayerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
+    "sport": "tennis",
+    "format": "singles",
+    "date": "2026-11-20",
+    "startTime": "21:53",
+    "endTime": "",
+    "court": "",
+    "zone": "Aventura / Sunny Isles",
+    "level": "4.0",
+    "notes": "",
+    "bestOf": 3,
+    "cardColor": "#d8f3dc",
+    "slots": {
+      "A": [],
+      "B": [
+        "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
+      ]
+    },
+    "status": "scheduled",
+    "pendingRequests": [],
+    "dateProposals": [
+      {
+        "id": "date-8582f60c-8d2e-4d51-bb91-de48779c6ac4",
+        "proposedBy": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
+        "date": "2026-11-20",
+        "startTime": "21:53",
+        "endTime": "",
+        "status": "accepted"
+      }
+    ],
+    "result": null,
+    "created": "2026-11-20T00:54:00.612Z",
+    "updated": "2026-11-20T00:54:58.763Z"
   }
 ]
