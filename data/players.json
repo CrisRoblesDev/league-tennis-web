@@ -411,7 +411,16 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-18T19:58:41.496Z",
-    "manualPoints": 7
+    "manualPoints": 7,
+    "country": "Brasil",
+    "bio": null,
+    "cardColor": "#ffff00",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#000000",
+    "courts": [
+      "Right-handed player",
+      "two-handed reverse pass"
+    ]
   },
   {
     "id": "player-04bd9057-7162-479f-b96b-25abb71f80e1",
