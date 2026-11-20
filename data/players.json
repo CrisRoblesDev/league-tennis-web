@@ -362,7 +362,13 @@
     "manualPoints": 4,
     "category": "singles",
     "gender": "hombres",
-    "created": "2026-11-18T15:28:41.114Z"
+    "created": "2026-11-18T15:28:41.114Z",
+    "country": "Estados Unidos",
+    "bio": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-701d5943-166d-4204-973e-13b8c225e963",
