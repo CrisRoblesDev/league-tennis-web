@@ -8,5 +8,10 @@
     "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
     "targetPlayerId": "player-5c2f42df-d427-482f-9921-b05016c77af9",
     "created": "2026-11-20T03:42:47.686Z"
+  },
+  {
+    "followerUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "targetPlayerId": "player-5882f81e-68d7-4047-a4e2-24ef8e247e12",
+    "created": "2026-11-20T03:42:52.200Z"
   }
 ]
