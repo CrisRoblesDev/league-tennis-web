@@ -35,7 +35,15 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 0
+    "manualPoints": 0,
+    "country": "Argentina",
+    "bio": "Prueba",
+    "cardColor": "#ff00ff",
+    "avatarBorder": "#ffff00",
+    "nameColor": "#0000ff",
+    "courts": [
+      "Cancha en ..."
+    ]
   },
   {
     "id": "player-76298acf-664b-4115-a7ab-b07211d56106",
