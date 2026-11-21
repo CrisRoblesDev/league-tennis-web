@@ -30,38 +30,6 @@
     "updated": "2026-11-20T03:00:13.209Z"
   },
   {
-    "id": "match-c628cc53-e568-40c7-aa8f-ade909a9bc4a",
-    "creatorUserId": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
-    "creatorPlayerId": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
-    "sport": "tennis",
-    "format": "doubles",
-    "date": "2026-11-26",
-    "startTime": "06:00",
-    "endTime": "07:00",
-    "court": "5",
-    "zone": "Aventura / Sunny Isles",
-    "level": "3.5",
-    "notes": "",
-    "bestOf": 3,
-    "cardColor": "#ff00ff",
-    "slots": {
-      "A": [
-        "player-8bc1391d-4981-424e-8bc9-16e6a6238b78"
-      ],
-      "B": [
-        "player-99183ac7-a450-456a-a359-6f32efb90402"
-      ]
-    },
-    "status": "scheduled",
-    "pendingRequests": [
-      "player-ce03213f-4c11-44ad-bf02-d13ccac959d0"
-    ],
-    "dateProposals": [],
-    "result": null,
-    "created": "2026-11-20T03:00:59.453Z",
-    "updated": "2026-11-20T03:22:51.691Z"
-  },
-  {
     "id": "match-e414d9ef-9c47-44c3-87c5-16bbb30b931e",
     "creatorUserId": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
     "creatorPlayerId": "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
@@ -108,16 +76,22 @@
     "cardColor": "#00ff00",
     "slots": {
       "A": [
-        "player-99183ac7-a450-456a-a359-6f32efb90402"
+        "player-99183ac7-a450-456a-a359-6f32efb90402",
+        "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
       ],
-      "B": []
+      "B": [
+        "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
+        "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b"
+      ]
     },
-    "status": "open",
-    "pendingRequests": [],
+    "status": "scheduled",
+    "pendingRequests": [
+      "player-5c2f42df-d427-482f-9921-b05016c77af9"
+    ],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-20T03:37:09.107Z",
-    "updated": "2026-11-20T09:25:09.300Z"
+    "updated": "2026-11-20T19:05:01.334Z"
   },
   {
     "id": "match-f40ae570-ee7a-4934-9cb3-b5871be426a2",
@@ -146,5 +120,33 @@
     "result": null,
     "created": "2026-11-20T03:49:32.104Z",
     "updated": "2026-11-20T03:49:32.104Z"
+  },
+  {
+    "id": "match-bccb8908-e7dd-4a0c-896b-5b8ad09fc6e5",
+    "creatorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "creatorPlayerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
+    "sport": "tennis",
+    "format": "singles",
+    "date": "2026-11-21",
+    "startTime": "09:04",
+    "endTime": "10:04",
+    "court": "",
+    "zone": "Founder",
+    "level": "3.0",
+    "notes": "",
+    "bestOf": 3,
+    "cardColor": "#ff0000",
+    "slots": {
+      "A": [
+        "player-6dd454f9-531c-484f-996b-33e6c6f5a976"
+      ],
+      "B": []
+    },
+    "status": "open",
+    "pendingRequests": [],
+    "dateProposals": [],
+    "result": null,
+    "created": "2026-11-20T13:05:43.637Z",
+    "updated": "2026-11-20T13:05:43.637Z"
   }
 ]

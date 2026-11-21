@@ -820,12 +820,12 @@
         "stageId": "xmwmk4lh61",
         "groupId": null,
         "a": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
-        "b": "user-f3607eec-25f4-4775-a46e-bcdc45be58f0",
+        "b": "user-069497f2-7431-41c5-ae25-01121d8dfa17",
         "date": "2026-11-19T18:54",
         "sa": null,
         "sb": null,
         "score": "",
-        "slot": 4,
+        "slot": 6,
         "cardNo": 5
       },
       {
@@ -851,7 +851,6 @@
       "user-f3607eec-25f4-4775-a46e-bcdc45be58f0": "xmw5ibchb1"
     },
     "connections": [],
-    "injured": [],
-    "updated": "2026-11-20T04:03:48.813Z"
+    "injured": []
   }
 ]

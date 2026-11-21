@@ -42,7 +42,7 @@
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
     "manualPoints": 0,
-    "country": "Argentina",
+    "country": "México",
     "bio": "Prueba",
     "cardColor": "#ff00ff",
     "avatarBorder": "#ffff00",
@@ -138,7 +138,13 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 11
+    "manualPoints": 11,
+    "country": "Brasil",
+    "bio": "Right-handed player, two-handed backhand.",
+    "cardColor": "#0000ff",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-c4dfb6a8-80be-48e8-99a0-c7aecde7d84b",
@@ -252,7 +258,13 @@
     "manualPoints": 17,
     "category": "singles",
     "gender": "hombres",
-    "created": "2026-11-11T20:51:22.744Z"
+    "created": "2026-11-11T20:51:22.744Z",
+    "country": "Rusia",
+    "bio": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-4361b4ac-9912-4ad7-a404-c80839d29d20",
@@ -310,7 +322,13 @@
     "manualPoints": 0,
     "category": "singles",
     "gender": "mujeres",
-    "created": "2026-11-13T19:22:58.469Z"
+    "created": "2026-11-13T19:22:58.469Z",
+    "country": "Brasil",
+    "bio": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "courts": null
   },
   {
     "id": "player-a223eaf3-c486-4b42-a07d-126e387352b9",
@@ -336,7 +354,13 @@
     "manualPoints": 16,
     "category": "singles",
     "gender": "hombres",
-    "created": "2026-11-13T19:32:38.713Z"
+    "created": "2026-11-13T19:32:38.713Z",
+    "country": "Brasil",
+    "bio": null,
+    "cardColor": "#00ff00",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#0000ff",
+    "courts": null
   },
   {
     "id": "player-0d10cf64-24f7-4722-bb75-f99877df373d",
@@ -393,7 +417,16 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-18T19:58:41.496Z",
-    "manualPoints": 7
+    "manualPoints": 7,
+    "country": "Brasil",
+    "bio": null,
+    "cardColor": "#ffff00",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#000000",
+    "courts": [
+      "Right-handed player",
+      "two-handed reverse pass"
+    ]
   },
   {
     "id": "player-04bd9057-7162-479f-b96b-25abb71f80e1",
