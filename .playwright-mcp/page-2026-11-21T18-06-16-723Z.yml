@@ -1,0 +1,18 @@
+- generic [active] [ref=f5e1]:
+  - banner [ref=f5e2]:
+    - link "Back to League Tennis" [ref=f5e3] [cursor=pointer]:
+      - /url: /
+      - img "Logo League Tennis Aventura" [ref=f5e4]
+      - generic [ref=f5e5]:
+        - generic [ref=f5e6]: LEAGUE TENNIS AVENTURA
+        - generic [ref=f5e7]: ADMINISTRATION CENTER
+    - button "Menu" [ref=f5e8] [cursor=pointer]
+  - main [ref=f5e12]:
+    - generic [ref=f5e13]:
+      - generic [ref=f5e14]:
+        - text: LEAGUE MANAGEMENT
+        - heading "Administration" [level=1] [ref=f5e15]
+        - paragraph [ref=f5e16]: Manage the league in one place. Choose a task and follow the on-screen instructions.
+      - button "Refresh information" [ref=f5e17] [cursor=pointer]
+    - status [ref=f5e20]:
+      - generic [ref=f5e23]: Loading administration center...
