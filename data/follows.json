@@ -148,5 +148,10 @@
     "followerUserId": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
     "targetPlayerId": "player-17abe526-2ec4-4bf1-ae85-54b13e682911",
     "created": "2026-11-20T04:19:06.905Z"
+  },
+  {
+    "followerUserId": "user-f08feace-5626-4a93-bc35-3c49498090e9",
+    "targetPlayerId": "player-5882f81e-68d7-4047-a4e2-24ef8e247e12",
+    "created": "2026-11-21T02:17:52.171Z"
   }
 ]
