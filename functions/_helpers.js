@@ -352,9 +352,9 @@ export function rankPlayers(players, results) {
   return ranked.sort((left, right) => right.points - left.points);
 }
 
-// Suma 1 punto al ganador en el Ranking 2026 cada vez que se confirma un
-// resultado. Así la tabla pública queda conectada a los resultados reales.
-// Evita duplicados mediante la bandera rankingPointAwarded en el resultado.
+// Awards 1 point to the winner in the 2026 Ranking whenever a
+// result is confirmed. This keeps the public table connected to real results.
+// Prevents duplicates using the rankingPointAwarded flag on the result.
 export async function awardRankingPoint(env, result) {
   if (!result || result.status !== "confirmed" || result.rankingPointAwarded) return;
   const [ranking, players] = await Promise.all([
@@ -379,9 +379,9 @@ export async function awardRankingPoint(env, result) {
   result.rankingPointAwarded = true;
 }
 
-// Ranking unificado: 1 punto por victoria. "General" suma los resultados
-// confirmados de la escalera y los partidos finalizados de todos los torneos.
-// Con tournamentId se calcula solo con los partidos de ese torneo.
+// Unified ranking: 1 point per win. "Overall" includes confirmed results
+// from the ladder and completed matches from all tournaments.
+// With tournamentId, only matches from that tournament are counted.
 export function buildRanking(playersList, results, tournaments = [], tournamentId = "") {
   const ranked = playersList.map(player => ({
     ...player,
@@ -405,7 +405,7 @@ export function buildRanking(playersList, results, tournaments = [], tournamentI
   let scopedResults = Array.isArray(results) ? results.filter(result => result.status === "confirmed") : [];
   let scopedTournaments = Array.isArray(tournaments) ? tournaments : [];
   if (tournamentId) {
-    // Ranking por torneo: únicamente los partidos finalizados de ese torneo.
+    // Tournament ranking: only completed matches from that tournament.
     scopedResults = [];
     scopedTournaments = scopedTournaments.filter(tournament => tournament.id === tournamentId);
   }
@@ -426,8 +426,8 @@ function isCompleteSet(first, second) {
     (second === 7 && (first === 5 || first === 6));
 }
 
-// Sincroniza el partido del torneo (main draw) cuando un resultado se confirma:
-// marca sa/sb/score para que el cuadro muestre al ganador en verde.
+// Syncs the tournament match (main draw) when a result is confirmed:
+// sets sa/sb/score so the bracket shows the winner in green.
 export async function syncTournamentMatch(env, result) {
   if (!result || result.status !== "confirmed" || !result.matchId || !result.tournamentId) return;
   try {
@@ -464,7 +464,7 @@ export async function syncTournamentMatch(env, result) {
       }
       return;
     }
-  } catch { /* no bloquear */ }
+  } catch { /* do not block */ }
 }
 
 export function validateMatchScore(score) {

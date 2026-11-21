@@ -12,6 +12,8 @@ function fakeElement() {
     value: "",
     scrollLeft: 0,
     clientWidth: 300,
+    style: { cssText: "" },
+    className: "",
     dataset: {},
     listeners: {},
     addEventListener(type, handler) {
@@ -283,6 +285,7 @@ test("el editor de estilo está junto a Filtros y guarda la personalización del
 
   const values = {
     cardColor: "#123456", avatarBorder: "#ff0000", nameColor: "#00ff00",
+    cardTexture: "lines", tagline: "Sirve con clase.",
     bio: "Juego al fondo", courts: "Cancha 1, Cancha 2", country: "Argentina"
   };
   form.elements = { namedItem: name => ({ value: values[name] || "" }) };
@@ -294,12 +297,74 @@ test("el editor de estilo está junto a Filtros y guarda la personalización del
   assert.equal(call.body.cardColor, "#123456");
   assert.equal(call.body.avatarBorder, "#ff0000");
   assert.equal(call.body.nameColor, "#00ff00");
+  assert.equal(call.body.cardTexture, "lines");
+  assert.equal(call.body.tagline, "Sirve con clase.");
   assert.equal(call.body.bio, "Juego al fondo");
   assert.equal(call.body.courts, "Cancha 1, Cancha 2");
   assert.equal(call.body.country, "Argentina");
 
   const html = fs.readFileSync(path.join(process.cwd(), "public/index.html"), "utf8");
   assert.match(html, /id="matchFilterBar"[\s\S]{0,1200}MatchManager\.openStyleForm\(\)/);
+});
+
+test("el editor de estilo ofrece paletas, texturas, frase y vista previa", async () => {
+  const own = { id: "p1", userId: "u1", name: "Yo", cardColor: "#111111" };
+  const { get } = setup({ players: [own], profile: own });
+  await flush();
+  window.MatchManager.openStyleForm();
+
+  const form = get("playerStyleForm");
+  assert.equal((form.innerHTML.match(/data-style-palette="/g) || []).length, 4);
+  ["none", "gradient", "lines", "dots", "mesh"].forEach(value => {
+    assert.match(form.innerHTML, new RegExp(`name="cardTexture"[\\s\\S]{0,200}value="${value}"`));
+  });
+  assert.match(form.innerHTML, /name="tagline" maxlength="60"/);
+  ["stylePreview", "stylePreviewCard", "stylePreviewName", "stylePreviewTagline"].forEach(id => {
+    assert.match(form.innerHTML, new RegExp(`id="${id}"`), `Falta el ID ${id} en el marcado`);
+  });
+  assert.match(form.innerHTML, /name="tagline"[\s\S]{0,300}Una sola frase/i);
+
+  const values = {
+    cardColor: "#123456", avatarBorder: "#ff0000", nameColor: "#00ff00",
+    cardTexture: "lines", tagline: "Sirve con clase."
+  };
+  form.elements = { namedItem: name => ({ value: values[name] || "" }) };
+  form.listeners.input.forEach(handler => handler());
+
+  assert.match(get("stylePreview").style.cssText, /--profile-card-color:#123456/);
+  assert.match(get("stylePreviewCard").className, /profile-texture--lines/);
+  assert.equal(get("stylePreviewTagline").textContent, "“Sirve con clase.”");
+});
+
+test("una frase en blanco no se previsualiza ni se envía al guardar", async () => {
+  const own = {
+    id: "p1", userId: "u1", name: "Yo",
+    cardColor: "#111111", avatarBorder: "#222222", nameColor: "#333333", tagline: "   "
+  };
+  const { get, calls } = setup({ players: [own], profile: own });
+  await flush();
+  window.MatchManager.openStyleForm();
+
+  const form = get("playerStyleForm");
+  const values = {
+    cardColor: "#111111", avatarBorder: "#222222", nameColor: "#333333", tagline: "   "
+  };
+  form.elements = { namedItem: name => ({ value: values[name] || "" }) };
+  form.listeners.input.forEach(handler => handler());
+  assert.equal(get("stylePreviewTagline").textContent, "");
+
+  form.listeners.submit.forEach(handler => handler({ preventDefault() {}, target: form }));
+  await flush();
+  const call = calls.find(item => item.method === "PATCH" && item.endpoint === "/api/players/p1");
+  assert.ok(call, "Debe guardar el estilo en el perfil del jugador");
+  assert.equal(call.body.tagline, "");
+});
+
+test("el encabezado del perfil usa el color de la tarjeta como fondo", () => {
+  const css = fs.readFileSync(path.join(process.cwd(), "public/styles.css"), "utf8");
+  const rule = css.split("\n").find(line => line.startsWith(".match-detail-head {"));
+  assert.ok(rule, "Debe existir la regla .match-detail-head");
+  assert.match(rule, /background-color:\s*var\(--profile-card-color,\s*#[0-9a-f]{6}\)/i);
 });
 
 test("el perfil de jugador muestra su estilo y bandera", async () => {
@@ -382,4 +447,56 @@ test("un singles mantiene una sola plaza por equipo", async () => {
   const html = get("matchDetailView").innerHTML;
   assert.equal((html.match(/class="match-team-row[^"]*"/g) || []).length, 2);
   assert.equal((html.match(/Por definir/g) || []).length, 0);
+});
+
+test("la tarjeta de Jugadores aplica la textura y muestra la frase", async () => {
+  const players = [{
+    id: "p2", userId: "u2", name: "Ana", category: "singles",
+    cardTexture: "lines", tagline: "Sirve con clase."
+  }];
+  const { get, playersTab } = setup({ players });
+  await flush();
+  playersTab.listeners.click.forEach(handler => handler());
+
+  const html = get("matchListView").innerHTML;
+  assert.match(html, /profile-texture--lines/);
+  assert.match(html, /match-player-tagline/);
+  assert.match(html, /Sirve con clase\./);
+});
+
+test("el perfil aplica la textura y muestra la frase", async () => {
+  const profile = {
+    id: "p2", userId: "u2", name: "Ana", category: "singles",
+    cardTexture: "dots", tagline: "Sirve con clase."
+  };
+  const { get, playersTab } = setup({ players: [profile], profile });
+  await flush();
+  playersTab.listeners.click.forEach(handler => handler());
+  get("matchListView").listeners.click.forEach(handler => handler({
+    target: { closest: () => ({ dataset: { matchAction: "profile", id: "p2" } }) }
+  }));
+  await flush();
+
+  const html = get("matchDetailView").innerHTML;
+  assert.match(html, /profile-texture--dots/);
+  assert.match(html, /match-player-tagline/);
+  assert.match(html, /Sirve con clase\./);
+});
+
+test("un dobles sin jugadores muestra cuatro plazas vacías en tarjeta y detalle", async () => {
+  const matches = [{
+    id: "m1", creatorUserId: "u1", status: "open", format: "doubles",
+    slots: { A: [], B: [] }
+  }];
+  const { get } = setup({ matches });
+  await flush();
+
+  const card = get("matchListView").innerHTML;
+  assert.equal((card.match(/class="match-team-player"/g) || []).length, 4);
+  assert.equal((card.match(/Por definir/g) || []).length, 4);
+
+  window.MatchManager.openDetail("m1");
+  const detail = get("matchDetailView").innerHTML;
+  assert.equal((detail.match(/class="match-team-row[^"]*"/g) || []).length, 4);
+  assert.equal((detail.match(/Por definir/g) || []).length, 4);
 });

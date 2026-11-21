@@ -369,7 +369,7 @@ test("POST /api/results rechaza un resultado sin tarjeta del main draw", async (
     const cookie = await userCookie();
     const response = await postResult(github, cookie, { matchId: undefined });
     assert.equal(response.status, 400);
-    assert.match((await response.json()).error, /tarjeta|partido/i);
+    assert.match((await response.json()).error, /MAIN DRAW card|match/i);
   });
 });
 

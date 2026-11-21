@@ -1,5 +1,5 @@
-// Motor de puntuación y clasificación de tenis (tipo CourtManager)
-// Reglas: mejor de 3 sets, set a 6 con diferencia 2, tie-break a 7 si 6-6.
+// Tennis scoring and standings engine (CourtManager-style)
+// Rules: best of 3 sets, set to 6 with a 2-game margin, 7-point tie-break at 6-6.
 
 const STATUS_PENDING = "scheduled";
 const STATUS_COMPLETED = "completed";
@@ -24,24 +24,24 @@ function isValidSet(homeGames, awayGames, tiebreak, isFinalSet, superTiebreak) {
   const min = Math.min(homeGames, awayGames);
   const diff = max - min;
 
-  // Tie-break normal: 7-6 con diferencia 1 en el juego decisivo (se decidió por TB)
+  // Normal tie-break: 7-6 with a 1-point margin (the set was decided by the tie-break)
   if (tiebreak) {
     return max === 7 && min === 6 && diff === 1;
   }
 
-  // Super tie-break (tercer set, opcional): 10-X con diferencia 2
+  // Super tie-break (optional third set): 10-X with a 2-point margin
   if (superTiebreak && isFinalSet) {
     return max === 10 && min <= 8 && diff >= 2;
   }
 
-  // Set normal: 6-0..6-4, 7-5
+  // Regular set: 6-0..6-4, 7-5
   if (max === 6 && min <= 4 && diff >= 2) return true;
   if (max === 7 && min === 5 && diff === 2) return true;
   return false;
 }
 
 function validateTennisMatch(sets, superTiebreak) {
-  // sets: array de [homeGames, awayGames, tiebreak?]
+  // sets: array of [homeGames, awayGames, tiebreak?]
   if (!Array.isArray(sets) || sets.length < 1 || sets.length > 3) return null;
 
   let setsWon = [0, 0];
@@ -64,7 +64,7 @@ function validateTennisMatch(sets, superTiebreak) {
     parsed.push({ home, away, tiebreak: tbForSet });
   }
 
-  // Partido al mejor de 3: debe haber un jugador con 2 sets para estar completado
+  // Best-of-3 match: a player must have 2 sets for it to be complete
   if (setsWon[0] < 2 && setsWon[1] < 2) return null;
 
   const winnerId = setsWon[0] >= 2 ? 0 : 1;
@@ -83,8 +83,8 @@ function tennisScoreString(sets) {
 }
 
 function computeStandings(players, matches) {
-  // players: array de { id, name, level }
-  // matches: array de { playerAId, playerBId, winnerId, status, sets: [[h,a,tb],...] }
+  // players: array of { id, name, level }
+  // matches: array of { playerAId, playerBId, winnerId, status, sets: [[h,a,tb],...] }
   const byId = new Map(players.map(p => [p.id, { id: p.id, name: p.name, level: p.level, played: 0, won: 0, lost: 0, setsWon: 0, setsLost: 0, gamesWon: 0, gamesLost: 0, points: 0 }]));
 
   for (const m of matches) {
@@ -119,7 +119,7 @@ function computeStandings(players, matches) {
     const winner = m.winnerId === m.playerAId ? a : b;
     const loser = winner === a ? b : a;
     winner.won += 1;
-    winner.points += 100; // puntos por victoria (consistente con ranking)
+    winner.points += 100; // points per win (consistent with ranking)
     loser.lost += 1;
   }
 

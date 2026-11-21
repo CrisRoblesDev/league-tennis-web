@@ -1,4 +1,4 @@
-// Ranking 3D interactivo con three.js (cargado desde CDN bajo demanda).
+// Interactive 3D ranking with three.js (loaded from a CDN on demand).
 let sceneState = null;
 let rankingContainer = null;
 
@@ -168,7 +168,7 @@ function buildScene(container, players) {
   warm.position.set(9, 6, 6);
   scene.add(warm);
 
-  // Focos de escenario sobre el podio
+  // Stage spotlights over the podium
   for (const side of [-1, 1]) {
     const cone = new THREE.Mesh(
       new THREE.ConeGeometry(2.6, 9, 24, 1, true),

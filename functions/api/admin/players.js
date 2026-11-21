@@ -10,8 +10,8 @@ const ZONES = [
 
 async function authorize(request, env) {
   const { user, userId } = await requireAdmin(request, env);
-  if (!userId) return { response: jsonResponse({ error: "No autenticado" }, 401) };
-  if (!user) return { response: jsonResponse({ error: "No autorizado" }, 403) };
+  if (!userId) return { response: jsonResponse({ error: "Not authenticated" }, 401) };
+  if (!user) return { response: jsonResponse({ error: "Not authorized" }, 403) };
   return { userId };
 }
 
@@ -37,23 +37,23 @@ export async function onRequestPost({ request, env }) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body) ||
       typeof body.userId !== "string" || typeof body.name !== "string" ||
       !body.name.trim() || body.name.trim().length > 100 ||
       !LEVELS.includes(body.level) || !ZONES.includes(body.zone)) {
-    return jsonResponse({ error: "Cuenta, nombre, nivel y zona válidos son requeridos." }, 400);
+    return jsonResponse({ error: "A valid account, name, level, and zone are required." }, 400);
   }
   const [players, users] = await Promise.all([
     gRead(env, "players"),
     gRead(env, "users")
   ]);
   if (!users.some(user => user.id === body.userId)) {
-    return jsonResponse({ error: "Cuenta de usuario no encontrada" }, 404);
+    return jsonResponse({ error: "User account not found" }, 404);
   }
   if (players.some(player => player.userId === body.userId)) {
-    return jsonResponse({ error: "Esta cuenta ya tiene un perfil de jugador." }, 409);
+    return jsonResponse({ error: "This account already has a player profile." }, 409);
   }
   const player = {
     id: `player-${crypto.randomUUID()}`,
@@ -79,11 +79,11 @@ export async function onRequestPatch({ request, env }) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.playerId !== "string" ||
       !body.updates || typeof body.updates !== "object" || Array.isArray(body.updates)) {
-    return jsonResponse({ error: "Actualización de jugador inválida" }, 400);
+    return jsonResponse({ error: "Invalid player update" }, 400);
   }
 
   const [players, users] = await Promise.all([
@@ -91,28 +91,28 @@ export async function onRequestPatch({ request, env }) {
     gRead(env, "users")
   ]);
   const player = players.find(item => item.id === body.playerId);
-  if (!player) return jsonResponse({ error: "Jugador no encontrado" }, 404);
+  if (!player) return jsonResponse({ error: "Player not found" }, 404);
   const updates = body.updates;
   if (updates.name !== undefined) {
     if (typeof updates.name !== "string" || !updates.name.trim() || updates.name.trim().length > 100) {
-      return jsonResponse({ error: "El nombre debe tener entre 1 y 100 caracteres." }, 400);
+      return jsonResponse({ error: "The name must be between 1 and 100 characters." }, 400);
     }
     player.name = updates.name.trim();
   }
   if (updates.level !== undefined) {
-    if (!LEVELS.includes(updates.level)) return jsonResponse({ error: "Nivel inválido." }, 400);
+    if (!LEVELS.includes(updates.level)) return jsonResponse({ error: "Invalid level." }, 400);
     player.level = updates.level;
   }
   if (updates.zone !== undefined) {
-    if (!ZONES.includes(updates.zone)) return jsonResponse({ error: "Zona inválida." }, 400);
+    if (!ZONES.includes(updates.zone)) return jsonResponse({ error: "Invalid zone." }, 400);
     player.zone = updates.zone;
   }
   if (updates.category !== undefined) {
-    if (!MATCH_CATEGORIES.includes(updates.category)) return jsonResponse({ error: "Categoría inválida." }, 400);
+    if (!MATCH_CATEGORIES.includes(updates.category)) return jsonResponse({ error: "Invalid category." }, 400);
     player.category = updates.category;
   }
   if (updates.gender !== undefined) {
-    if (!MODALITIES.includes(updates.gender)) return jsonResponse({ error: "Modalidad inválida." }, 400);
+    if (!MODALITIES.includes(updates.gender)) return jsonResponse({ error: "Invalid modality." }, 400);
     player.gender = updates.gender;
   }
   if (updates.manualPoints !== undefined) {
@@ -139,10 +139,10 @@ export async function onRequestDelete({ request, env }) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body.playerId !== "string") {
-    return jsonResponse({ error: "Jugador inválido" }, 400);
+    return jsonResponse({ error: "Invalid player" }, 400);
   }
 
   const [players, tournaments, results, challenges] = await Promise.all([
@@ -152,7 +152,7 @@ export async function onRequestDelete({ request, env }) {
     gRead(env, "leagueChallenges")
   ]);
   const index = players.findIndex(player => player.id === body.playerId);
-  if (index < 0) return jsonResponse({ error: "Jugador no encontrado" }, 404);
+  if (index < 0) return jsonResponse({ error: "Player not found" }, 404);
   const referencedInTournament = tournaments.some(tournament =>
     (tournament.entries || []).some(entry => entry.playerId === body.playerId) ||
     (tournament.matches || []).some(match =>
@@ -167,7 +167,7 @@ export async function onRequestDelete({ request, env }) {
   );
   if (referencedInTournament || referencedInResult || referencedInChallenge) {
     return jsonResponse({
-      error: "No se puede eliminar: el perfil tiene historial en torneos, partidos o desafíos. Actualiza el perfil o conserva el registro."
+      error: "Cannot delete: the profile has history in tournaments, matches, or challenges. Update the profile or keep the record."
     }, 409);
   }
 

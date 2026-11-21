@@ -3,11 +3,11 @@ import { gRead, requireAuth, jsonResponse } from "../../_helpers.js";
 export async function onRequestPost(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "Inicia sesión para continuar" }, 401);
+  if (!userId) return jsonResponse({ error: "Sign in to continue" }, 401);
   const stripeSecretKey = typeof env.STRIPE_SECRET_KEY === "string" ? env.STRIPE_SECRET_KEY : "";
   if (!/^(sk|rk)_(test|live)_/.test(stripeSecretKey)) {
     return jsonResponse({
-      error: "STRIPE_SECRET_KEY no es válida. Para probar usa la clave secreta sandbox sk_test_... (o la restringida rk_test_...); no uses la clave publicable pk_test_.... Configúrala como secreto de runtime en Cloudflare Pages y vuelve a desplegar."
+      error: "STRIPE_SECRET_KEY is invalid. For testing, use the sandbox secret key sk_test_... (or the restricted key rk_test_...); do not use the publishable key pk_test_.... Configure it as a runtime secret in Cloudflare Pages and redeploy."
     }, 503);
   }
 
@@ -15,13 +15,13 @@ export async function onRequestPost(context) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return jsonResponse({ error: "Producto inválido" }, 400);
+    return jsonResponse({ error: "Invalid product" }, 400);
   }
   if (typeof body.productId !== "string" && typeof body.donation !== "object") {
-    return jsonResponse({ error: "Producto inválido" }, 400);
+    return jsonResponse({ error: "Invalid product" }, 400);
   }
 
   const origin = new URL(request.url).origin;
@@ -37,7 +37,7 @@ export async function onRequestPost(context) {
     const amount = body.donation.amountCents;
     const recurring = body.donation.recurring === "month" ? "month" : null;
     if (!Number.isSafeInteger(amount) || amount < 100 || amount > 1000000) {
-      return jsonResponse({ error: "Monto de donación inválido (mínimo $1 USD)." }, 400);
+      return jsonResponse({ error: "Invalid donation amount (minimum $1 USD)." }, 400);
     }
     const params = successUrls({
       mode: recurring ? "subscription" : "payment",
@@ -45,8 +45,8 @@ export async function onRequestPost(context) {
       "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": String(amount),
       "line_items[0][price_data][product_data][name]": recurring
-        ? "Donación mensual · League Tennis Aventura"
-        : "Donación · League Tennis Aventura",
+        ? "Monthly donation · League Tennis Aventura"
+        : "Donation · League Tennis Aventura",
       "line_items[0][quantity]": "1",
       "metadata[productId]": "donacion",
       "metadata[amount]": String(amount)
@@ -61,12 +61,12 @@ export async function onRequestPost(context) {
   ]);
   const product = products.find(item => item.id === body.productId && item.active);
   const user = users.find(item => item.id === userId);
-  if (!user) return jsonResponse({ error: "Usuario no encontrado" }, 404);
+  if (!user) return jsonResponse({ error: "User not found" }, 404);
   if (!product || !Number.isSafeInteger(product.price) || product.price < 1) {
-    return jsonResponse({ error: "Producto no disponible" }, 404);
+    return jsonResponse({ error: "Product unavailable" }, 404);
   }
   if (product.type === "subscription" && !["month", "year"].includes(product.interval || "month")) {
-    return jsonResponse({ error: "Intervalo de suscripción inválido" }, 400);
+    return jsonResponse({ error: "Invalid subscription interval" }, 400);
   }
 
   const params = successUrls({
@@ -99,9 +99,9 @@ export async function onRequestPost(context) {
     });
     const result = await response.json();
     if (!response.ok) {
-      return jsonResponse({ error: result.error?.message || "Stripe no pudo crear la sesión de pago" }, 502);
+      return jsonResponse({ error: result.error?.message || "Stripe could not create the payment session" }, 502);
     }
-    if (!result.url) return jsonResponse({ error: "Stripe no devolvió la URL de pago" }, 502);
+    if (!result.url) return jsonResponse({ error: "Stripe did not return the payment URL" }, 502);
     return jsonResponse({ url: result.url });
   }
 }

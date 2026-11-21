@@ -6,7 +6,7 @@ async function stripeGet(url, secret) {
   });
   const result = await response.json();
   if (!response.ok) {
-    throw new Error(result.error?.message || "Stripe no pudo verificar la compra");
+    throw new Error(result.error?.message || "Stripe could not verify the purchase");
   }
   return result;
 }
@@ -14,12 +14,12 @@ async function stripeGet(url, secret) {
 export async function onRequestGet(context) {
   const { request, env, params } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "Inicia sesión para verificar la compra" }, 401);
+  if (!userId) return jsonResponse({ error: "Sign in to verify the purchase" }, 401);
   if (!env.STRIPE_SECRET_KEY) return jsonResponse({ error: "Falta configurar STRIPE_SECRET_KEY en Cloudflare" }, 503);
 
   const sessionId = params.session_id;
   if (!sessionId || !/^cs_(test|live)_/.test(sessionId)) {
-    return jsonResponse({ error: "Sesión de pago inválida" }, 400);
+    return jsonResponse({ error: "Invalid payment session" }, 400);
   }
 
   try {
@@ -28,7 +28,7 @@ export async function onRequestGet(context) {
       env.STRIPE_SECRET_KEY
     );
     const ownerId = session.metadata?.userId || session.client_reference_id;
-    if (ownerId !== userId) return jsonResponse({ error: "Esta compra no pertenece a tu cuenta" }, 403);
+    if (ownerId !== userId) return jsonResponse({ error: "This purchase does not belong to your account" }, 403);
     if (session.payment_status !== "paid") return jsonResponse({ status: session.payment_status });
 
     const [products, users, orders, subscriptions] = await Promise.all([
@@ -43,14 +43,14 @@ export async function onRequestGet(context) {
     if (productId === "donacion") {
       const expected = Number(session.metadata?.amount);
       if (!Number.isSafeInteger(expected) || session.amount_total !== expected || session.currency !== "usd") {
-        return jsonResponse({ error: "Los datos del pago no coinciden con la donación" }, 409);
+        return jsonResponse({ error: "The payment details do not match the donation" }, 409);
       }
       if (!orders.some(order => order.stripeSessionId === session.id)) {
         orders.push({
           id: `ord-${crypto.randomUUID()}`,
           userId,
           productId: "donacion",
-          productName: session.mode === "subscription" ? "Donación mensual" : "Donación",
+          productName: session.mode === "subscription" ? "Monthly donation" : "Donation",
           amount: session.amount_total,
           currency: session.currency,
           status: "paid",
@@ -82,15 +82,15 @@ export async function onRequestGet(context) {
     }
 
     const product = products.find(item => item.id === productId);
-    if (!product || !user) return jsonResponse({ error: "No se pudo asociar el pago a un producto y usuario" }, 409);
+    if (!product || !user) return jsonResponse({ error: "Could not associate the payment with a product and user" }, 409);
 
     const expectedMode = product.type === "subscription" ? "subscription" : "payment";
     if (session.mode !== expectedMode || session.amount_total !== product.price || session.currency !== "usd") {
-      return jsonResponse({ error: "Los datos del pago no coinciden con el producto" }, 409);
+      return jsonResponse({ error: "The payment details do not match the product" }, 409);
     }
 
     if (product.type === "subscription") {
-      if (!session.subscription) return jsonResponse({ error: "Stripe no devolvió la suscripción" }, 409);
+      if (!session.subscription) return jsonResponse({ error: "Stripe did not return the subscription" }, 409);
       const subscription = await stripeGet(
         `https://api.stripe.com/v1/subscriptions/${encodeURIComponent(session.subscription)}`,
         env.STRIPE_SECRET_KEY

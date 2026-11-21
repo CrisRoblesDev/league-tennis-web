@@ -16,56 +16,56 @@ function validLink(value) {
 export async function onRequestPut(context) {
   const { request, env, params } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const users = await gRead(env, "users");
   if (!users.some(user => user.id === userId && user.role === "admin")) {
-    return jsonResponse({ error: "No autorizado" }, 403);
+    return jsonResponse({ error: "Not authorized" }, 403);
   }
   const id = params.id;
   const products = await gRead(env, "products");
   const idx = products.findIndex(p => p.id === id);
-  if (idx < 0) return jsonResponse({ error: "No encontrado" }, 404);
+  if (idx < 0) return jsonResponse({ error: "Not found" }, 404);
   let updates;
   try {
     updates = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!updates || typeof updates !== "object" || Array.isArray(updates)) {
-    return jsonResponse({ error: "Actualización inválida" }, 400);
+    return jsonResponse({ error: "Invalid update" }, 400);
   }
   if (updates.name !== undefined) {
-    if (typeof updates.name !== "string" || !updates.name.trim()) return jsonResponse({ error: "Nombre inválido" }, 400);
+    if (typeof updates.name !== "string" || !updates.name.trim()) return jsonResponse({ error: "Invalid name" }, 400);
     products[idx].name = updates.name.trim();
   }
   if (updates.price !== undefined) {
-    if (!Number.isSafeInteger(updates.price) || updates.price < 1) return jsonResponse({ error: "Precio inválido" }, 400);
+    if (!Number.isSafeInteger(updates.price) || updates.price < 1) return jsonResponse({ error: "Invalid price" }, 400);
     products[idx].price = updates.price;
   }
   if (updates.description !== undefined) {
-    if (typeof updates.description !== "string") return jsonResponse({ error: "Descripción inválida" }, 400);
+    if (typeof updates.description !== "string") return jsonResponse({ error: "Invalid description" }, 400);
     products[idx].description = updates.description.trim();
   }
   if (updates.type !== undefined) {
-    if (!["digital", "subscription"].includes(updates.type)) return jsonResponse({ error: "Tipo inválido" }, 400);
+    if (!["digital", "subscription"].includes(updates.type)) return jsonResponse({ error: "Invalid type" }, 400);
     products[idx].type = updates.type;
   }
   if (updates.category !== undefined) {
     if (typeof updates.category !== "string" || !PRODUCT_CATEGORIES.includes(updates.category)) {
-      return jsonResponse({ error: "Categoría inválida" }, 400);
+      return jsonResponse({ error: "Invalid category" }, 400);
     }
     products[idx].category = updates.category;
   }
   if (updates.interval !== undefined) {
-    if (!["month", "year"].includes(updates.interval)) return jsonResponse({ error: "Intervalo inválido" }, 400);
+    if (!["month", "year"].includes(updates.interval)) return jsonResponse({ error: "Invalid interval" }, 400);
     products[idx].interval = updates.interval;
   }
   if (updates.active !== undefined) {
-    if (typeof updates.active !== "boolean") return jsonResponse({ error: "Estado inválido" }, 400);
+    if (typeof updates.active !== "boolean") return jsonResponse({ error: "Invalid status" }, 400);
     products[idx].active = updates.active;
   }
   if (updates.image !== undefined) {
-    if (!validImage(updates.image)) return jsonResponse({ error: "Imagen inválida" }, 400);
+    if (!validImage(updates.image)) return jsonResponse({ error: "Invalid image" }, 400);
     products[idx].image = updates.image.trim() || null;
   }
   const linkAliasKeys = ["link", "url", "purchaseUrl", "purchaseLink", "buyUrl", "buyLink", "href", "productUrl", "externalUrl", "externalLink", "linkUrl"];
@@ -73,7 +73,7 @@ export async function onRequestPut(context) {
   if (presentLinkKeys.length) {
     let linkValue;
     for (const key of presentLinkKeys) {
-      if (!validLink(updates[key])) return jsonResponse({ error: "Enlace inválido" }, 400);
+      if (!validLink(updates[key])) return jsonResponse({ error: "Invalid link" }, 400);
       if (linkValue === undefined) {
         linkValue = typeof updates[key] === "string" ? updates[key].trim() : "";
       }
@@ -98,7 +98,7 @@ export async function onRequestPut(context) {
   if (presentPaymentLinkKeys.length) {
     let paymentLinkValue;
     for (const key of presentPaymentLinkKeys) {
-      if (!validLink(updates[key])) return jsonResponse({ error: "Enlace de pago inválido" }, 400);
+      if (!validLink(updates[key])) return jsonResponse({ error: "Invalid payment link" }, 400);
       if (paymentLinkValue === undefined) {
         paymentLinkValue = typeof updates[key] === "string" ? updates[key].trim() : "";
       }
@@ -122,7 +122,7 @@ export async function onRequestPut(context) {
   if (presentDownloadLinkKeys.length) {
     let downloadLinkValue;
     for (const key of presentDownloadLinkKeys) {
-      if (!validLink(updates[key])) return jsonResponse({ error: "Enlace de descarga inválido" }, 400);
+      if (!validLink(updates[key])) return jsonResponse({ error: "Invalid download link" }, 400);
       if (downloadLinkValue === undefined) {
         downloadLinkValue = typeof updates[key] === "string" ? updates[key].trim() : "";
       }
@@ -147,7 +147,7 @@ export async function onRequestPut(context) {
     } else if (typeof fv === "string") {
       products[idx].file = fv.trim();
     } else {
-      return jsonResponse({ error: "Archivo inválido" }, 400);
+      return jsonResponse({ error: "Invalid file" }, 400);
     }
   }
   await gWrite(env, "products", products);
@@ -157,10 +157,10 @@ export async function onRequestPut(context) {
 export async function onRequestDelete(context) {
   const { request, env, params } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const users = await gRead(env, "users");
   if (!users.some(user => user.id === userId && user.role === "admin")) {
-    return jsonResponse({ error: "No autorizado" }, 403);
+    return jsonResponse({ error: "Not authorized" }, 403);
   }
   const id = params.id;
   const products = await gRead(env, "products");

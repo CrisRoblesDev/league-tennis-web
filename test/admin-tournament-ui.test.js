@@ -287,3 +287,95 @@ test("precarga del resultado real en el editor del partido", () => {
   const source = read("../public/tournament.js");
   assert.doesNotMatch(source, /sa: sa === "" \? null : \+sa/);
 });
+
+function loadDrawSvgHarness() {
+  const source = read("../public/tournament.js");
+  const start = source.indexOf("function svgClip(");
+  const end = source.indexOf("\n    async function exportDrawImage()", start);
+  assert.notEqual(start, -1, "No se encontró svgClip en public/tournament.js");
+  assert.notEqual(end, -1, "No se encontró el final de buildDrawSvg en public/tournament.js");
+  return new Function(
+    "drawZoom", "esc", "date", "FORMATS",
+    `${source.slice(start, end)}\n return { buildDrawSvg };`
+  );
+}
+
+function fakeRect(left, top, width, height) {
+  return { left, top, width, height, right: left + width, bottom: top + height };
+}
+
+function fakeDrawNode({ text = "", cls = "", rect = fakeRect(0, 0, 0, 0), querySelector = () => null, querySelectorAll = () => [] }) {
+  return {
+    textContent: text,
+    dataset: {},
+    classList: { contains: name => cls.split(/\s+/).includes(name) },
+    getBoundingClientRect: () => rect,
+    querySelector,
+    querySelectorAll
+  };
+}
+
+test("admin draw exports a branded PNG-ready SVG with stage cards and connectors", () => {
+  const source = read("../public/tournament.js");
+  assert.match(source, /btn\("↓ Download image", "export-draw"/);
+  assert.match(source, /if \(action === "export-draw"\)/);
+  assert.match(source, /canvas\.toBlob\(resolve, "image\/png"\)/);
+
+  const css = read("../public/tournament.css");
+  assert.match(css, /path\.draw-connector-halo/);
+  assert.match(css, /circle\.draw-connector-dot/);
+
+  const meta = fakeDrawNode({ text: "MATCH 1 · Date: 10-10-2026", rect: fakeRect(0, 0, 200, 12) });
+  const result = fakeDrawNode({ text: "Result: 6-4, 6-2", rect: fakeRect(0, 0, 200, 12) });
+  const winnerSlot = fakeDrawNode({ text: "Ana Torres", cls: "slot winner" });
+  const runnerSlot = fakeDrawNode({ text: "Beto Ruiz", cls: "slot" });
+  const card = fakeDrawNode({
+    rect: fakeRect(0, 60, 215, 94),
+    querySelector: selector => selector === ".match-meta" ? meta : selector === ".match-result" ? result : null,
+    querySelectorAll: selector => selector === ".slot" ? [winnerSlot, runnerSlot] : []
+  });
+  const head = fakeDrawNode({ text: "Final", rect: fakeRect(0, 0, 215, 46) });
+  const round = fakeDrawNode({
+    rect: fakeRect(0, 0, 215, 200),
+    querySelector: selector => selector === ".round-title" ? head : null,
+    querySelectorAll: selector => selector === ".match-node" ? [card] : []
+  });
+  const bracket = {
+    getBoundingClientRect: () => fakeRect(0, 0, 215, 200),
+    scrollWidth: 215,
+    scrollHeight: 200,
+    scrollLeft: 0,
+    scrollTop: 0,
+    querySelectorAll: selector => selector === ".round" ? [round] : []
+  };
+  const connectorSvg = {
+    getAttribute: name => name === "viewBox" ? "0 0 285 200" : null,
+    innerHTML: '<path d="M 215 107 C 250 107, 250 107, 285 107" class="draw-connector"></path>'
+  };
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
+  const buildDrawSvg = loadDrawSvgHarness()(
+    1,
+    esc,
+    () => "10 Oct 2026",
+    { knockout: { label: "Single elimination" } }
+  ).buildDrawSvg;
+
+  const svg = buildDrawSvg(bracket, connectorSvg, {
+    name: "Copa", mode: "knockout", date: "2026-10-10", end: "2026-10-12"
+  });
+
+  assert.doesNotMatch(svg, /NaN|undefined/);
+  assert.match(svg, /<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  const exportWidth = Number(svg.match(/<svg[^>]*width="(\d+)"/)[1]);
+  assert.ok(exportWidth >= 400, `Export width ${exportWidth} should fit the header and connector overlay`);
+  assert.match(svg, /MAIN DRAW/);
+  assert.match(svg, /Copa — Single elimination/);
+  assert.match(svg, /STAGE 01/);
+  assert.match(svg, /Final/);
+  assert.match(svg, /Ana Torres/);
+  assert.match(svg, /Beto Ruiz/);
+  assert.match(svg, /class="slot-bg winner"/);
+  assert.match(svg, /class="draw-connector"/);
+});

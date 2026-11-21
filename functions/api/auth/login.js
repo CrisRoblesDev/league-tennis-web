@@ -6,19 +6,19 @@ export async function onRequestPost(context) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return jsonResponse({ error: "Credenciales inválidas" }, 400);
+    return jsonResponse({ error: "Invalid credentials" }, 400);
   }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
-  if (!email || !password) return jsonResponse({ error: "Email y contraseña son requeridos" }, 400);
+  if (!email || !password) return jsonResponse({ error: "Email and password are required" }, 400);
 
   const users = await gRead(env, "users");
   const user = users.find(u => typeof u.email === "string" && u.email.toLowerCase() === email);
   if (!user || !(await verifyPw(password, user.password))) {
-    return jsonResponse({ error: "Credenciales incorrectas" }, 401);
+    return jsonResponse({ error: "Incorrect credentials" }, 401);
   }
 
   let shouldPersist = false;

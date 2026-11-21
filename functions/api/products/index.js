@@ -22,19 +22,19 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const users = await gRead(env, "users");
   if (!users.some(user => user.id === userId && user.role === "admin")) {
-    return jsonResponse({ error: "No autorizado" }, 403);
+    return jsonResponse({ error: "Not authorized" }, 403);
   }
   let b;
   try {
     b = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!b || typeof b !== "object" || Array.isArray(b)) {
-    return jsonResponse({ error: "Producto inválido" }, 400);
+    return jsonResponse({ error: "Invalid product" }, 400);
   }
   const linkAliasKeys = ["link", "url", "purchaseUrl", "purchaseLink", "buyUrl", "buyLink", "href", "productUrl", "externalUrl", "externalLink", "linkUrl"];
   const presentLinkKeys = linkAliasKeys.filter(key => Object.prototype.hasOwnProperty.call(b, key));
@@ -55,7 +55,7 @@ export async function onRequestPost(context) {
       (linkAlias !== undefined && !validLink(linkAlias)) ||
       (paymentLinkAlias !== undefined && !validLink(paymentLinkAlias)) ||
       (downloadLinkAlias !== undefined && !validLink(downloadLinkAlias))) {
-    return jsonResponse({ error: "Nombre, precio entero positivo, tipo y categoría válidos son requeridos" }, 400);
+    return jsonResponse({ error: "A name, positive integer price, type, and valid category are required" }, 400);
   }
   const products = await gRead(env, "products");
   const linkValue = typeof linkAlias === "string" ? linkAlias.trim() : (linkAlias === null ? "" : "");

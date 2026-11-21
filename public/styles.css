@@ -115,7 +115,7 @@ body { font-family: 'Inter', 'Helvetica Neue', system-ui, Arial, sans-serif; bac
 .btn-whatsapp:hover { background: #3ee07c; }
 .btn-whatsapp svg { flex: 0 0 auto; }
 
-/* WHATSAPP FLOTANTE */
+/* FLOATING WHATSAPP */
 .whatsapp-fab { position: fixed; right: 22px; bottom: 22px; z-index: 300; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #25d366; color: #08340f; box-shadow: 0 10px 26px rgba(0,0,0,.28); transition: transform .2s, box-shadow .2s; }
 .whatsapp-fab:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 14px 32px rgba(0,0,0,.32); }
 .whatsapp-fab svg { width: 30px; height: 30px; }
@@ -233,7 +233,7 @@ main { max-width: 1200px; margin: auto; padding: 0 5%; }
 .filters select, .filters input { border: 1px solid #d8dee4; background: var(--white); border-radius: var(--radius); padding: 11px 14px; color: var(--navy); font: inherit; min-width: 0; width: 100%; font-size: 14px; }
 .filters select:focus, .filters input:focus { outline: 2px solid var(--green); outline-offset: -1px; }
 
-/* MAIN DRAW ESCRITO */.draw-written { margin-top: 14px; }
+/* WRITTEN MAIN DRAW */.draw-written { margin-top: 14px; }
 .draw-written-title { display: block; font-size: 13px; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 10px; }
 .draw-written-rounds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; }
 .draw-round h4 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; }
@@ -266,7 +266,7 @@ main { max-width: 1200px; margin: auto; padding: 0 5%; }
 .r26-points { color: #f0d060; font-weight: 900; font-size: 15px; text-align: right; }
 .ranking2026-block .muted { color: #9fb3c4; }
 
-/* MAIN DRAW ESTILO OFICIAL (navy/dorado) */
+/* MAIN DRAW IN OFFICIAL STYLE (navy/gold) */
 .group-draw { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
 .group-panel { background: linear-gradient(165deg, #0d1b2e 0%, #14263d 100%); border: 1px solid rgba(212,175,55,.45); border-radius: 14px; overflow: hidden; color: #fff; box-shadow: 0 10px 26px rgba(0,0,0,.22); }
 .group-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; background: linear-gradient(90deg, #b8912f, #f0d060 55%, #b8912f); }
@@ -337,8 +337,8 @@ main { max-width: 1200px; margin: auto; padding: 0 5%; }
   .section { margin: 36px 0; }
 }
 
-/* CUADRO ELIMINATORIO Y LIGA */
-/* (el bracket moderno vive más abajo: .modern-bracket-wrap) */
+/* KNOCKOUT BRACKET AND LEAGUE */
+/* (the modern bracket lives below: .modern-bracket-wrap) */
 .league-schedule { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
 .league-schedule .draw-written-title { grid-column: 1 / -1; }
 .league-round h4 { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px; }
@@ -350,7 +350,7 @@ main { max-width: 1200px; margin: auto; padding: 0 5%; }
 .ranking3d { position: relative; height: 420px; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--navy); box-shadow: var(--shadow); }
 .ranking3d canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; cursor: grab; }
 .ranking3d-info { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,.92); color: var(--navy); font-size: 12px; font-weight: 700; }
-/* TIENDA APARTE */
+/* SEPARATE STORE */
 .store-page { min-height: 100vh; background: var(--cream); }
 .store-page .header { flex-wrap: wrap; gap: 10px; }
 .store-page .header .brand { min-width: 0; flex: 1 1 auto; }
@@ -599,7 +599,7 @@ form select[multiple] { min-height: 120px; }
 .quick-arrow { transition: transform .25s ease, color .25s ease; }
 .quick-links a:hover .quick-arrow { transform: translate(3px, -3px); color: var(--green-dark); }
 
-/* Botones: brillo que barre el fondo al pasar el cursor */
+/* Buttons: sheen sweeping across the background on hover */
 .btn-primary {
   background-image: linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.5) 50%, rgba(255,255,255,0) 62%), linear-gradient(180deg, #cbe98a 0%, #b7d96b 55%, #a6cc56 100%);
   background-size: 260% 100%, 100% 100%;
@@ -613,7 +613,7 @@ form select[multiple] { min-height: 120px; }
 .hero .btn-secondary, .header .btn-secondary { background-image: linear-gradient(90deg, rgba(183,217,107,.26), rgba(183,217,107,.26)); background-size: 0% 100%; background-repeat: no-repeat; transition: background-size .35s ease, border-color .25s ease, color .25s ease, transform .18s ease; }
 .hero .btn-secondary:hover, .header .btn-secondary:hover { background-size: 100% 100%; transform: translateY(-2px); }
 
-/* Loader con temática de tenis */
+/* Tennis-themed loader */
 .loader-tennis { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 30px 16px; color: var(--muted); font-size: 13px; text-align: center; }
 .loader-tennis .court { position: relative; width: 76px; height: 48px; }
 .loader-tennis .court::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 54px; height: 8px; margin-left: -27px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(16,36,58,.26), rgba(16,36,58,0) 72%); animation: tennisShadow .9s ease-in-out infinite; }
@@ -627,7 +627,7 @@ form select[multiple] { min-height: 120px; }
   .loader-tennis .ball, .loader-tennis .court::after { animation: none; }
 }
 
-/* Hero compacto en móvil: la tarjeta de próximo torneo se repite en la sección de campeonatos */
+/* Compact mobile hero: the next-tournament card is repeated in the championships section */
 @media (max-width: 760px) {
   .hero { padding-top: 44px; padding-bottom: 44px; gap: 28px; }
   .hero h1 { font-size: clamp(32px, 9vw, 44px); letter-spacing: -1px; margin: 12px 0 14px; }
@@ -884,7 +884,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .draw-tabs { display:flex; gap:8px; margin-bottom:12px; border-bottom:1px solid var(--line); }
 .draw-tabs button { padding:10px 14px; border:none; background:transparent; cursor:pointer; font-weight:700; color:var(--navy); border-bottom:2px solid transparent; }
 .draw-tabs button.is-active { border-bottom-color:var(--navy); }
-/* ---- Main Draw por etapas (bracket moderno) ---- */
+/* ---- Main Draw by stages (modern bracket) ---- */
 .modern-bracket-wrap {
   border-radius: 18px;
   background: linear-gradient(160deg, #10243a 0%, #183653 55%, #1d4266 100%);
@@ -930,7 +930,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .mb-empty { padding:28px 22px; border-radius:14px; background:#fff; border:1.5px dashed var(--line); color:var(--muted); font-size:13px; text-align:center; }
 @media (max-width:720px) { .mb-round { flex-basis:236px; } .modern-bracket { gap:32px; } }
 
-/* Cabecera y pestañas del modal de Main Draw */
+/* Main Draw modal header and tabs */
 .draw-head { display:flex; flex-direction:column; gap:10px; margin-bottom:14px; }
 .draw-chips { display:flex; gap:8px; flex-wrap:wrap; }
 .draw-chips .tag { background:rgba(16,36,58,.06); border:1px solid var(--line); color:var(--navy); font-size:11px; font-weight:700; border-radius:999px; padding:4px 11px; }
@@ -944,7 +944,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .league-group td { padding:9px 12px; border-top:1px solid var(--line); }
 .league-group td b { color:var(--navy); }
 
-/* Filtro de ámbito del ranking público (general / por torneo) */
+/* Public ranking scope filter (overall / by tournament) */
 .ranking-scope { padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:#fff; font-weight:700; color:var(--navy); font-size:12px; box-shadow:var(--shadow); cursor:pointer; }
 /* Tournament Advantage theme */
 .admin-tournament-grid { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }
@@ -997,7 +997,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .standings-table tr:last-child td { border-bottom:none; }
 .tag-green { background:#dcfce7; color:#166534; border:1px solid #86efac; }
 /* ========================================
-   TORNEOS - DISE�O MODERNO (Advantage)
+   TOURNAMENTS - MODERN DESIGN (Advantage)
    ======================================== */
 .admin-section-head {
   display:flex;
@@ -1065,7 +1065,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .admin-form-actions.full { justify-content:flex-end; }
 .admin-form-actions .btn { font-weight:800; border-radius:1rem; }
 
-/* Gesti�n de torneo modal */
+/* Tournament management modal */
 .tournament-manage-box { width:min(980px,100%); max-height:90vh; overflow:hidden; display:flex; flex-direction:column; }
 .manage-header { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #eef0f2; }
 .manage-title { font-size:1.25rem; font-weight:800; color:#1f2937; margin:0; }
@@ -1098,7 +1098,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 
 .manage-toolbar { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
 
-/* Entrantes */
+/* Entrants */
 .admin-entrant-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; max-height:340px; overflow:auto; }
 .admin-entrant-list li {
   display:flex; justify-content:space-between; align-items:center; gap:10px;
@@ -1107,7 +1107,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .admin-entrant-list li .entrant-info { font-size:14px; font-weight:700; color:#1f2937; }
 .admin-entrant-list li small { color:#6b7280; font-size:12px; }
 
-/* Partidos */
+/* Matches */
 .manage-match-list { display:flex; flex-direction:column; gap:10px; margin-top:8px; max-height:420px; overflow:auto; }
 .admin-match-row {
   display:grid; grid-template-columns:150px 1fr auto; gap:10px; align-items:center;
@@ -1131,7 +1131,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .match-meta { font-size:11px; color:#6b7280; margin-left:6px; white-space:nowrap; }
 .match-actions { display:flex; gap:6px; }
 
-/* Clasificaci�n */
+/* Standings */
 .standings-table { width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid #e9eaec; border-radius:1rem; overflow:hidden; margin-top:8px; }
 .standings-table th { background:#f8f9fa; color:#6b7280; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 12px; text-align:left; border-bottom:1px solid #e9eaec; }
 .standings-table td { padding:10px 12px; border-bottom:1px solid #f0f1f2; font-size:13px; }
@@ -1141,19 +1141,19 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .standings-table tr.pos-2 td { background:#f0fdf4; }
 .standings-table tr.pos-3 td { background:#fff7ed; }
 
-/* Formularios dentro de paneles */
+/* Forms inside panels */
 .panel-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
 .panel-form label { font-size:12px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:.04em; }
 .panel-form input, .panel-form select { width:100%; padding:10px 12px; border:1px solid #e5e7eb; border-radius:1rem; font-size:13px; background:#fff; }
 .panel-form input:focus, .panel-form select:focus { outline:none; border-color:#ccff00; box-shadow:0 0 0 3px rgba(204,255,0,.15); }
 
-/* Draw p�blico */
+/* Public draw */
 .draw-panel { margin-top:8px; }
 .draw-tabs { display:flex; gap:8px; margin-bottom:12px; border-bottom:1px solid #eef0f2; }
 .draw-tabs button { padding:10px 14px; border:none; background:transparent; cursor:pointer; font-weight:800; color:#6b7280; border-bottom:2px solid transparent; font-size:13px; }
 .draw-tabs button.is-active { color:#1f2937; border-bottom-color:#ccff00; }
 
-/* P�gina p�blica */
+/* Public page */
 .tournament-card.public { border-left:6px solid #ccff00; }
 .public-tag { display:inline-block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; padding:4px 10px; border-radius:999px; margin-bottom:10px; }
 .public-tag.registration { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
@@ -1161,7 +1161,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .public-tag.in_progress { background:#dcfce7; color:#166534; border:1px solid #86efac; }
 .public-tag.completed { background:#f3f4f6; color:#4b5563; border:1px solid #e5e7eb; }
 
-/* Modales de torneo */
+/* Tournament modals */
 .tournament-form-modal .modal-box { width:min(860px,92%); max-height:92vh; overflow-y:auto; }
 .tournament-form-modal .modal-head h2 { margin:0; font-size:1.35rem; }
 .tournament-form-modal .admin-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
@@ -1174,7 +1174,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 
 .tag-red, .tag-green, .tag-blue { font-weight:800; }
 /* ========================================
-   TORNEOS - DISE�O MODERNO (Advantage)
+   TOURNAMENTS - MODERN DESIGN (Advantage)
    ======================================== */
 .admin-section-head {
   display:flex;
@@ -1242,7 +1242,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .admin-form-actions.full { justify-content:flex-end; }
 .admin-form-actions .btn { font-weight:800; border-radius:1rem; }
 
-/* Gesti�n de torneo modal */
+/* Tournament management modal */
 .tournament-manage-box { width:min(980px,100%); max-height:90vh; overflow:hidden; display:flex; flex-direction:column; }
 .manage-header { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #eef0f2; }
 .manage-title { font-size:1.25rem; font-weight:800; color:#1f2937; margin:0; }
@@ -1275,7 +1275,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 
 .manage-toolbar { display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap; align-items:center; }
 
-/* Entrantes */
+/* Entrants */
 .admin-entrant-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px; max-height:340px; overflow:auto; }
 .admin-entrant-list li {
   display:flex; justify-content:space-between; align-items:center; gap:10px;
@@ -1284,7 +1284,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .admin-entrant-list li .entrant-info { font-size:14px; font-weight:700; color:#1f2937; }
 .admin-entrant-list li small { color:#6b7280; font-size:12px; }
 
-/* Partidos */
+/* Matches */
 .manage-match-list { display:flex; flex-direction:column; gap:10px; margin-top:8px; max-height:420px; overflow:auto; }
 .admin-match-row {
   display:grid; grid-template-columns:150px 1fr auto; gap:10px; align-items:center;
@@ -1308,7 +1308,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .match-meta { font-size:11px; color:#6b7280; margin-left:6px; white-space:nowrap; }
 .match-actions { display:flex; gap:6px; }
 
-/* Clasificaci�n */
+/* Standings */
 .standings-table { width:100%; border-collapse:separate; border-spacing:0; background:#fff; border:1px solid #e9eaec; border-radius:1rem; overflow:hidden; margin-top:8px; }
 .standings-table th { background:#f8f9fa; color:#6b7280; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:10px 12px; text-align:left; border-bottom:1px solid #e9eaec; }
 .standings-table td { padding:10px 12px; border-bottom:1px solid #f0f1f2; font-size:13px; }
@@ -1318,19 +1318,19 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .standings-table tr.pos-2 td { background:#f0fdf4; }
 .standings-table tr.pos-3 td { background:#fff7ed; }
 
-/* Formularios dentro de paneles */
+/* Forms inside panels */
 .panel-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:16px; }
 .panel-form label { font-size:12px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:.04em; }
 .panel-form input, .panel-form select { width:100%; padding:10px 12px; border:1px solid #e5e7eb; border-radius:1rem; font-size:13px; background:#fff; }
 .panel-form input:focus, .panel-form select:focus { outline:none; border-color:#ccff00; box-shadow:0 0 0 3px rgba(204,255,0,.15); }
 
-/* Draw p�blico */
+/* Public draw */
 .draw-panel { margin-top:8px; }
 .draw-tabs { display:flex; gap:8px; margin-bottom:12px; border-bottom:1px solid #eef0f2; }
 .draw-tabs button { padding:10px 14px; border:none; background:transparent; cursor:pointer; font-weight:800; color:#6b7280; border-bottom:2px solid transparent; font-size:13px; }
 .draw-tabs button.is-active { color:#1f2937; border-bottom-color:#ccff00; }
 
-/* P�gina p�blica */
+/* Public page */
 .tournament-card.public { border-left:6px solid #ccff00; }
 .public-tag { display:inline-block; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; padding:4px 10px; border-radius:999px; margin-bottom:10px; }
 .public-tag.registration { background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; }
@@ -1338,7 +1338,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .public-tag.in_progress { background:#dcfce7; color:#166534; border:1px solid #86efac; }
 .public-tag.completed { background:#f3f4f6; color:#4b5563; border:1px solid #e5e7eb; }
 
-/* Modales de torneo */
+/* Tournament modals */
 .tournament-form-modal .modal-box { width:min(860px,92%); max-height:92vh; overflow-y:auto; }
 .tournament-form-modal .modal-head h2 { margin:0; font-size:1.35rem; }
 .tournament-form-modal .admin-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; }
@@ -1352,7 +1352,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .tag-red, .tag-green, .tag-blue { font-weight:800; }
 
 /* ========================================
-   MAIN DRAW CREADOR POR ETAPAS (Wizard)
+   MAIN DRAW STAGE CREATOR (Wizard)
    ======================================== */
 .tournament-wizard { display:flex; flex-direction:column; height:100%; }
 .wizard-steps { display:flex; gap:10px; margin-bottom:24px; padding:0 12px; overflow-x:auto; }
@@ -1433,7 +1433,7 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .wizard-message.success { background:#ecfdf5; color:#166534; border:1px solid #86efac; }
 .wizard-message.error { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
 /* ========================================
-   BRACKET ENGINE - Estilo BracketEngine.net
+   BRACKET ENGINE - BracketEngine.net style
    ======================================== */
 .bracket-engine__toolbar {
   display:flex;
@@ -1945,7 +1945,7 @@ html, body { overflow-x: hidden; }
   .admin-quick-actions { grid-template-columns: 1fr; }
 }
 
-/* ===== RESULTADO: flujo torneo → partido → marcador (compartido) ===== */
+/* ===== RESULT: tournament → match → score flow (shared) ===== */
 #resultForm .full.result-step { display: flex; flex-direction: column; gap: 6px; }
 .result-step { border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 12px; }
 .result-step + .result-step { margin-top: 10px; }
@@ -1977,7 +1977,7 @@ html, body { overflow-x: hidden; }
 .score-editor-error { min-height: 1.2em; margin-top: 6px; font-size: 12px; font-weight: 700; color: #8e3028; }
 .score-editor-error:empty { display: none; }
 
-/* ===== MI PERFIL (rediseñado) ===== */
+/* ===== MY PROFILE (redesigned) ===== */
 #profileEditModal .modal-box { max-width: 720px; }
 .profile-head { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 14px; }
 .profile-head-avatar { position: relative; flex: 0 0 64px; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--navy); display: grid; place-items: center; }
@@ -2550,7 +2550,37 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 .style-country-flag { min-width: 28px; font-size: 20px; }
 
 .match-detail { position: fixed; z-index: 1300; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: min(760px, calc(100vw - 32px)); max-height: 88dvh; padding: 0; border: 1px solid rgba(255,255,255,.7); border-radius: 28px; background: linear-gradient(165deg, rgba(250,251,246,.94), rgba(233,241,236,.9)); backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%); overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 0 0 100vmax rgba(7,20,33,.5), 0 40px 100px -20px rgba(7,20,33,.55), inset 0 1px 0 #fff; }
-.match-detail-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 20px 22px; border-bottom: 1px solid rgba(255,255,255,.6); background: rgba(250,251,246,.78); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.match-detail-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 20px 22px; border-bottom: 1px solid rgba(255,255,255,.6); background-color: var(--profile-card-color, #fafbf6); background-image: linear-gradient(rgba(250,251,246,.12), rgba(250,251,246,.12)); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.match-player-card.profile-texture--gradient, .match-detail-head.profile-texture--gradient { background-image: linear-gradient(135deg, rgba(255,255,255,.26), rgba(16,36,58,.08)); background-size: 100% 100%; }
+.match-player-card.profile-texture--lines, .match-detail-head.profile-texture--lines { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.3) 0 2px, rgba(16,36,58,.04) 2px 4px, transparent 4px 14px); background-size: auto; }
+.match-player-card.profile-texture--dots, .match-detail-head.profile-texture--dots { background-image: radial-gradient(circle, rgba(16,36,58,.12) 1px, transparent 1.5px); background-size: 14px 14px; }
+.match-player-card.profile-texture--mesh, .match-detail-head.profile-texture--mesh { background-image: linear-gradient(rgba(255,255,255,.24) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.24) 1px, transparent 1px); background-size: 18px 18px; }
+
+/* ===== STYLE EDITOR (palettes, textures, and preview) ===== */
+.style-form { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.style-form-section { display: grid; gap: 10px; min-width: 0; box-sizing: border-box; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.style-form-section h4 { margin: 0; font-size: 13px; font-weight: 900; color: var(--navy); }
+.style-form-section > label, .style-color-grid label { display: grid; gap: 4px; min-width: 0; font-size: 12px; font-weight: 700; color: var(--navy); }
+.style-form-section input[type="color"] { width: 100%; height: 34px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.style-preview { position: sticky; top: 0; z-index: 3; padding: 4px 0; background: var(--cream); }
+.style-preview-card { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 2px 10px; padding: 12px; border-radius: 14px; }
+.style-preview-card .match-avatar { grid-row: span 2; flex-basis: 44px; height: 44px; font-size: 15px; }
+.style-preview-card #stylePreviewName { margin: 0; color: var(--profile-name-color, var(--navy)); font-size: 15px; overflow-wrap: anywhere; }
+.style-preview-card #stylePreviewTagline { grid-column: 2; color: var(--profile-name-color, var(--navy)); font-size: 12px; font-style: italic; overflow-wrap: anywhere; }
+.style-palette-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.style-palette { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.style-palette:hover, .style-palette:focus-visible { border-color: var(--green); background: #f2f7e9; }
+.style-palette-swatch { flex: 0 0 18px; height: 18px; border-radius: 50%; border: 2px solid; box-shadow: 0 0 0 1px rgba(16,36,58,.12); }
+.style-color-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.style-texture-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.style-texture-option { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy); cursor: pointer; font-size: 12px; font-weight: 700; }
+.style-texture-option input { accent-color: var(--green); }
+.style-texture-option:has(input:checked) { border-color: var(--green); background: #f2f7e9; }
+@media (max-width: 640px) {
+  .style-form, .style-palette-grid, .style-texture-grid, .style-color-grid { grid-template-columns: 1fr; }
+  .style-palette, .style-texture-option, .style-preview-card { min-width: 0; width: 100%; }
+}
+.match-player-tagline { margin: 0; font-size: 13px; font-weight: 800; font-style: italic; color: var(--profile-name-color, var(--navy)); }
 .match-detail-head h3 { margin: 6px 0 4px; font-size: 24px; }
 .match-detail-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .match-detail > :not(.match-detail-head) { margin-inline: 22px; }

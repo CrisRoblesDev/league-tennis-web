@@ -392,7 +392,7 @@ test("crear partido rechaza una hora de fin anterior al inicio", async () => {
       env
     });
     assert.equal(response.status, 400);
-    assert.equal((await response.json()).error, "La hora de fin debe ser posterior al inicio");
+    assert.equal((await response.json()).error, "The end time must be after the start time");
   });
 });
 

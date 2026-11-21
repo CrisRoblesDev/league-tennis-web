@@ -24,14 +24,14 @@ function getTargetUserId(request, body) {
 
 async function deleteAdminUser(request, env, body) {
   const { user, userId } = await requireAdmin(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
-  if (!user) return jsonResponse({ error: "No autorizado" }, 403);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
+  if (!user) return jsonResponse({ error: "Not authorized" }, 403);
   const targetId = getTargetUserId(request, body);
-  if (!targetId) return jsonResponse({ error: "Usuario no encontrado" }, 400);
+  if (!targetId) return jsonResponse({ error: "User not found" }, 400);
   const users = await gRead(env, "users");
   const target = users.find(item => item.id === targetId);
-  if (!target) return jsonResponse({ error: "Usuario no encontrado" }, 404);
-  if (target.id === userId) return jsonResponse({ error: "No puedes eliminar tu propia cuenta." }, 409);
+  if (!target) return jsonResponse({ error: "User not found" }, 404);
+  if (target.id === userId) return jsonResponse({ error: "You cannot delete your own account." }, 409);
   if (target.role === "admin" && users.filter(item => item.role === "admin").length <= 1) {
     return jsonResponse({ error: "Debe existir al menos un administrador." }, 409);
   }
@@ -43,8 +43,8 @@ async function deleteAdminUser(request, env, body) {
 export async function onRequestGet(context) {
   const { request, env } = context;
   const { user, userId } = await requireAdmin(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
-  if (!user) return jsonResponse({ error: "No autorizado" }, 403);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
+  if (!user) return jsonResponse({ error: "Not authorized" }, 403);
   const users = await gRead(env, "users");
   return jsonResponse(users.map(({ password, ...user }) => user));
 }
@@ -59,17 +59,17 @@ export async function onRequestDelete(context) {
 export async function onRequestPost(context) {
   const { request, env } = context;
   const { user, userId } = await requireAdmin(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
-  if (!user) return jsonResponse({ error: "No autorizado" }, 403);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
+  if (!user) return jsonResponse({ error: "Not authorized" }, 403);
   const users = await gRead(env, "users");
   let b;
   try {
     b = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!b || typeof b !== "object" || Array.isArray(b)) {
-    return jsonResponse({ error: "Actualizaciones inválidas" }, 400);
+    return jsonResponse({ error: "Invalid updates" }, 400);
   }
 
   if (b.action === "delete" || b.action === "remove" || b.action === "deleteUser" || b.delete === true || b.remove === true) {
@@ -83,10 +83,10 @@ export async function onRequestPost(context) {
     const role = b.role === "admin" ? "admin" : b.role === "member" ? "member" : "user";
     if (!name || name.length > 100 || !EMAIL_PATTERN.test(email) ||
         password.length < 8 || password.length > 128) {
-      return jsonResponse({ error: "Nombre, email válido y contraseña de 8 a 128 caracteres son requeridos." }, 400);
+      return jsonResponse({ error: "A name, valid email, and password of 8 to 128 characters are required." }, 400);
     }
     if (users.some(item => item.email.toLowerCase() === email)) {
-      return jsonResponse({ error: "Ya existe una cuenta con ese email." }, 409);
+      return jsonResponse({ error: "An account with that email already exists." }, 409);
     }
     const created = {
       id: `user-${crypto.randomUUID()}`,
@@ -104,29 +104,29 @@ export async function onRequestPost(context) {
   }
 
   const target = users.find(u => u.id === b.userId);
-  if (!target) return jsonResponse({ error: "Usuario no encontrado" }, 404);
+  if (!target) return jsonResponse({ error: "User not found" }, 404);
   const updates = b.updates;
   if (!updates || typeof updates !== "object" || Array.isArray(updates)) {
-    return jsonResponse({ error: "Actualizaciones inválidas" }, 400);
+    return jsonResponse({ error: "Invalid updates" }, 400);
   }
   if (updates.email !== undefined) {
     const email = typeof updates.email === "string" ? updates.email.trim().toLowerCase() : "";
-    if (!EMAIL_PATTERN.test(email)) return jsonResponse({ error: "Email inválido" }, 400);
+    if (!EMAIL_PATTERN.test(email)) return jsonResponse({ error: "Invalid email" }, 400);
     if (users.some(item => item.id !== target.id && item.email.toLowerCase() === email)) {
-      return jsonResponse({ error: "Ese email ya está en uso por otra cuenta." }, 409);
+      return jsonResponse({ error: "That email is already in use by another account." }, 409);
     }
     target.email = email;
   }
   if (updates.password !== undefined) {
     if (typeof updates.password !== "string" || updates.password.length < 8 || updates.password.length > 128) {
-      return jsonResponse({ error: "La contraseña debe tener entre 8 y 128 caracteres." }, 400);
+      return jsonResponse({ error: "The password must be between 8 and 128 characters." }, 400);
     }
     target.password = await hashPw(updates.password);
   }
   if (updates.role !== undefined) {
-    if (!["admin", "member", "user"].includes(updates.role)) return jsonResponse({ error: "Rol inválido" }, 400);
+    if (!["admin", "member", "user"].includes(updates.role)) return jsonResponse({ error: "Invalid role" }, 400);
     if (target.id === userId && updates.role !== "admin") {
-      return jsonResponse({ error: "No puedes quitarte tu propio acceso de administrador." }, 409);
+      return jsonResponse({ error: "You cannot remove your own administrator access." }, 409);
     }
     if (target.role === "admin" && updates.role !== "admin" &&
         users.filter(item => item.role === "admin").length <= 1) {
@@ -135,18 +135,18 @@ export async function onRequestPost(context) {
     target.role = updates.role;
   }
   if (updates.membershipActive !== undefined) {
-    if (typeof updates.membershipActive !== "boolean") return jsonResponse({ error: "Estado de membresía inválido" }, 400);
+    if (typeof updates.membershipActive !== "boolean") return jsonResponse({ error: "Invalid membership status" }, 400);
     target.membershipActive = updates.membershipActive;
   }
   if (updates.level !== undefined) {
     if (typeof updates.level !== "string" || !LEVELS.includes(updates.level)) {
-      return jsonResponse({ error: "Nivel inválido" }, 400);
+      return jsonResponse({ error: "Invalid level" }, 400);
     }
     target.level = updates.level || null;
   }
   if (updates.zone !== undefined) {
     if (typeof updates.zone !== "string" || !ZONES.includes(updates.zone)) {
-      return jsonResponse({ error: "Zona inválida" }, 400);
+      return jsonResponse({ error: "Invalid zone" }, 400);
     }
     target.zone = updates.zone || null;
   }
@@ -154,19 +154,19 @@ export async function onRequestPost(context) {
     const rawNationality = updates.nationality !== undefined ? updates.nationality : (updates.nacionalidad !== undefined ? updates.nacionalidad : updates.country);
     if (rawNationality === null) { target.nationality = null; }
     else if (typeof rawNationality === "string") { target.nationality = rawNationality.trim() || null; }
-    else { return jsonResponse({ error: "Nacionalidad inválida" }, 400); }
+    else { return jsonResponse({ error: "Invalid nationality" }, 400); }
   }
   if (updates.phone !== undefined) {
     const phoneValue = typeof updates.phone === "string" ? updates.phone.trim() : "";
     if (phoneValue && (phoneValue.length < 7 || phoneValue.replace(/\D/g, "").length < 7)) {
-      return jsonResponse({ error: "Teléfono inválido" }, 400);
+      return jsonResponse({ error: "Invalid phone number" }, 400);
     }
     target.phone = phoneValue || null;
   }
   if (updates.name !== undefined) {
     const nameValue = typeof updates.name === "string" ? updates.name.trim() : "";
     if (!nameValue || nameValue.length > 100) {
-      return jsonResponse({ error: "Nombre inválido (1-100 caracteres)" }, 400);
+      return jsonResponse({ error: "Invalid name (1-100 characters)" }, 400);
     }
     target.name = nameValue;
   }

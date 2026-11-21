@@ -10,7 +10,7 @@ function text(value, max) {
 
 export async function onRequestGet({ request, env }) {
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const matches = await gRead(env, "matches");
   const visible = matches.filter(match =>
     match && (match.creatorUserId === userId ||
@@ -22,50 +22,50 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   let body;
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return jsonResponse({ error: "Datos inválidos" }, 400);
+    return jsonResponse({ error: "Invalid data" }, 400);
   }
   if (!["singles", "doubles"].includes(body.format)) {
-    return jsonResponse({ error: "Formato inválido" }, 400);
+    return jsonResponse({ error: "Invalid format" }, 400);
   }
   if (!DATE.test(body.date || "")) {
-    return jsonResponse({ error: "Fecha inválida" }, 400);
+    return jsonResponse({ error: "Invalid date" }, 400);
   }
   if (!TIME.test(body.startTime || "") || (body.endTime && !TIME.test(body.endTime))) {
-    return jsonResponse({ error: "Horario inválido" }, 400);
+    return jsonResponse({ error: "Invalid time" }, 400);
   }
   if (body.endTime && body.endTime <= body.startTime) {
-    return jsonResponse({ error: "La hora de fin debe ser posterior al inicio" }, 400);
+    return jsonResponse({ error: "The end time must be after the start time" }, 400);
   }
   if (body.bestOf !== undefined && ![1, 3, 5].includes(body.bestOf)) {
-    return jsonResponse({ error: "Configuración inválida" }, 400);
+    return jsonResponse({ error: "Invalid configuration" }, 400);
   }
   if (body.cardColor && !COLOR.test(body.cardColor)) {
-    return jsonResponse({ error: "Color inválido" }, 400);
+    return jsonResponse({ error: "Invalid color" }, 400);
   }
 
   const [players, matches] = await Promise.all([gRead(env, "players"), gRead(env, "matches")]);
   const creator = players.find(player => player.userId === userId);
-  if (!creator) return jsonResponse({ error: "Necesitas un perfil de jugador" }, 403);
+  if (!creator) return jsonResponse({ error: "You need a player profile" }, 403);
   const findPlayer = id => (typeof id === "string" && id ? players.find(player => player.id === id) : null);
   const requested = [body.teammatePlayerId, body.opponentPlayerId, body.opponent2PlayerId]
     .filter(id => typeof id === "string" && id);
   const resolved = requested.map(findPlayer);
-  if (resolved.some(player => !player)) return jsonResponse({ error: "Jugadores inválidos" }, 400);
+  if (resolved.some(player => !player)) return jsonResponse({ error: "Invalid players" }, 400);
   const teammate = findPlayer(body.teammatePlayerId);
   const opponent = findPlayer(body.opponentPlayerId);
   const opponent2 = findPlayer(body.opponent2PlayerId);
   const ids = [creator.id, ...requested];
   if (new Set(ids).size !== ids.length) return jsonResponse({ error: "Jugadores repetidos" }, 400);
   if (body.format === "singles" && (teammate || opponent2)) {
-    return jsonResponse({ error: "El formato singles no admite más jugadores" }, 400);
+    return jsonResponse({ error: "The singles format does not allow more players" }, 400);
   }
 
   const match = {

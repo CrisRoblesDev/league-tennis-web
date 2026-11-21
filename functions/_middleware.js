@@ -5,6 +5,6 @@ export async function onRequest({ next }) {
     return await next();
   } catch (error) {
     console.error("Pages Function failed:", error.message);
-    return jsonResponse({ error: error.message || "Error interno del servidor" }, 503);
+    return jsonResponse({ error: error.message || "Internal server error" }, 503);
   }
 }

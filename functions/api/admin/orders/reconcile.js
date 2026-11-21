@@ -2,14 +2,14 @@ import { gRead, gWrite, requireAuth, jsonResponse } from "../../../_helpers.js";
 
 export async function onRequestPost({ request, env }) {
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
 
   const [users, orders] = await Promise.all([
     gRead(env, "users"),
     gRead(env, "orders")
   ]);
   if (!users.find(user => user.id === userId && user.role === "admin")) {
-    return jsonResponse({ error: "No autorizado" }, 403);
+    return jsonResponse({ error: "Not authorized" }, 403);
   }
 
   const secretKey = typeof env.STRIPE_SECRET_KEY === "string" ? env.STRIPE_SECRET_KEY : "";
@@ -37,7 +37,7 @@ export async function onRequestPost({ request, env }) {
       });
       const result = await response.json();
       if (!response.ok) {
-        throw new Error(result.error?.message || "Stripe no pudo recuperar las compras");
+        throw new Error(result.error?.message || "Stripe could not retrieve the purchases");
       }
 
       const sessions = Array.isArray(result.data) ? result.data : [];
@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
         if (productId === "donacion") {
           const expected = Number(session.metadata?.amount);
           if (!Number.isSafeInteger(expected) || session.amount_total !== expected) continue;
-          productName = session.mode === "subscription" ? "Donación mensual" : "Donación";
+          productName = session.mode === "subscription" ? "Monthly donation" : "Donation";
         } else {
           const product = productsById.get(productId);
           if (!product) continue;
@@ -89,6 +89,6 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ added, scanned });
   } catch (error) {
     console.error("Admin Stripe order reconciliation failed:", error.message);
-    return jsonResponse({ error: `No se pudieron sincronizar los pagos con Stripe: ${error.message}` }, 502);
+    return jsonResponse({ error: `Could not sync payments with Stripe: ${error.message}` }, 502);
   }
 }

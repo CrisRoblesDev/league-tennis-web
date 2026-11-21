@@ -20,15 +20,15 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   let body;
-  try { body = await request.json(); } catch { return jsonResponse({ error: "Solicitud JSON inválida" }, 400); }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return jsonResponse({ error: "Datos inválidos" }, 400);
+  try { body = await request.json(); } catch { return jsonResponse({ error: "Invalid JSON request" }, 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return jsonResponse({ error: "Invalid data" }, 400);
   const phone = validatePhone(body.phone);
-  if (!phone) return jsonResponse({ error: "Ingresa un número de teléfono válido" }, 400);
+  if (!phone) return jsonResponse({ error: "Enter a valid phone number" }, 400);
   const users = await gRead(env, "users");
   const user = users.find(u => u.id === userId);
-  if (!user) return jsonResponse({ error: "Usuario no encontrado" }, 404);
+  if (!user) return jsonResponse({ error: "User not found" }, 404);
   user.phone = phone;
   await gWrite(env, "users", users);
   const needsPhone = false;

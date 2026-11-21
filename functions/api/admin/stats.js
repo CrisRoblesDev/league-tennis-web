@@ -3,9 +3,9 @@ import { gRead, requireAuth, jsonResponse } from "../../_helpers.js";
 export async function onRequestGet(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const users = await gRead(env, "users");
-  if (!users.find(u => u.id === userId && u.role === "admin")) return jsonResponse({ error: "No autorizado" }, 403);
+  if (!users.find(u => u.id === userId && u.role === "admin")) return jsonResponse({ error: "Not authorized" }, 403);
   const players = await gRead(env, "players");
   const orders = await gRead(env, "orders");
   const subs = await gRead(env, "subscriptions");

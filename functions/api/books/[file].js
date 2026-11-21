@@ -5,7 +5,7 @@ const TYPES = { pdf: "application/pdf" };
 export async function onRequestGet(context) {
   const { request, env, params } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "Inicia sesión para descargar este libro" }, 401);
+  if (!userId) return jsonResponse({ error: "Sign in to download this book" }, 401);
 
   let users = [];
   try { users = await gRead(env, "users"); } catch { users = []; }
@@ -15,14 +15,14 @@ export async function onRequestGet(context) {
 
   const name = typeof params.file === "string" ? params.file : "";
   if (!/^[A-Za-z0-9._-]+$/.test(name) || name.includes("..")) {
-    return jsonResponse({ error: "Archivo inválido" }, 400);
+    return jsonResponse({ error: "Invalid file" }, 400);
   }
   const ext = name.split(".").pop().toLowerCase();
-  if (!TYPES[ext]) return jsonResponse({ error: "Tipo de archivo no permitido" }, 400);
+  if (!TYPES[ext]) return jsonResponse({ error: "File type not allowed" }, 400);
 
   let file;
   try { file = await gReadRaw(env, `data/uploads/${name}`); } catch { file = null; }
-  if (!file) return jsonResponse({ error: "Libro no encontrado" }, 404);
+  if (!file) return jsonResponse({ error: "Book not found" }, 404);
 
   const bytes = Uint8Array.from(atob(file.base64), character => character.charCodeAt(0));
   return new Response(bytes, {

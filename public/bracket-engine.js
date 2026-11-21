@@ -1,5 +1,5 @@
-﻿// Bracket Engine: grupos + eliminatorias en un único canvas lógico.
-// No depende de frameworks; los cambios se persisten en Pages Functions.
+﻿// Bracket Engine: groups + playoffs on a single logical canvas.
+// No framework dependencies; changes are persisted through Pages Functions.
 const BracketEngine = {
   el: null,
   tournament: null,

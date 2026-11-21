@@ -19,7 +19,7 @@ Hacer que “Editar estilo” sea fácil y ordenado: paletas de colores listas p
 
 ## Decisiones de implementación
 
-- [functions/api/players/[id].js](../../../functions/api/players/[id].js) valida `cardTexture` contra la lista permitida y guarda `tagline` con `trim().slice(0, 60)`.
+- [functions/api/players/[id].js](../../../functions/api/players/[id].js) valida `cardTexture` contra la lista permitida, guarda `tagline` con `trim().slice(0, 60)` y rechaza con 400 los valores con salto de línea o más de un terminador de frase entre `.`, `!`, `?` y `…`.
 - [public/matches.js](../../../public/matches.js) mantiene `cardColor`, `avatarBorder` y `nameColor`, y añade la clase de textura junto a `profileStyle()` en la tarjeta de Jugadores y en la cabecera del perfil.
 - El formulario de estilo muestra cuatro paletas de tres colores que rellenan los inputs existentes; los inputs `type=color` quedan como ajuste fino.
 - La frase se muestra con comillas tipográficas en la tarjeta y en el perfil; si está vacía, no se renderiza nada.

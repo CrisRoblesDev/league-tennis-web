@@ -1,7 +1,7 @@
 import { gRead, gWrite, hashPw, jsonResponse } from "../../_helpers.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const GENERIC_ERROR = "No pudimos validar tus datos. Revisa el email y los últimos 4 dígitos del teléfono registrado.";
+const GENERIC_ERROR = "We could not validate your details. Check the email and the last 4 digits of the registered phone number.";
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -9,10 +9,10 @@ export async function onRequestPost(context) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return jsonResponse({ error: "Datos inválidos" }, 400);
+    return jsonResponse({ error: "Invalid data" }, 400);
   }
 
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";

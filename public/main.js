@@ -1,9 +1,9 @@
-// League Tennis Aventura — Frontend completo
-// Auth + Stripe Checkout + Ranking + Campeonato + Admin
+// League Tennis Aventura — Complete frontend
+// Auth + Stripe Checkout + Ranking + Championship + Admin
 
 const API = ""; // same origin
 const isAdminPage = /\/admin(?:\.html)?\/?$/.test(window.location.pathname);
-// Enlace provisional; el definitivo se configura desde el panel de administración.
+// Temporary link; the final one is configured from the admin panel.
 const WHATSAPP_GROUP_URL_FALLBACK = "https://chat.whatsapp.com/";
 let whatsappGroupUrl = "";
 
@@ -791,8 +791,8 @@ function fillAdminRankingScope(select) {
   select.value = adminRankingScope;
 }
 
-// El ranking se calcula solo (1 punto por victoria confirmada, incluye
-// partidos de torneos). Este módulo es un visor por torneo o general.
+// The ranking is calculated automatically (1 point per confirmed win, including
+// tournament matches). This module is a viewer by tournament or overall.
 async function renderAdminRanking(scope = adminRankingScope) {
   const wanted = scope || "all";
   adminRankingScope = wanted;
@@ -1060,7 +1060,7 @@ async function loadPlayers() {
   } catch (error) {
     showToast(`No se pudo cargar el ranking: ${error.message}`);
   }
-  try { await loadChallenges(); } catch { /* no bloquear */ }
+  try { await loadChallenges(); } catch { /* do not block */ }
 }
 
 async function loadResults() {
@@ -1107,12 +1107,12 @@ async function respondToResult(resultId, action) {
   }
 }
 
-// ============ RESULTADOS: flujo canónico (torneo → partido → marcador) ============
-// Un solo flujo idéntico en página principal, Main Draw, admin y perfil, con el
-// editor compartido window.TennisScore (score-editor.js). La cascada carga los
-// torneos, al elegir uno despliega "Elige el partido" y el partido coloca solo
-// sus 2 jugadores (read-only confirmados); el marcador se completa set por set
-// con los juegos de ambos jugadores y el ganador se detecta por sets ganados.
+// ============ RESULTS: canonical flow (tournament → match → score) ============
+// One identical flow across the home page, Main Draw, admin, and profile, using the
+// shared window.TennisScore editor (score-editor.js). The cascade loads the
+// tournaments; choosing one opens "Choose the match", and the match fills in only
+// its 2 players (confirmed, read-only); the score is entered set by set
+// with games for both players, and the winner is determined by sets won.
 let principalResultEditor = null;
 let profileResultCascade = null;
 let profileResultEditor = null;
@@ -1202,10 +1202,10 @@ function formDate(value) {
 }
 // result-card-helpers:end
 
-// Deja lista una cascada torneo → partido → jugadores automáticos.
+// Sets up a tournament → match → automatic players cascade.
 // config: { tournamentSelect, matchSelect, nameA, nameB, dateInput,
 //           hiddenWinner, hiddenLoser, onPlayers(payload | null) }
-// Devuelve { setTournaments({tournaments, users}), applyMatch(matchId), selectTournament(id) }.
+// Returns { setTournaments({tournaments, users}), applyMatch(matchId), selectTournament(id) }.
 function setupResultCascade(config) {
   const tournamentSelect = config.tournamentSelect;
   const matchSelect = config.matchSelect;
@@ -1329,7 +1329,7 @@ function renderResultSetsGrid() {
   }
 }
 
-// Compat: sincroniza el hidden principal cuando el editor cambia.
+// Compatibility: syncs the main hidden field when the editor changes.
 function buildResultScoreString() {
   const hidden = document.getElementById("resultScoreHidden");
   if (hidden && principalResultEditor) hidden.value = principalResultEditor.score();
@@ -1354,12 +1354,12 @@ async function openResultModal() {
     showToast("Inicia sesión para registrar un resultado.");
     return;
   }
-  // Cargar jugadores primero para resolver perfil del usuario actual.
+  // Load players first to resolve the current user's profile.
   try {
     if (!players || players.length === 0) {
       players = await api("/api/players");
     }
-  } catch { /* no bloquear */ }
+  } catch { /* do not block */ }
   const player = players.find(item => item.userId === currentUser.id);
   const isMember = currentUser.role === "member" || currentUser.membershipActive === true;
   if (!player && !isMember) {
@@ -1371,7 +1371,7 @@ async function openResultModal() {
   const tournamentSelect = document.getElementById("resultTournamentSelect");
   const matchSelect = document.getElementById("resultMatchSelect");
   if (!form || !tournamentSelect || !matchSelect) return;
-  // (players ya cargados arriba)
+  // (players already loaded above)
   form.reset();
   form.date.value = new Date().toISOString().slice(0, 10);
   principalResultPlayers = null;
@@ -1424,7 +1424,7 @@ async function submitResult(event) {
     showNotice("resultNotice", check.error, true);
     return;
   }
-  // Orienta el marcador a la perspectiva del ganador (servidor: winnerIndex 0).
+  // Orient the score to the winner's perspective (server: winnerIndex 0).
   const winnerId = check.winnerIndex === 0 ? playerAId : playerBId;
   const loserId = check.winnerIndex === 0 ? playerBId : playerAId;
   const score = principalResultEditor.score();
@@ -1596,8 +1596,8 @@ async function submitChallenge(event) {
   }
 }
 
-// Ranking real: ordena por puntos (desc) para que la tabla y el podio 3D
-// reflejen la misma clasificación que el ranking.
+// Actual ranking: sort by points (descending) so the table and 3D podium
+// reflect the same standings as the ranking.
 function sortByRanking(list) {
   return [...list].sort((a, b) =>
     ((b.points || 0) - (a.points || 0)) ||
@@ -1606,8 +1606,8 @@ function sortByRanking(list) {
   );
 }
 
-// Ranking unificado con filtro: "all" (general: retos confirmados + torneos)
-// o el id de un torneo (solo los partidos de ese torneo).
+// Unified ranking with filter: "all" (overall: confirmed challenges + tournaments)
+// or a tournament id (only matches from that tournament).
 let rankingScope = "all";
 let rankingData = [];
 let rankingGender = "hombres";
@@ -1895,8 +1895,8 @@ function initPlayerPhotoDropZone() {
   }, false);
 }
 
-// Foto de perfil: valida, previsualiza (tab Foto + encabezado) y deja el
-// archivo pendiente de subir al guardar Datos personales.
+// Profile photo: validates, previews (Photo tab + header), and leaves the
+// file pending upload until Personal details are saved.
 function setProfileSavedIndicator(text, dirty) {
   const el = document.getElementById("profileSavedIndicator");
   if (!el) return;
@@ -2231,7 +2231,7 @@ function mountAdminTournament() {
 }
 
 // ========================================
-// TORNEOS - MODERNIZACIÓN COMPLETA
+// TOURNAMENTS - FULL MODERNIZATION
 // ========================================
 
 function setAdminModule(moduleId) {
@@ -2347,7 +2347,7 @@ async function setUserNonMember(userId) {
 }
 
 // ========================================
-// PANEL DE ADMINISTRACIÓN - ORQUESTADOR
+// ADMIN PANEL - ORCHESTRATOR
 // ========================================
 async function showAdminPanel() {
   if (!currentUser || currentUser.role !== "admin") return;
@@ -2462,12 +2462,12 @@ html += '<button type="button" data-module-btn="members" onclick="setAdminModule
   html += '<button type="button" data-module-btn="settings" onclick="setAdminModule(\'settings\')"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-2-1.2L14.5 2h-5l-.4 2.6a7.5 7.5 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 2 1.2l.4 2.6h5l.4-2.6a7.5 7.5 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"/></svg>Ajustes</button>';
   html += '</nav>';
 
-  // Sección de torneos
+  // Tournaments section
   html += '<section class="admin-section admin-module" data-module="tournaments" hidden>';
   html += '<div id="tournamentAdminMount"></div>';
   html += '</section>';
 
-  // Sección de pedidos / compras
+  // Orders / purchases section
   html += '<section class="admin-section admin-module" data-module="orders" hidden><h3>Compras recientes</h3><div class="admin-order-tools"><p class="admin-section-help">Consulta las compras y pagos realizados en la tienda.</p><button class="btn btn-secondary btn-sm" type="button" onclick="syncAdminOrders()">Sincronizar pagos con Stripe</button></div>' + (orderSyncMessage ? '<p class="admin-order-sync-message" role="status">' + escapeHtml(orderSyncMessage) + '</p>' : "") + '<div class="table-wrap" style="margin-bottom:20px"><table><thead><tr><th>ID</th><th>Usuario</th><th>Producto</th><th>Monto</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead><tbody>' + orders.map(function(o) { return '<tr><td title="' + escapeHtml(o.id) + '">' + escapeHtml(o.id.slice(0, 8)) + '</td><td>' + escapeHtml(o.userName) + '</td><td>' + escapeHtml(o.productName) + '</td><td>$' + (o.amount / 100).toFixed(2) + '</td><td><span class="tag">' + escapeHtml(orderStatusLabel(o.status)) + '</span></td><td>' + (o.created ? formatLocalDate(o.created) : '-') + '</td><td><button class="btn btn-sm btn-dark" onclick="editAdminOrder(\'' + escapeHtml(o.id) + '\')">Editar</button> <button class="btn btn-sm btn-danger" onclick="deleteAdminOrder(\'' + escapeHtml(o.id) + '\')">Eliminar</button></td></tr>'; }).join("") + '</tbody></table></div><form id="adminOrderForm" class="admin-form" hidden><input type="hidden" name="orderId"><label>Estado<select name="status"><option value="pending">Pendiente</option><option value="paid">Pagado</option><option value="cancelled">Cancelado</option><option value="refunded">Reembolsado</option></select></label><label>Producto<input name="productName" maxlength="120"></label><label>Monto (USD)<input name="amount" type="number" min="0" step="0.01"></label><div class="admin-form-actions full"><button class="btn btn-primary" type="submit">Guardar cambios</button><button type="button" class="btn btn-secondary" onclick="resetAdminOrderForm()">Cancelar</button></div></form></section>';
 
   html += '<section class="admin-section admin-module" data-module="results" hidden><h3>Resultados de partidos</h3><p class="admin-section-help">Confirma, rechaza o elimina un reporte. Los resultados confirmados impactan el ranking.</p><button class="btn btn-primary" type="button" style="margin-bottom:10px" onclick="openAdminResultForm()">Registrar resultado nuevo</button><div class="grid grid-2 admin-records">' + (pendingResults.length ? pendingResults.map(function(r) {
@@ -2604,8 +2604,8 @@ function previewProductImageFile(input) {
 }
 
 function previewProfilePhotoFileLegacy(input) {
-  // Implementación histórica (duplicada). La activa es la de arriba con
-  // validación + estado pendiente; se conserva por compatibilidad.
+  // Legacy implementation (duplicate). The active one is above, with
+  // validation + pending state; this is kept for compatibility.
   return previewProfilePhotoFile(input);
 }
 
@@ -2688,8 +2688,8 @@ async function uploadProfileImageFile(file, countryValue) {
 }
 
 async function uploadProfileImage(form) {
-  // El input de foto vive en la pestaña Foto (no dentro de profileEditForm):
-  // se lee del estado pendiente o del input por id, nunca del form.
+  // The photo input lives in the Photo tab (not inside profileEditForm):
+  // read from pending state or the input by id, never from the form.
   const input = document.getElementById("profilePhotoFileInput");
   const file = pendingProfilePhotoFile || (input && input.files && input.files[0]) || (form && form.elements.namedItem("photoFile") && form.elements.namedItem("photoFile").files && form.elements.namedItem("photoFile").files[0]);
   const countryEl = form && form.elements.namedItem ? form.elements.namedItem("country") : document.getElementById("profileCountrySelect");
@@ -2818,7 +2818,7 @@ async function openAdminResultForm() {
   if (!form) return;
   const data = await loadResultTournaments();
   if (!players || players.length === 0) {
-    try { players = await api("/api/players"); } catch { /* no bloquear */ }
+    try { players = await api("/api/players"); } catch { /* do not block */ }
   }
   form.reset();
   adminResultPlayers = null;
@@ -2859,7 +2859,7 @@ async function saveAdminResult(event) {
   const loserId = check.winnerIndex === 0 ? playerBId : playerAId;
   const score = adminResultEditor.score();
   try {
-    // Crear resultado nuevo: queda pendiente hasta que el rival confirme.
+    // Create a new result: it stays pending until the opponent confirms.
     await api("/api/results", {
       method: "POST",
       body: JSON.stringify({
@@ -3049,7 +3049,7 @@ async function saveProfileEdit(event) {
   }
 }
 
-// Guardar datos desde la pestaña Foto (el input de foto vive ahí; se lee pendingProfilePhotoFile).
+// Save data from the Photo tab (the photo input lives there; reads pendingProfilePhotoFile).
 function saveProfileEditHandler(event) {
   if (event && event.preventDefault) event.preventDefault();
   const form = document.getElementById("profileEditForm");
@@ -3057,7 +3057,7 @@ function saveProfileEditHandler(event) {
   saveProfileEdit({ preventDefault() {}, target: form, currentTarget: form });
 }
 
-// ============ PERFIL: PESTAÑAS ============
+// ============ PROFILE: TABS ============
 function showProfileTab(tabName, btn) {
   document.querySelectorAll("#profileEditModal .profile-tab-panel").forEach(p => {
     p.hidden = p.id !== "profileTab-" + tabName;
@@ -3319,7 +3319,7 @@ async function initProfileResultForm() {
     if (!players || players.length === 0) {
       players = await api("/api/players");
     }
-  } catch { /* no bloquear */ }
+  } catch { /* do not block */ }
   const player = players.find(p => p && p.userId === currentUser.id);
   const isMember = currentUser.role === "member" || currentUser.membershipActive === true;
   if (!player && !isMember) {
@@ -3349,7 +3349,7 @@ async function initProfileResultForm() {
       if (hidden) hidden.value = payload?.score || "";
     }
   });
-  // Torneos: misma fuente y cascada que la página principal.
+  // Tournaments: same source and cascade as the home page.
   profileResultCascade.setTournaments(await loadResultTournaments());
 }
 

@@ -15,8 +15,8 @@ function buildWhatsAppUrl(phone, message) {
 
 export async function onRequestGet({ request, env }) {
   const { user, userId } = await requireAdmin(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
-  if (!user) return jsonResponse({ error: "No autorizado" }, 403);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
+  if (!user) return jsonResponse({ error: "Not authorized" }, 403);
   const settings = await gRead(env, "settings");
   return jsonResponse({
     whatsappUrl: typeof settings?.whatsappUrl === "string" ? settings.whatsappUrl : "",
@@ -27,17 +27,17 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   const { user, userId } = await requireAdmin(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
-  if (!user) return jsonResponse({ error: "No autorizado" }, 403);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
+  if (!user) return jsonResponse({ error: "Not authorized" }, 403);
 
   let body;
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return jsonResponse({ error: "Datos inválidos" }, 400);
+    return jsonResponse({ error: "Invalid data" }, 400);
   }
 
   const phoneAlias = body.whatsappPhone ?? body.phone ?? body.number ?? body.whatsappNumber;
@@ -57,7 +57,7 @@ export async function onRequestPost({ request, env }) {
       whatsappUrl = buildWhatsAppUrl(whatsappPhone, whatsappMessage);
     } else {
       if (digits.length < 7) {
-        return jsonResponse({ error: "Ingresa un número de WhatsApp válido." }, 400);
+        return jsonResponse({ error: "Enter a valid WhatsApp number." }, 400);
       }
       whatsappPhone = digits;
       if (messageAlias !== undefined) whatsappMessage = typeof messageAlias === "string" ? messageAlias.trim() : "";
@@ -75,7 +75,7 @@ export async function onRequestPost({ request, env }) {
       whatsappPhone = "";
       whatsappMessage = "";
     } else if (!/^https:\/\/.+/i.test(whatsappUrlInput) || !/(whatsapp|wa\.me)/i.test(whatsappUrlInput)) {
-      return jsonResponse({ error: "Usa un enlace válido de WhatsApp o ingresa el número y el mensaje." }, 400);
+      return jsonResponse({ error: "Use a valid WhatsApp link or enter the number and message." }, 400);
     } else {
       whatsappUrl = whatsappUrlInput;
     }

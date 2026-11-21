@@ -6,10 +6,10 @@ export async function onRequestPost(context) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return jsonResponse({ error: "Datos de registro inválidos" }, 400);
+    return jsonResponse({ error: "Invalid registration data" }, 400);
   }
 
   const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -18,15 +18,15 @@ export async function onRequestPost(context) {
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
   const nationality = typeof body.nationality === "string" ? body.nationality.trim() : (typeof body.nacionalidad === "string" ? body.nacionalidad.trim() : (typeof body.country === "string" ? body.country.trim() : ""));
   if (!name || name.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || password.length > 128) {
-    return jsonResponse({ error: "Ingresa un nombre, email válido y contraseña de 8 a 128 caracteres" }, 400);
+    return jsonResponse({ error: "Enter a name, a valid email, and a password of 8 to 128 characters" }, 400);
   }
   if (phone && (phone.length < 7 || phone.replace(/\D/g, "").length < 7)) {
-    return jsonResponse({ error: "Ingresa un número de teléfono válido" }, 400);
+    return jsonResponse({ error: "Enter a valid phone number" }, 400);
   }
 
   const users = await gRead(env, "users");
   if (users.find(u => typeof u.email === "string" && u.email.toLowerCase() === email)) {
-    return jsonResponse({ error: "Email ya registrado" }, 409);
+    return jsonResponse({ error: "Email already registered" }, 409);
   }
 
   const user = {

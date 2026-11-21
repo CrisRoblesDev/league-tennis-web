@@ -155,7 +155,7 @@ test("donations, account management, uploads, and player categories work end to 
     assert.deepEqual(await donationVerification.json(), { status: "paid" });
     const orders = JSON.parse(Buffer.from(github.files.get("orders.json"), "base64").toString("utf8"));
     assert.equal(orders.length, 1);
-    assert.equal(orders[0].productName, "Donación");
+    assert.equal(orders[0].productName, "Donation");
     assert.equal(orders[0].productId, "donacion");
 
     // --- Creación de cuenta y restablecimiento de contraseña ---

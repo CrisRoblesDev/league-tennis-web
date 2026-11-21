@@ -2,8 +2,8 @@ import { gRead, gWrite, requireAdmin, jsonResponse } from "../../../_helpers.js"
 
 async function authorize(request, env) {
   const { user, userId } = await requireAdmin(request, env);
-  if (!userId) return { response: jsonResponse({ error: "No autenticado" }, 401) };
-  if (!user) return { response: jsonResponse({ error: "No autorizado" }, 403) };
+  if (!userId) return { response: jsonResponse({ error: "Not authenticated" }, 401) };
+  if (!user) return { response: jsonResponse({ error: "Not authorized" }, 403) };
   return { userId };
 }
 
@@ -35,11 +35,11 @@ export async function onRequestPost({ request, env }) {
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body) ||
       typeof body.sourcePlayerId !== "string" || typeof body.targetPlayerId !== "string") {
-    return jsonResponse({ error: "Elige un jugador de origen y uno de destino." }, 400);
+    return jsonResponse({ error: "Choose a source player and a destination player." }, 400);
   }
   if (body.sourcePlayerId === body.targetPlayerId) {
     return jsonResponse({ error: "El origen y el destino deben ser jugadores distintos." }, 400);
@@ -54,11 +54,11 @@ export async function onRequestPost({ request, env }) {
   ]);
   const source = players.find(player => player.id === body.sourcePlayerId);
   const target = players.find(player => player.id === body.targetPlayerId);
-  if (!source || !target) return jsonResponse({ error: "Jugador no encontrado" }, 404);
+  if (!source || !target) return jsonResponse({ error: "Player not found" }, 404);
   const sourceUser = users.find(user => user.id === source.userId);
   const targetUser = users.find(user => user.id === target.userId);
   if (sourceUser?.role === "admin") {
-    return jsonResponse({ error: "No se puede traspasar los datos de una cuenta administradora." }, 409);
+    return jsonResponse({ error: "Cannot transfer data from an administrator account." }, 409);
   }
   const headToHead = results.some(result =>
     [result.winnerId, result.loserId].includes(source.id) &&
@@ -66,7 +66,7 @@ export async function onRequestPost({ request, env }) {
   );
   if (headToHead) {
     return jsonResponse({
-      error: "Origen y destino ya se enfrentaron: al unirlos quedaría un partido contra sí mismo. Corrige ese resultado antes de traspasar."
+      error: "Source and destination have already played each other: merging them would leave a match against themselves. Fix that result before transferring."
     }, 409);
   }
 
@@ -75,8 +75,8 @@ export async function onRequestPost({ request, env }) {
   const sourceGhostId = source.userId;
   const targetGhostId = target.userId;
   const sourceUserId = sourceUser ? sourceUser.id : null;
-  // Perfiles migrados pueden no tener cuenta. Si el destino no tiene, adopta la
-  // cuenta del origen en vez de borrarla, para no dejar datos apuntando a la nada.
+  // Migrated profiles may not have an account. If the target has none, adopt the
+  // source account instead of deleting it, so no data points to nothing.
   const adoptedAccount = !targetUser && Boolean(sourceUser);
   if (adoptedAccount) target.userId = sourceUserId;
   const targetUserId = targetUser ? targetUser.id : sourceUserId;

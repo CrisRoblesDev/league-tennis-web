@@ -335,7 +335,7 @@
       if (tab === "draw") {
         el.innerHTML = `<div class="card p-5 md:p-6"><div class="flex flex-wrap justify-between gap-3 items-start"><div><p class="eyebrow text-[#668957] mb-2">CUADRO PRINCIPAL</p><h3 class="display text-2xl font-bold">${esc((FORMATS[tournament.mode] || FORMATS.knockout).label)}</h3><p class="muted text-sm mt-1">${admin ? "Gestión por arrastre: arrastra jugadores entre grupos, partidos entre etapas/grupos y reordena con el ratón. Haz clic en un partido para editarlo." : "Los ganadores avanzan conforme se registran los resultados."}</p></div>${
           admin
-            ? `<div class="flex flex-wrap gap-2">${btn("+ Participante", "add-participant-draw", "", "")}${btn("+ Partido", "add-match-top", "", "")}${btn("+ Grupo", "add-group")}${btn("+ Etapa", "add-stage", "", "")}${btn("Editar torneo", "edit-tournament")}</div>`
+            ? `<div class="flex flex-wrap gap-2">${btn("↓ Download image", "export-draw", "", "secondary")}${btn("+ Participante", "add-participant-draw", "", "")}${btn("+ Partido", "add-match-top", "", "")}${btn("+ Grupo", "add-group")}${btn("+ Etapa", "add-stage", "", "")}${btn("Editar torneo", "edit-tournament")}</div>`
             : `<span class="pill">${tournament.participants.length} jugadores</span>`
         }</div><div class="flex flex-wrap items-center gap-2 mb-3 mt-2"><span class="muted text-xs font-bold">Zoom</span>${btn("−", "zoom-out", "", "secondary")}${btn("+", "zoom-in", "", "secondary")}${btn("Ajustar", "zoom-reset", "", "secondary")}<span class="muted text-xs" id="zoom-label">${Math.round(drawZoom * 100)}%</span>${admin ? btn("↶ Deshacer", "undo", "", "secondary") : ""}</div>${admin ? `<div class="mb-3 p-2 rounded-lg bg-[#f7fbf2] border border-[#dce5d8] text-xs text-[#4b6b3a]">Arrastra jugadores y partidos. Suelta sobre un grupo/etapa para moverlos.</div>` : ""}${drawMarkup(tournament, admin)}</div>`;
       }
@@ -417,7 +417,7 @@
     function groupPlayers(tournament, index) {
       const group = tournament.groups[index];
       if (!group) return [];
-      // Solo jugadores asignados explícitamente a este grupo (sin prellenado automático)
+      // Only players explicitly assigned to this group (no automatic prefill)
       return tournament.participants.filter(pId => tournament.groupAssignments?.[pId] === group.id);
     }
 
@@ -474,7 +474,7 @@
               }</strong>${admin ? `<span>${btn("↑", "move-group-up", group.id)}${btn("↓", "move-group-down", group.id)}${btn("✕", "delete-group", group.id, "danger").replace("<button", "<button draggable=\"false\"")}</span>` : ""}</div><div class="group-players">${players.map(id => `<div class="slot border-t border-[#dce5d8] ${admin ? "draggable" : ""}" ${admin ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${admin ? `<button type="button" data-action="edit-player" data-id="${esc(id)}" class="text-left hover:underline">${esc(name(id))}</button>` : esc(name(id))}${injuryBubble(tournament, id)}${admin ? ` <button type="button" class="button light small" style="margin-left:6px;" data-action="remove-from-group" data-player-id="${esc(id)}" data-group-id="${esc(group.id)}" draggable="false">Quitar del grupo</button>` : ""}</div>`).join("") || '<p class="muted text-xs">Sin jugadores</p>'}</div>${admin ? `<div class="group-drop-zone" data-drop="group" data-id="${esc(group.id)}" style="margin-top:8px;padding:8px;border:2px dashed #c9dd9d;border-radius:6px;text-align:center;color:#598044;font-size:11px;">Soltar jugador aquí para mover a ${esc(group.name)}</div>` : ""}<div class="group-matches mt-2">${matches.length > 0 ? matches.map(match => {
                 const mWin = winner(match);
                 return `<div class="match-node group-match ${mWin ? "win" : ""}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido de ${esc(group.name)}"` : ""}>
-                  <div class="flex justify-between gap-2 text-[10px] muted mb-1">
+                  <div class="match-meta flex justify-between gap-2 text-[10px] muted mb-1">
                     <span>${esc(group.name)}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span>
                     <span class="flex items-center gap-2">Fecha: <span>${esc(matchDateLabel(match.date))}</span>${deleteControl(match.id)}</span>
                   </div>
@@ -502,7 +502,7 @@
           realMatches.map(match => {
             const win = winner(match);
             const [a, b] = [match.a, match.b];
-            return `<div class="match-node ${last ? "last" : ""} ${win ? "win" : ""}" data-slot="${match.slot}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido ${match.slot + 1} de ${esc(round.stage.name)}"` : ""}><div class="flex justify-between gap-2 text-[10px] muted mb-1"><span>PARTIDO ${match.slot + 1}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span><span class="flex items-center gap-2">Fecha: <span>${esc(matchDateLabel(match.date))}</span>${deleteControl(match.id)}</span></div><div class="match-result">Resultado: <span>${esc(matchResultLabel(match))}</span></div>${
+            return `<div class="match-node ${last ? "last" : ""} ${win ? "win" : ""}" data-slot="${match.slot}" data-card-no="${esc(match.cardNo || "")}" data-match-id="${esc(match.id)}" ${admin ? `data-action="draw-match" draggable="true" data-drag="match" data-drop="match" data-id="${esc(match.id)}" role="button" tabindex="0" aria-label="Editar partido ${match.slot + 1} de ${esc(round.stage.name)}"` : ""}><div class="match-meta flex justify-between gap-2 text-[10px] muted mb-1"><span>PARTIDO ${match.slot + 1}${admin ? ` · #${esc(match.cardNo || match.id)}` : ""}</span><span class="flex items-center gap-2">Fecha: <span>${esc(matchDateLabel(match.date))}</span>${deleteControl(match.id)}</span></div><div class="match-result">Resultado: <span>${esc(matchResultLabel(match))}</span></div>${
               [a, b].map(id => `<div class="slot ${win === id && id ? "winner" : ""}" ${admin && roundIndex === 0 && id ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${id ? esc(name(id)) : "— Por definir"}${injuryBubble(tournament, id)}</div>`).join("")
             }${admin ? '<span class="muted text-[10px]">Clic para editar · arrastra para mover</span>' : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;" data-action="unir-linea" data-match-id="${esc(match.id)}" draggable="false" title="unir linea">Unir linea</button>` : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;margin-left:4px;" data-action="desunir-linea" data-match-id="${esc(match.id)}" draggable="false" title="desunir linea">Desunir linea</button>` : ""}</div>`;
           }).join("")
@@ -534,9 +534,7 @@
       svg.setAttribute("height", scrollH);
       svg.setAttribute("viewBox", `0 0 ${scrollW} ${scrollH}`);
       svg.innerHTML = "";
-      // Las líneas automáticas entre etapas se eliminaron: el admin controla las conexiones manualmente.
-
-      // Manual connections between cards
+      // Stage links are drawn only where the admin joined two match cards.
       const manualConnections = Array.isArray(tournament.connections) ? tournament.connections : [];
       manualConnections.forEach(conn => {
         const fromNode = bracket.querySelector('[data-match-id="' + conn.from + '"]');
@@ -550,15 +548,141 @@
         const x2 = ((b.left - stageRect.left) + bracket.scrollLeft) / z;
         const y2 = ((b.top - stageRect.top + b.height / 2) + bracket.scrollTop) / z;
         const mid = (x1 + x2) / 2;
+        const shape = `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`;
+        const halo = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        halo.setAttribute("d", shape);
+        halo.setAttribute("class", "draw-connector-halo");
+        svg.appendChild(halo);
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", `M ${x1} ${y1} H ${mid} V ${y2} H ${x2}`);
+        path.setAttribute("d", shape);
         path.setAttribute("class", "draw-connector");
-        path.setAttribute("fill", "none");
-        path.setAttribute("stroke", "#e07b39");
-        path.setAttribute("stroke-width", "2");
-        path.setAttribute("stroke-dasharray", "6 4");
         svg.appendChild(path);
+        [[x1, y1], [x2, y2]].forEach(([cx, cy]) => {
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", cx);
+          dot.setAttribute("cy", cy);
+          dot.setAttribute("r", "3.5");
+          dot.setAttribute("class", "draw-connector-dot");
+          svg.appendChild(dot);
+        });
       });
+    }
+
+    function svgClip(text, max) {
+      const clean = String(text ?? "").replace(/\s+/g, " ").trim();
+      return clean.length > max ? `${clean.slice(0, Math.max(1, max - 1))}…` : clean;
+    }
+
+    function buildDrawSvg(bracket, connectorSvg, tournament) {
+      const scale = drawZoom || 1;
+      const stageRect = bracket.getBoundingClientRect();
+      const contentW = Math.max(bracket.scrollWidth, Math.round(stageRect.width / scale));
+      const contentH = Math.max(bracket.scrollHeight, Math.round(stageRect.height / scale));
+      const pad = 32;
+      const headerH = 104;
+      const format = FORMATS[tournament.mode]?.label || "Tournament";
+      const title = svgClip(`${tournament.name || "Main Draw"} — ${format}`, 64);
+      const subtitle = `${format} · ${date(tournament.date)} — ${date(tournament.end)}`;
+      const connectorW = Number(connectorSvg?.getAttribute?.("viewBox")?.trim().split(/\s+/)[2]) || 0;
+      const headerW = Math.max(title.length * 15, subtitle.length * 6.5);
+      const width = Math.max(contentW, connectorW, Math.ceil(headerW)) + pad * 2;
+      const height = contentH + headerH + pad * 2;
+      const rel = node => {
+        const rect = node.getBoundingClientRect();
+        return {
+          x: Math.round((rect.left - stageRect.left + bracket.scrollLeft) / scale),
+          y: Math.round((rect.top - stageRect.top + bracket.scrollTop) / scale),
+          w: Math.round(rect.width / scale),
+          h: Math.round(rect.height / scale)
+        };
+      };
+
+      const stages = Array.from(bracket.querySelectorAll(".round")).map((round, index) => {
+        const head = round.querySelector(".round-title");
+        const headBox = head ? rel(head) : { x: 0, y: 0, w: 215, h: 46 };
+        const cards = Array.from(round.querySelectorAll(".match-node")).map(node => {
+          const box = rel(node);
+          const metaSource = node.querySelector(".match-meta")?.textContent || node.textContent || `Match ${Number(node.dataset.slot ?? 0) + 1}`;
+          const resultSource = node.querySelector(".match-result")?.textContent || "Result pending";
+          const slots = Array.from(node.querySelectorAll(".slot")).map(slot => ({
+            text: svgClip(slot.textContent || "To be defined", Math.max(12, Math.floor((box.w - 34) / 6.6))),
+            winner: slot.classList.contains("winner")
+          }));
+          return { box, meta: svgClip(metaSource, 42), result: svgClip(resultSource, 34), slots };
+        });
+        return {
+          title: svgClip(head?.textContent || `Stage ${index + 1}`, 26),
+          headBox,
+          cards,
+          count: cards.length
+        };
+      });
+
+      const stageMarkup = stages.map((stage, index) => {
+        const head = stage.headBox;
+        const cards = stage.cards.map(card => {
+          const box = card.box;
+          const slots = card.slots.map((slot, slotIndex) => {
+            const y = box.y + 40 + slotIndex * 22;
+            return `<rect x="${box.x + 8}" y="${y}" width="${Math.max(20, box.w - 16)}" height="18" rx="5" class="${slot.winner ? "slot-bg winner" : "slot-bg"}"/><circle cx="${box.x + 17}" cy="${y + 9}" r="2.5" class="slot-dot"/><text x="${box.x + 25}" y="${y + 12}" class="slot-text">${esc(slot.text)}</text>`;
+          }).join("");
+          return `<g><rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="9" class="match-card"/><rect x="${box.x}" y="${box.y}" width="3" height="${box.h}" rx="1.5" class="match-rail"/><text x="${box.x + 12}" y="${box.y + 14}" class="match-meta">${esc(card.meta)}</text><line x1="${box.x + 8}" y1="${box.y + 19}" x2="${box.x + box.w - 8}" y2="${box.y + 19}" class="card-rule"/><text x="${box.x + 12}" y="${box.y + 31}" class="match-result">${esc(card.result)}</text>${slots}</g>`;
+        }).join("");
+        return `<g><rect x="${head.x}" y="${head.y}" width="${head.w}" height="${Math.max(head.h, 44)}" rx="8" class="stage-head"/><text x="${head.x + 12}" y="${head.y + 15}" class="stage-index">STAGE ${String(index + 1).padStart(2, "0")}</text><text x="${head.x + 12}" y="${head.y + 34}" class="stage-title">${esc(stage.title)}</text><text x="${head.x + head.w - 12}" y="${head.y + 34}" text-anchor="end" class="stage-count">${stage.count} matches</text>${cards}</g>`;
+      }).join("");
+
+      const connectors = connectorSvg ? connectorSvg.innerHTML : "";
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Main draw">
+<style>text{font-family:"Segoe UI",Arial,sans-serif}.kicker{font-size:10px;fill:#6b7f6f;font-weight:700;letter-spacing:.12em}.title{font-size:26px;fill:#123c2c;font-weight:700}.subtitle{font-size:12px;fill:#5f7368}.stage-head{fill:#123c2c}.stage-index{fill:#c8ea59;font-size:9px;font-weight:700;letter-spacing:.08em}.stage-title{fill:#f7f8f2;font-size:13px;font-weight:700}.stage-count{fill:#a9c2b0;font-size:9px}.match-card{fill:#fff;stroke:#dbe3d8;stroke-width:1}.match-rail{fill:#c8ea59}.card-rule{stroke:#e3e9de;stroke-width:1}.match-meta{fill:#5f7368;font-size:8.5px}.match-result{fill:#123c2c;font-size:9px;font-weight:700}.slot-bg{fill:#f6f8f2;stroke:#e3e9de;stroke-width:1}.slot-bg.winner{fill:#e6f2d1;stroke:#9cbd73}.slot-dot{fill:#9cbd73}.slot-text{fill:#17352d;font-size:10px}.draw-connector-halo{fill:none;stroke:#c8ea59;stroke-width:6;opacity:.55}.draw-connector{fill:none;stroke:#123c2c;stroke-width:1.8}.draw-connector-dot{fill:#123c2c;stroke:#c8ea59;stroke-width:1.5}.footer{fill:#7a8a80;font-size:9px}</style>
+<rect width="${width}" height="${height}" fill="#f7f8f2"/>
+<text x="${pad}" y="34" class="kicker">MAIN DRAW</text>
+<text x="${pad}" y="64" class="title">${esc(title)}</text>
+<text x="${pad}" y="84" class="subtitle">${esc(subtitle)}</text>
+<g transform="translate(${pad},${headerH})">${connectors}${stageMarkup}</g>
+<text x="${pad}" y="${height - 12}" class="footer">League Tennis Aventura · Main draw export</text>
+</svg>`;
+    }
+
+    async function exportDrawImage() {
+      const tournament = tNow();
+      const bracket = root.querySelector(".bracket");
+      const connectorSvg = root.querySelector(".draw-connectors");
+      if (!tournament || !bracket) {
+        notify("Main draw is not available.");
+        return;
+      }
+      try {
+        const markup = buildDrawSvg(bracket, connectorSvg, tournament);
+        const svgUrl = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));
+        const image = new Image();
+        const loaded = new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("The main draw could not be rendered."));
+        });
+        image.src = svgUrl;
+        await loaded;
+        const ratio = 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(image.width * ratio);
+        canvas.height = Math.ceil(image.height * ratio);
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#f7f8f2";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(svgUrl);
+        const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!png) throw new Error("The PNG file could not be created.");
+        const url = URL.createObjectURL(png);
+        const link = document.createElement("a");
+        const slug = String(tournament.name || "main-draw").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "main-draw";
+        link.href = url;
+        link.download = `${slug}-main-draw.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        notify("Main draw image downloaded.");
+      } catch (error) {
+        notify(error.message || "The main draw could not be downloaded.");
+      }
     }
 
     function reconcile(tournament) {
@@ -752,8 +876,8 @@
       const existingSetsNote = (match && (match.score || match.sa != null || match.sb != null))
         ? `<p class="muted text-xs">El editor muestra el resultado guardado${match.sa != null && match.sb != null ? ` (${esc(match.sa)}-${esc(match.sb)} sets)` : ""}; edítalo si necesitas corregirlo.</p>` : "";
       modal(match ? "Editar partido" : "Asignar partido", `<p class="muted text-sm mb-4">${esc(stage?.name || "Etapa")} ${slot !== null ? `· partido ${slot + 1}` : ""}</p><div class="space-y-3"><div class="grid grid-cols-2 gap-3">${stageSelect}<div id="modal-group-container">${groupContainerHtml}</div></div><div class="grid grid-cols-2 gap-3">${select("a", a, "Jugador A")}${select("b", b, "Jugador B")}</div><div class="grid grid-cols-2 gap-3">${field("Fecha y hora", "date", match?.date || "", "datetime-local")}<div></div></div><div id="modal-score-editor" class="score-editor-root"></div>${existingSetsNote}</div><p class="muted text-xs mt-3" id="match-modal-hint">${showGroupSelector && !existingGroupId ? "Selecciona un grupo para ver sus jugadores" : ""}</p>`, form => {
-        // Resultado: el editor de sets deriva los conteos sa/sb. Si queda vacío
-        // se conserva el conteo guardado (o null si nunca se cargó resultado).
+        // Result: the sets editor derives the sa/sb counts. If left empty,
+        // the saved count is kept (or null if no result was ever loaded).
         let sa = match?.sa ?? null;
         let sb = match?.sb ?? null;
         let score = match?.score || "";
@@ -845,7 +969,7 @@
             }
           });
         }
-        // Editor de resultado idéntico al resto de la app (sets con juegos).
+        // Result editor identical to the rest of the app (sets with games).
         if (window.TennisScore) {
           const host = document.getElementById("modal-score-editor");
           matchScoreEditor = window.TennisScore.createEditor(host, {
@@ -1128,6 +1252,10 @@
       }
       if (action === "wizard-finish") {
         createFromWizard();
+        return;
+      }
+      if (action === "export-draw") {
+        exportDrawImage();
         return;
       }
       if (action === "zoom-in") {

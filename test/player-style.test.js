@@ -123,3 +123,96 @@ test("rechaza colores inválidos y no permite editar el perfil de otro jugador",
     assert.equal(denied.status, 403);
   });
 });
+
+test("guarda la textura y la frase identificatoria", async () => {
+  const { files, githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  const { onRequestPatch } = await import("../functions/api/players/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/players/p1", "PATCH", cookie, {
+        cardTexture: "lines",
+        tagline: "  Sirve con clase.  "
+      }),
+      env,
+      params: { id: "p1" }
+    });
+    assert.equal(response.status, 200);
+    const updated = await response.json();
+    assert.equal(updated.cardTexture, "lines");
+    assert.equal(updated.tagline, "Sirve con clase.");
+    const stored = JSON.parse(atob(files.get("players.json")));
+    assert.equal(stored[0].cardTexture, "lines");
+    assert.equal(stored[0].tagline, "Sirve con clase.");
+  });
+});
+
+test("rechaza una textura desconocida", async () => {
+  const { githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  const { onRequestPatch } = await import("../functions/api/players/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/players/p1", "PATCH", cookie, { cardTexture: "rayos" }),
+      env,
+      params: { id: "p1" }
+    });
+    assert.equal(response.status, 400);
+  });
+});
+
+test("recorta la frase a 60 caracteres", async () => {
+  const { githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  const { onRequestPatch } = await import("../functions/api/players/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/players/p1", "PATCH", cookie, { tagline: "A".repeat(75) }),
+      env,
+      params: { id: "p1" }
+    });
+    assert.equal((await response.json()).tagline.length, 60);
+  });
+});
+
+test("guarda una frase vacía como null", async () => {
+  const { githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  const { onRequestPatch } = await import("../functions/api/players/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/players/p1", "PATCH", cookie, { tagline: "   " }),
+      env,
+      params: { id: "p1" }
+    });
+    assert.equal((await response.json()).tagline, null);
+  });
+});
+
+test("rechaza una frase con dos oraciones", async () => {
+  const { githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  const { onRequestPatch } = await import("../functions/api/players/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/players/p1", "PATCH", cookie, { tagline: "Sirve con clase. Siempre gana." }),
+      env,
+      params: { id: "p1" }
+    });
+    assert.equal(response.status, 400);
+  });
+});
+
+test("rechaza una frase con salto de línea", async () => {
+  const { githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  const { onRequestPatch } = await import("../functions/api/players/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/players/p1", "PATCH", cookie, { tagline: "Sirve con clase.\nSiempre gana" }),
+      env,
+      params: { id: "p1" }
+    });
+    assert.equal(response.status, 400);
+  });
+});

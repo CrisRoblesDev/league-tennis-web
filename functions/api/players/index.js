@@ -20,25 +20,25 @@ export async function onRequestGet(context) {
 export async function onRequestPost(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   let b;
   try {
     b = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!b || typeof b !== "object" || Array.isArray(b)) {
-    return jsonResponse({ error: "Perfil inválido" }, 400);
+    return jsonResponse({ error: "Invalid profile" }, 400);
   }
   const users = await gRead(env, "users");
   const user = users.find(u => u.id === userId);
   const players = await gRead(env, "players");
   if (players.find(p => p.userId === userId)) return jsonResponse({ error: "Ya tienes perfil" }, 400);
-  if (!user) return jsonResponse({ error: "Usuario no encontrado" }, 404);
+  if (!user) return jsonResponse({ error: "User not found" }, 404);
   const levels = ["2.5", "3.0", "3.5", "4.0", "4.5", "5.0"];
   const zones = ["Aventura / Sunny Isles", "North Miami / Miami Gardens", "Downtown / Brickell", "Kendall / Doral"];
   if ((b.level && !levels.includes(b.level)) || (b.zone && !zones.includes(b.zone))) {
-    return jsonResponse({ error: "Nivel o zona inválidos" }, 400);
+    return jsonResponse({ error: "Invalid level or zone" }, 400);
   }
   const category = MATCH_CATEGORIES.includes(b.category) ? b.category : "singles";
   const gender = MODALITIES.includes(b.gender) ? b.gender : "hombres";

@@ -43,27 +43,27 @@ export async function onRequestGet(context) {
 export async function onRequestDelete(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "Inicia sesión para retirarte del torneo" }, 401);
+  if (!userId) return jsonResponse({ error: "Sign in to withdraw from the tournament" }, 401);
 
   const [players, tournaments] = await Promise.all([
     gRead(env, "players"),
     gRead(env, "tournaments")
   ]);
   const player = players.find(item => item.userId === userId);
-  if (!player) return jsonResponse({ error: "No tienes perfil de jugador" }, 400);
+  if (!player) return jsonResponse({ error: "You do not have a player profile" }, 400);
 
   const requestedId = new URL(request.url).searchParams.get("tournamentId");
   const month = new Date().toISOString().slice(0, 7);
   const tournament = requestedId
     ? tournaments.find(item => item.id === requestedId)
     : tournaments.find(item => item.month === month);
-  if (!tournament) return jsonResponse({ error: "No hay torneo abierto este mes" }, 404);
+  if (!tournament) return jsonResponse({ error: "There is no open tournament this month" }, 404);
   if (tournament.status !== "registration") {
-    return jsonResponse({ error: "Las inscripciones de este torneo ya están cerradas" }, 409);
+    return jsonResponse({ error: "Registration for this tournament is already closed" }, 409);
   }
   const entries = tournament.entries || [];
   if (!entries.some(entry => entry.userId === userId || entry.playerId === player.id)) {
-    return jsonResponse({ error: "No estás inscrito en este torneo" }, 404);
+    return jsonResponse({ error: "You are not registered for this tournament" }, 404);
   }
   if ((tournament.matches || []).some(match =>
     [match.playerAId, match.playerBId].includes(player.id)
@@ -73,20 +73,20 @@ export async function onRequestDelete(context) {
 
   tournament.entries = entries.filter(entry => entry.userId !== userId && entry.playerId !== player.id);
   await gWrite(env, "tournaments", tournaments);
-  return jsonResponse({ ok: true, message: "Te retiraste del torneo" });
+  return jsonResponse({ ok: true, message: "You withdrew from the tournament" });
 }
 
 export async function onRequestPost(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const [players, users, tournaments] = await Promise.all([
     gRead(env, "players"),
     gRead(env, "users"),
     gRead(env, "tournaments")
   ]);
   const user = users.find(u => u.id === userId);
-  if (!user) return jsonResponse({ error: "Usuario no encontrado" }, 404);
+  if (!user) return jsonResponse({ error: "User not found" }, 404);
 
   let player = players.find(item => item.userId === userId);
   if (!player) {
@@ -112,22 +112,22 @@ export async function onRequestPost(context) {
     ? tournaments.find(item => item.id === requestedId)
     : tournaments.find(item => item.month === month && !isMonthlyTournament(item));
   if (!tournament) {
-    return jsonResponse({ error: "No hay torneo disponible para este mes" }, 404);
+    return jsonResponse({ error: "There is no tournament available for this month" }, 404);
   }
   if (tournament.status !== "registration") {
-    return jsonResponse({ error: "Las inscripciones para este torneo ya están cerradas" }, 409);
+    return jsonResponse({ error: "Registration for this tournament is already closed" }, 409);
   }
   if ((tournament.entries || []).some(entry => entry.userId === userId || entry.playerId === player.id)) {
-    return jsonResponse({ ok: true, message: `Ya estás inscrito en ${tournament.title || month}` });
+    return jsonResponse({ ok: true, message: `You are already registered for ${tournament.title || month}` });
   }
   if (Number.isInteger(tournament.maxParticipants) && tournament.maxParticipants > 0 &&
       (tournament.entries || []).length >= tournament.maxParticipants) {
-    return jsonResponse({ error: "El torneo ya completó todos sus cupos." }, 409);
+    return jsonResponse({ error: "The tournament has already filled all its spots." }, 409);
   }
   if (Array.isArray(tournament.levels) && tournament.levels.length && !tournament.levels.includes(player.level)) {
-    return jsonResponse({ error: `Este torneo no tiene categoría abierta para nivel ${player.level}` }, 409);
+    return jsonResponse({ error: `This tournament has no open category for level ${player.level}` }, 409);
   }
   tournament.entries.push({ userId, playerId: player.id, created: new Date().toISOString() });
   await gWrite(env, "tournaments", tournaments);
-  return jsonResponse({ ok: true, message: `Inscripción confirmada para ${tournament.title || month}`, remainingSlots: Number.isInteger(tournament.maxParticipants) ? Math.max(0, tournament.maxParticipants - tournament.entries.length) : null });
+  return jsonResponse({ ok: true, message: `Registration confirmed for ${tournament.title || month}`, remainingSlots: Number.isInteger(tournament.maxParticipants) ? Math.max(0, tournament.maxParticipants - tournament.entries.length) : null });
 }

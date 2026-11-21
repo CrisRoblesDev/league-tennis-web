@@ -74,6 +74,21 @@
     ].filter(Boolean).join(";");
   }
 
+  const PROFILE_TEXTURES = ["none", "gradient", "lines", "dots", "mesh"];
+
+  const STYLE_PALETTES = [
+    { name: "Bosque", cardColor: "#d8f3dc", avatarBorder: "#ffffff", nameColor: "#1f2933" },
+    { name: "Atardecer", cardColor: "#ffe3d3", avatarBorder: "#ffffff", nameColor: "#7a2e1d" },
+    { name: "Cancha", cardColor: "#dbeafe", avatarBorder: "#ffffff", nameColor: "#17324d" },
+    { name: "Nocturno", cardColor: "#2f3b52", avatarBorder: "#c8ea59", nameColor: "#f8fafc" }
+  ];
+
+  function profileTextureClass(player) {
+    return PROFILE_TEXTURES.includes(player?.cardTexture) && player.cardTexture !== "none"
+      ? `profile-texture--${player.cardTexture}`
+      : "";
+  }
+
   function countryFlag(name) {
     return (window.LeagueCountries || []).find(country => country.name === name)?.flag || "";
   }
@@ -198,9 +213,10 @@
     const following = state.follows.some(item => item.targetPlayerId === player.id);
     const type = player.category === "dobles_mixtos" ? "Dobles mixtos" : (player.category === "dobles" ? "Dobles" : "Individual");
     const style = profileStyle(player);
+    const texture = profileTextureClass(player);
     const courts = Array.isArray(player.courts) ? player.courts : [];
     return `
-      <article class="match-player-card"${style ? ` style="${style}"` : ""}>
+      <article class="match-player-card${texture ? ` ${texture}` : ""}"${style ? ` style="${style}"` : ""}>
         <div class="match-player-head">
           ${avatar(player)}
           <div>
@@ -208,6 +224,7 @@
             <p>${tr(type)} · ${esc(player.level || "-")} · ${esc(player.zone || "-")}</p>
           </div>
         </div>
+        ${player.tagline ? `<p class="match-player-tagline">“${esc(player.tagline)}”</p>` : ""}
         ${player.bio ? `<p class="match-player-bio">${esc(player.bio)}</p>` : ""}
         ${courts.length ? `<p class="match-player-courts">${courts.map(court => esc(court)).join(" · ")}</p>` : ""}
         <div class="match-player-stats">
@@ -716,16 +733,56 @@
     const form = document.getElementById("playerStyleForm");
     if (!form) return;
     const courts = Array.isArray(player.courts) ? player.courts.join(", ") : "";
+    const texture = PROFILE_TEXTURES.includes(player.cardTexture) ? player.cardTexture : "none";
     form.innerHTML = `
-      <label><span>${tr("Color de la tarjeta")}</span><input type="color" name="cardColor" value="${esc(player.cardColor || "#d8f3dc")}"></label>
-      <label><span>${tr("Borde del avatar")}</span><input type="color" name="avatarBorder" value="${esc(player.avatarBorder || "#ffffff")}"></label>
-      <label><span>${tr("Color del nombre")}</span><input type="color" name="nameColor" value="${esc(player.nameColor || "#1f2933")}"></label>
-      <label class="full"><span>${tr("Sobre mí")}</span><textarea name="bio" maxlength="300" rows="3" placeholder="${tr("Cuéntales a los demás cómo juegas")}">${esc(player.bio || "")}</textarea></label>
-      <label class="full"><span>${tr("Canchas donde juegas")}</span><input name="courts" value="${esc(courts)}" placeholder="${tr("Ej. Cancha 1, Cancha 2")}"></label>
-      <label class="full"><span>${tr("País / Bandera")}</span>
-        <input id="styleCountryInput" name="country" list="styleCountryList" value="${esc(player.country || "")}" placeholder="${tr("Busca tu país")}" autocomplete="off">
-        <b id="styleCountryFlag" class="style-country-flag" aria-hidden="true">${esc(countryFlag(player.country))}</b>
-      </label>
+      <section id="stylePreview" class="style-preview style-form-section" style="${profileStyle(player)}">
+        <div id="stylePreviewCard" class="match-player-card style-preview-card ${profileTextureClass(player)}">
+          <span class="match-avatar">${esc(String(player.name || "?").charAt(0).toUpperCase())}</span>
+          <b id="stylePreviewName">${esc(player.name || "")}</b>
+          <span id="stylePreviewTagline">${player.tagline ? `“${esc(player.tagline)}”` : ""}</span>
+        </div>
+      </section>
+      <section class="style-form-section">
+        <h4>${tr("Colores")}</h4>
+        <div class="style-palette-grid">
+          ${STYLE_PALETTES.map(palette => `
+            <button type="button" class="style-palette" data-style-palette="${esc(palette.name)}"
+              data-card-color="${palette.cardColor}" data-avatar-border="${palette.avatarBorder}" data-name-color="${palette.nameColor}">
+              <span class="style-palette-swatch" style="background:${palette.cardColor};border-color:${palette.avatarBorder}"></span>
+              <span>${esc(palette.name)}</span>
+            </button>`).join("")}
+        </div>
+        <div class="style-color-grid">
+          <label><span>${tr("Color de la tarjeta")}</span><input type="color" name="cardColor" value="${esc(player.cardColor || "#d8f3dc")}"></label>
+          <label><span>${tr("Borde del avatar")}</span><input type="color" name="avatarBorder" value="${esc(player.avatarBorder || "#ffffff")}"></label>
+          <label><span>${tr("Color del nombre")}</span><input type="color" name="nameColor" value="${esc(player.nameColor || "#1f2933")}"></label>
+        </div>
+      </section>
+      <section class="style-form-section">
+        <h4>${tr("Textura")}</h4>
+        <div class="style-texture-grid">
+          ${[["none", "Liso"], ["gradient", "Degradado"], ["lines", "Líneas"], ["dots", "Puntos"], ["mesh", "Malla"]]
+            .map(([value, label]) => `<label class="style-texture-option"><input type="radio" name="cardTexture" value="${value}"${texture === value ? " checked" : ""}><span>${tr(label)}</span></label>`)
+            .join("")}
+        </div>
+      </section>
+      <section class="style-form-section">
+        <h4>${tr("Frase")}</h4>
+        <label><input name="tagline" maxlength="60" value="${esc(player.tagline || "")}" placeholder="${tr("Una frase que te defina")}"></label>
+        <small class="style-form-help">${tr("Una sola frase (máx. 60 caracteres).")}</small>
+      </section>
+      <section class="style-form-section">
+        <h4>${tr("Identidad")}</h4>
+        <label><span>${tr("Sobre mí")}</span><textarea name="bio" maxlength="300" rows="3" placeholder="${tr("Cuéntales a los demás cómo juegas")}">${esc(player.bio || "")}</textarea></label>
+      </section>
+      <section class="style-form-section">
+        <h4>${tr("Cancha y país")}</h4>
+        <label><span>${tr("Canchas donde juegas")}</span><input name="courts" value="${esc(courts)}" placeholder="${tr("Ej. Cancha 1, Cancha 2")}"></label>
+        <label><span>${tr("País / Bandera")}</span>
+          <input id="styleCountryInput" name="country" list="styleCountryList" value="${esc(player.country || "")}" placeholder="${tr("Busca tu país")}" autocomplete="off">
+          <b id="styleCountryFlag" class="style-country-flag" aria-hidden="true">${esc(countryFlag(player.country))}</b>
+        </label>
+      </section>
       <div class="profile-form-actions full">
         <span class="saved-indicator">${tr("Vista previa en Jugadores y tu perfil")}</span>
         <button class="btn btn-primary" type="submit">${tr("Guardar estilo")}</button>
@@ -739,6 +796,35 @@
     window.openModal("playerStyleModal");
   }
 
+  function syncStylePreview() {
+    const form = document.getElementById("playerStyleForm");
+    const values = ["cardColor", "avatarBorder", "nameColor", "cardTexture", "tagline", "bio", "courts", "country"]
+      .reduce((result, name) => {
+        result[name] = form?.elements?.namedItem?.(name)?.value || "";
+        return result;
+      }, {});
+    const preview = document.getElementById("stylePreview");
+    if (preview) preview.style.cssText = profileStyle(values);
+    const card = document.getElementById("stylePreviewCard");
+    if (card) card.className = `match-player-card style-preview-card ${profileTextureClass(values)}`.trim();
+    const name = document.getElementById("stylePreviewName");
+    if (name) name.textContent = myPlayer()?.name || "";
+    const tagline = document.getElementById("stylePreviewTagline");
+    const taglineText = values.tagline.trim();
+    if (tagline) tagline.textContent = taglineText ? `“${taglineText}”` : "";
+  }
+
+  function applyStylePalette(event) {
+    const palette = event.target?.closest?.("[data-style-palette]");
+    if (!palette) return;
+    const form = document.getElementById("playerStyleForm");
+    ["cardColor", "avatarBorder", "nameColor"].forEach(name => {
+      const input = form?.elements?.namedItem?.(name);
+      if (input) input.value = palette.dataset[name];
+    });
+    syncStylePreview();
+  }
+
   function syncStyleCountryFlag() {
     const value = document.getElementById("styleCountryInput")?.value || "";
     const flag = document.getElementById("styleCountryFlag");
@@ -748,11 +834,12 @@
   async function submitStyleForm(event) {
     event.preventDefault();
     const form = event.target;
-    const values = ["cardColor", "avatarBorder", "nameColor", "bio", "courts", "country"]
+    const values = ["cardColor", "avatarBorder", "nameColor", "cardTexture", "tagline", "bio", "courts", "country"]
       .reduce((result, name) => {
         result[name] = form.elements.namedItem(name)?.value || "";
         return result;
       }, {});
+    values.tagline = values.tagline.trim();
     try {
       const playerId = myPlayer()?.id;
       const updated = await request(`/api/players/${encodeURIComponent(playerId)}`, {
@@ -908,9 +995,10 @@
       listView.hidden = true;
       const type = profile.category === "dobles_mixtos" ? "Dobles mixtos" : (profile.category === "dobles" ? "Dobles" : "Individual");
       const style = profileStyle(profile);
+      const texture = profileTextureClass(profile);
       const courts = Array.isArray(profile.courts) ? profile.courts : [];
       detailView.innerHTML = `
-        <div class="match-detail-head"${style ? ` style="${style}"` : ""}>
+        <div class="match-detail-head${texture ? ` ${texture}` : ""}"${style ? ` style="${style}"` : ""}>
           <div class="match-player-head">${avatar(profile)}<div><h3>${esc(profile.name)}</h3>
           <p>${tr(type)} · ${esc(profile.level || "-")} · ${esc(profile.zone || "-")}</p></div></div>
           <button class="btn btn-secondary" type="button" data-match-action="back">${tr("Volver")}</button>
@@ -923,6 +1011,7 @@
           <span><b>${esc(profile.followingCount || 0)}</b>${tr("Siguiendo")}</span>
           <span><b>${esc(profile.country ? `${countryFlag(profile.country)} ${profile.country}` : "—")}</b>${tr("País")}</span>
         </div>
+        ${profile.tagline ? `<p class="match-player-tagline">“${esc(profile.tagline)}”</p>` : ""}
         <p class="section-sub">${esc(profile.bio || "")}</p>
         ${courts.length ? `<p class="match-player-courts">${courts.map(court => esc(court)).join(" · ")}</p>` : ""}
         <div class="match-player-actions">
@@ -1033,7 +1122,11 @@
     });
     createForm?.addEventListener("submit", createMatch);
     document.getElementById("challengeResultForm")?.addEventListener("submit", submitChallengeResult);
-    document.getElementById("playerStyleForm")?.addEventListener("submit", submitStyleForm);
+    const styleForm = document.getElementById("playerStyleForm");
+    styleForm?.addEventListener("submit", submitStyleForm);
+    styleForm?.addEventListener("input", syncStylePreview);
+    styleForm?.addEventListener("change", syncStylePreview);
+    styleForm?.addEventListener("click", applyStylePalette);
     document.getElementById("matchCreateFormat")?.addEventListener("change", toggleCreateFormat);
     createSteps.forEach(button => button.addEventListener("click", () => setCreateStep(Number(button.dataset.createStep))));
     document.getElementById("matchCreateBack")?.addEventListener("click", () => setCreateStep(state.createStep - 1));

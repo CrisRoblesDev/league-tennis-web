@@ -122,8 +122,9 @@
 }
 
 .tournament-app .match-result {
-  color: var(--muted);
+  color: #123c2c;
   font-size: 10px;
+  font-weight: 700;
   margin-bottom: 4px;
 }
 
@@ -342,10 +343,25 @@
 }
 
 .tournament-app .round-title {
-  min-height: 46px;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  background: #123c2c;
+  color: #f7f8f2;
+  border-left: 3px solid #c8ea59;
+  border-radius: 9px;
+  box-shadow: 0 4px 14px #123c2c22;
   font-weight: 800;
   font-size: 13px;
-  margin-bottom: 14px;
+  line-height: 1.25;
+}
+
+.tournament-app .round-title button,
+.tournament-app .round-title .button {
+  color: inherit;
 }
 
 .tournament-app .round-body {
@@ -358,20 +374,49 @@
 
 .tournament-app .match-node {
   position: relative;
+  overflow: hidden;
   background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  min-height: 86px;
-  padding: 9px;
-  box-shadow: 0 3px 12px #17352d0a;
+  border: 1px solid #dbe3d8;
+  border-radius: 10px;
+  min-height: 94px;
+  padding: 11px 11px 9px 14px;
+  box-shadow: 0 5px 16px #123c2c10;
+}
+
+.tournament-app .match-node::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: #c8ea59;
 }
 
 .tournament-app .match-node:not(.last)::after {
   content: none;
 }
 
+.tournament-app .match-meta {
+  color: #5f7368;
+  letter-spacing: 0.01em;
+}
+
+.tournament-app .draw-connectors path.draw-connector-halo {
+  fill: none;
+  stroke: #c8ea59;
+  stroke-width: 6;
+  opacity: 0.55;
+}
+
 .tournament-app .draw-connectors path.draw-connector {
-  filter: drop-shadow(0 1px 1px #17352d22);
+  fill: none;
+  stroke: #123c2c;
+  stroke-width: 1.8;
+}
+
+.tournament-app .draw-connectors circle.draw-connector-dot {
+  fill: #123c2c;
+  stroke: #c8ea59;
+  stroke-width: 1.5;
 }
 
 .tournament-app .drop-over {
@@ -394,18 +439,35 @@
   display: block;
   position: relative;
   width: 100%;
-  padding: 4px 6px;
-  border: 0;
+  padding: 4px 8px 4px 16px;
+  border: 1px solid #e3e9de;
   border-radius: 6px;
-  background: transparent;
+  background: #f6f8f2;
   text-align: left;
   font-size: 12px;
   min-height: 27px;
 }
 
+.tournament-app .slot::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #b7c3b5;
+  transform: translateY(-50%);
+}
+
 .tournament-app .slot.winner {
   background: #e6f2d1;
+  border-color: #9cbd73;
   font-weight: 800;
+}
+
+.tournament-app .slot.winner::before {
+  background: #4c7a2f;
 }
 
 .tournament-app .slot[draggable="true"],

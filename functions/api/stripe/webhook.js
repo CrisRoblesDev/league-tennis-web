@@ -59,7 +59,7 @@ async function updateSubscription(env, stripeSubscription) {
   }
   await gWrite(env, "subscriptions", subscriptions);
 
-  // Las donaciones recurrentes no activan la membresía de la liga.
+  // Recurring donations do not activate league membership.
   if (productId === "donacion") return;
 
   const user = users.find(item => item.id === userId);
@@ -73,20 +73,20 @@ async function updateSubscription(env, stripeSubscription) {
 
 export async function onRequestPost({ request, env }) {
   if (!env.STRIPE_WEBHOOK_SECRET || !env.STRIPE_WEBHOOK_SECRET.startsWith("whsec_")) {
-    return jsonResponse({ error: "STRIPE_WEBHOOK_SECRET debe ser el secreto whsec_... del endpoint de Stripe." }, 503);
+    return jsonResponse({ error: "STRIPE_WEBHOOK_SECRET must be the whsec_... secret from the Stripe endpoint." }, 503);
   }
   const signature = request.headers.get("Stripe-Signature");
-  if (!signature) return jsonResponse({ error: "Firma Stripe requerida" }, 400);
+  if (!signature) return jsonResponse({ error: "Stripe signature required" }, 400);
   const payload = await request.text();
   if (!(await verifySignature(payload, signature, env.STRIPE_WEBHOOK_SECRET))) {
-    return jsonResponse({ error: "Firma Stripe inválida" }, 400);
+    return jsonResponse({ error: "Invalid Stripe signature" }, 400);
   }
 
   let event;
   try {
     event = JSON.parse(payload);
   } catch {
-    return jsonResponse({ error: "Evento JSON inválido" }, 400);
+    return jsonResponse({ error: "Invalid JSON event" }, 400);
   }
 
   try {
@@ -99,14 +99,14 @@ export async function onRequestPost({ request, env }) {
         if (productId === "donacion") {
           const expected = Number(session.metadata?.amount);
           if (!Number.isSafeInteger(expected) || session.amount_total !== expected || session.currency !== "usd") {
-            return jsonResponse({ error: "La donación no coincide con el monto registrado" }, 400);
+            return jsonResponse({ error: "The donation does not match the recorded amount" }, 400);
           }
           if (!orders.some(order => order.stripeSessionId === session.id)) {
             orders.push({
               id: `ord-${crypto.randomUUID()}`,
               userId,
               productId: "donacion",
-              productName: session.mode === "subscription" ? "Donación mensual" : "Donación",
+              productName: session.mode === "subscription" ? "Monthly donation" : "Donation",
               amount: session.amount_total,
               currency: session.currency,
               status: "paid",
@@ -135,7 +135,7 @@ export async function onRequestPost({ request, env }) {
         const expectedMode = product?.type === "subscription" ? "subscription" : "payment";
         if (!product || !user || session.mode !== expectedMode ||
             session.amount_total !== product.price || session.currency !== "usd") {
-          return jsonResponse({ error: "El pago no coincide con un producto válido" }, 400);
+          return jsonResponse({ error: "The payment does not match a valid product" }, 400);
         }
 
         if (!orders.some(order => order.stripeSessionId === session.id)) {
@@ -167,6 +167,6 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ received: true });
   } catch (error) {
     console.error("Stripe webhook processing failed:", error.message);
-    return jsonResponse({ error: "No se pudo procesar el evento de Stripe" }, 500);
+    return jsonResponse({ error: "Could not process the Stripe event" }, 500);
   }
 }

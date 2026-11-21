@@ -19,65 +19,65 @@ function isMatchFull(match) {
 
 export async function onRequestGet({ request, env, params }) {
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const match = (await gRead(env, "matches")).find(item => item && item.id === params.id);
-  if (!match) return jsonResponse({ error: "Partido no encontrado" }, 404);
+  if (!match) return jsonResponse({ error: "Match not found" }, 404);
   return jsonResponse(match);
 }
 
 export async function onRequestPatch({ request, env, params }) {
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   let body;
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return jsonResponse({ error: "Datos inválidos" }, 400);
+    return jsonResponse({ error: "Invalid data" }, 400);
   }
 
   const matches = await gRead(env, "matches");
   const index = matches.findIndex(item => item && item.id === params.id);
-  if (index < 0) return jsonResponse({ error: "Partido no encontrado" }, 404);
+  if (index < 0) return jsonResponse({ error: "Match not found" }, 404);
   const match = matches[index];
   const players = await gRead(env, "players");
   const player = players.find(item => item.userId === userId);
-  if (!player) return jsonResponse({ error: "Necesitas un perfil de jugador" }, 403);
+  if (!player) return jsonResponse({ error: "You need a player profile" }, 403);
   const creator = match.creatorUserId === userId;
   const locked = match.status === "completed" || match.status === "cancelled";
 
   if (body.action === "join") {
-    if (match.status !== "open") return jsonResponse({ error: "Partido cerrado" }, 409);
+    if (match.status !== "open") return jsonResponse({ error: "Match closed" }, 409);
     match.pendingRequests = match.pendingRequests || [];
     if (!match.pendingRequests.includes(player.id)) match.pendingRequests.push(player.id);
   } else if (body.action === "acceptJoin") {
     const target = match.pendingRequests?.includes(player.id)
       ? player.id
       : typeof body.playerId === "string" ? body.playerId : "";
-    if (!creator && target !== player.id) return jsonResponse({ error: "No autorizado" }, 403);
-    if (!target) return jsonResponse({ error: "Solicitud no encontrada" }, 404);
+    if (!creator && target !== player.id) return jsonResponse({ error: "Not authorized" }, 403);
+    if (!target) return jsonResponse({ error: "Request not found" }, 404);
     match.pendingRequests = (match.pendingRequests || []).filter(id => id !== target);
     if (!isParticipant(match, target)) {
       const capacity = teamCapacity(match);
       const aOpen = match.slots.A.length < capacity;
       const bOpen = match.slots.B.length < capacity;
       const slot = aOpen && (!bOpen || match.slots.A.length <= match.slots.B.length) ? "A" : "B";
-      if (match.slots[slot].length >= capacity) return jsonResponse({ error: "Partido lleno" }, 409);
+      if (match.slots[slot].length >= capacity) return jsonResponse({ error: "Match full" }, 409);
       match.slots[slot].push(target);
     }
     if (isMatchFull(match)) match.status = "scheduled";
   } else if (body.action === "rejectJoin") {
-    if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
+    if (!creator) return jsonResponse({ error: "Not authorized" }, 403);
     match.pendingRequests = (match.pendingRequests || []).filter(id => id !== body.playerId);
   } else if (body.action === "proposeDate") {
-    if (!isParticipant(match, player.id)) return jsonResponse({ error: "No autorizado" }, 403);
+    if (!isParticipant(match, player.id)) return jsonResponse({ error: "Not authorized" }, 403);
     if (!DATE.test(body.date || "") || !TIME.test(body.startTime || "")) {
-      return jsonResponse({ error: "Fecha u horario inválidos" }, 400);
+      return jsonResponse({ error: "Invalid date or time" }, 400);
     }
     if (body.endTime && !TIME.test(body.endTime)) {
-      return jsonResponse({ error: "Horario inválido" }, 400);
+      return jsonResponse({ error: "Invalid time" }, 400);
     }
     match.dateProposals = match.dateProposals || [];
     match.dateProposals.push({
@@ -89,10 +89,10 @@ export async function onRequestPatch({ request, env, params }) {
       status: "pending"
     });
   } else if (body.action === "acceptDate") {
-    if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
+    if (!creator) return jsonResponse({ error: "Not authorized" }, 403);
     const proposal = (match.dateProposals || []).find(item => item.id === body.proposalId);
     if (!proposal || proposal.status !== "pending") {
-      return jsonResponse({ error: "Propuesta no encontrada" }, 404);
+      return jsonResponse({ error: "Proposal not found" }, 404);
     }
     match.date = proposal.date;
     match.startTime = proposal.startTime;
@@ -100,22 +100,22 @@ export async function onRequestPatch({ request, env, params }) {
     proposal.status = "accepted";
     match.status = "scheduled";
   } else if (body.action === "removePlayer") {
-    if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
+    if (!creator) return jsonResponse({ error: "Not authorized" }, 403);
     const target = typeof body.playerId === "string" ? body.playerId : "";
     const slot = ["A", "B"].find(key => (match.slots?.[key] || []).includes(target));
-    if (!slot) return jsonResponse({ error: "Jugador no encontrado en el partido" }, 400);
+    if (!slot) return jsonResponse({ error: "Player not found in the match" }, 400);
     const creatorPlayer = players.find(item => item.userId === match.creatorUserId);
     if (creatorPlayer && creatorPlayer.id === target) {
-      return jsonResponse({ error: "No puedes quitar al creador del partido" }, 400);
+      return jsonResponse({ error: "You cannot remove the match creator" }, 400);
     }
     match.slots[slot] = match.slots[slot].filter(id => id !== target);
     match.pendingRequests = (match.pendingRequests || []).filter(id => id !== target);
     if (!isMatchFull(match) && match.status === "scheduled") match.status = "open";
   } else if (body.action === "leave") {
-    if (!isParticipant(match, player.id)) return jsonResponse({ error: "No perteneces a este partido" }, 403);
-    if (creator) return jsonResponse({ error: "Como creador, cancela el partido" }, 403);
+    if (!isParticipant(match, player.id)) return jsonResponse({ error: "You are not part of this match" }, 403);
+    if (creator) return jsonResponse({ error: "As the creator, cancel the match" }, 403);
     if (match.status === "completed" || match.status === "cancelled") {
-      return jsonResponse({ error: "Este partido ya finalizó" }, 409);
+      return jsonResponse({ error: "This match has already finished" }, 409);
     }
     match.slots = Object.fromEntries(Object.entries(match.slots || {}).map(([key, ids]) =>
       [key, (Array.isArray(ids) ? ids : []).filter(id => id !== player.id)]
@@ -123,12 +123,12 @@ export async function onRequestPatch({ request, env, params }) {
     match.pendingRequests = (match.pendingRequests || []).filter(id => id !== player.id);
     if (!isMatchFull(match) && match.status === "scheduled") match.status = "open";
   } else if (body.action === "movePlayer") {
-    if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
-    if (locked) return jsonResponse({ error: "Este partido ya finalizó" }, 409);
+    if (!creator) return jsonResponse({ error: "Not authorized" }, 403);
+    if (locked) return jsonResponse({ error: "This match has already finished" }, 409);
     const target = typeof body.playerId === "string" ? body.playerId : "";
     const from = ["A", "B"].find(key => (match.slots?.[key] || []).includes(target));
     const to = body.slot === "A" || body.slot === "B" ? body.slot : "";
-    if (!from || !to) return jsonResponse({ error: "Jugador o equipo no válido" }, 400);
+    if (!from || !to) return jsonResponse({ error: "Invalid player or team" }, 400);
     const source = match.slots[from] || [];
     const destination = match.slots[to] || [];
     if (from !== to && destination.length >= teamCapacity(match)) {
@@ -148,27 +148,27 @@ export async function onRequestPatch({ request, env, params }) {
       match.slots[to] = moved;
     }
   } else if (body.action === "setColor") {
-    if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
-    if (!COLOR.test(body.cardColor || "")) return jsonResponse({ error: "Color inválido" }, 400);
+    if (!creator) return jsonResponse({ error: "Not authorized" }, 403);
+    if (!COLOR.test(body.cardColor || "")) return jsonResponse({ error: "Invalid color" }, 400);
     match.cardColor = body.cardColor;
   } else if (body.action === "cancel") {
-    if (!creator) return jsonResponse({ error: "No autorizado" }, 403);
+    if (!creator) return jsonResponse({ error: "Not authorized" }, 403);
     match.status = "cancelled";
   } else if (body.action === "reportResult") {
-    if (!isParticipant(match, player.id)) return jsonResponse({ error: "No autorizado" }, 403);
+    if (!isParticipant(match, player.id)) return jsonResponse({ error: "Not authorized" }, 403);
     if (locked || match.result?.resultId) {
-      return jsonResponse({ error: "Este partido ya tiene un resultado registrado" }, 409);
+      return jsonResponse({ error: "This match already has a recorded result" }, 409);
     }
     const parsedScore = validateMatchScore(body.score);
     if (!parsedScore) {
-      return jsonResponse({ error: "Ingresa un marcador válido al mejor de 5 sets (por ejemplo 6-4, 4-6, 10-7)." }, 400);
+      return jsonResponse({ error: "Enter a valid best-of-5-sets score (for example, 6-4, 4-6, 10-7)." }, 400);
     }
     const winnerSlot = parsedScore.winnerIndex === 0 ? "A" : "B";
     const loserSlot = parsedScore.winnerIndex === 0 ? "B" : "A";
     const winnerIds = [...new Set(match.slots?.[winnerSlot] || [])];
     const loserIds = [...new Set(match.slots?.[loserSlot] || [])];
     if (!winnerIds.length || !loserIds.length) {
-      return jsonResponse({ error: "Ambos equipos deben tener jugadores para registrar el resultado" }, 400);
+      return jsonResponse({ error: "Both teams must have players to record the result" }, 400);
     }
     const score = body.score.trim();
     const now = new Date().toISOString();
@@ -211,7 +211,7 @@ export async function onRequestPatch({ request, env, params }) {
     };
     match.status = "completed";
   } else {
-    return jsonResponse({ error: "Acción no válida" }, 400);
+    return jsonResponse({ error: "Invalid action" }, 400);
   }
 
   match.updated = new Date().toISOString();
@@ -221,11 +221,11 @@ export async function onRequestPatch({ request, env, params }) {
 
 export async function onRequestDelete({ request, env, params }) {
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const matches = await gRead(env, "matches");
   const index = matches.findIndex(item => item && item.id === params.id);
-  if (index < 0) return jsonResponse({ error: "Partido no encontrado" }, 404);
-  if (matches[index].creatorUserId !== userId) return jsonResponse({ error: "No autorizado" }, 403);
+  if (index < 0) return jsonResponse({ error: "Match not found" }, 404);
+  if (matches[index].creatorUserId !== userId) return jsonResponse({ error: "Not authorized" }, 403);
 
   matches.splice(index, 1);
   await gWrite(env, "matches", matches);

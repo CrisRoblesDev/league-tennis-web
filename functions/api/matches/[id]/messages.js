@@ -12,11 +12,11 @@ function chatDeadline(match) {
 
 export async function onRequestGet({ request, env, params }) {
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const match = (await gRead(env, "matches")).find(item => item && item.id === params.id);
-  if (!match) return jsonResponse({ error: "Partido no encontrado" }, 404);
+  if (!match) return jsonResponse({ error: "Match not found" }, 404);
   if (chatDeadline(match) <= Date.now()) {
-    return jsonResponse({ error: "La conversación ha finalizado", expiresAt: chatDeadline(match) }, 410);
+    return jsonResponse({ error: "The conversation has ended", expiresAt: chatDeadline(match) }, 410);
   }
   const messages = (await gRead(env, "matchMessages"))
     .filter(item => item && item.matchId === params.id)
@@ -26,19 +26,19 @@ export async function onRequestGet({ request, env, params }) {
 
 export async function onRequestPost({ request, env, params }) {
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   let body;
   try {
     body = await request.json();
   } catch {
-    return jsonResponse({ error: "Solicitud JSON inválida" }, 400);
+    return jsonResponse({ error: "Invalid JSON request" }, 400);
   }
   const text = typeof body?.text === "string" ? body.text.trim().slice(0, 1000) : "";
-  if (!text) return jsonResponse({ error: "Mensaje vacío" }, 400);
+  if (!text) return jsonResponse({ error: "Empty message" }, 400);
   const match = (await gRead(env, "matches")).find(item => item && item.id === params.id);
-  if (!match) return jsonResponse({ error: "Partido no encontrado" }, 404);
+  if (!match) return jsonResponse({ error: "Match not found" }, 404);
   if (chatDeadline(match) <= Date.now()) {
-    return jsonResponse({ error: "La conversación ha finalizado", expiresAt: chatDeadline(match) }, 410);
+    return jsonResponse({ error: "The conversation has ended", expiresAt: chatDeadline(match) }, 410);
   }
   const players = await gRead(env, "players");
   const player = players.find(item => item.userId === userId);

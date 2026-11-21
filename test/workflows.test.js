@@ -120,7 +120,7 @@ test("registration, login, Stripe checkout, and payment reconciliation use the c
       env: { ...env, STRIPE_SECRET_KEY: "pk_test_not_a_secret" }
     });
     assert.equal(invalidKeyResponse.status, 503);
-    assert.match((await invalidKeyResponse.json()).error, /clave secreta sandbox sk_test_/);
+    assert.match((await invalidKeyResponse.json()).error, /sandbox secret key sk_test_/);
     const restrictedSandboxResponse = await checkout({
       request: new Request(checkoutRequest.url, {
         method: "POST",

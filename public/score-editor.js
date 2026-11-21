@@ -1,19 +1,19 @@
-/* Score Editor compartido — "Registrar resultado" idéntico en toda la app.
+/* Shared Score Editor — "Register result" identical throughout the app.
  *
- * Flujo canónico: torneo → partido (jugadores automáticos) → resultado.
- * El resultado se carga set por set con los juegos de AMBOS jugadores:
- * el usuario indica cuántos sets se jugaron (2 o 3; el tercero solo si van
- * 1-1) y el ganador se detecta solo por sets ganados. La vista de los sets
- * es neutral (Jugador A / Jugador B); al enviar a /api/results se orienta
- * el marcador a la perspectiva del ganador, porque el servidor valida que
- * la primera columna gane el partido (winnerIndex === 0).
+ * Canonical flow: tournament → match (automatic players) → result.
+ * The result is entered set by set with games for BOTH players:
+ * the user indicates how many sets were played (2 or 3; the third only if
+ * tied 1-1), and the winner is determined solely by sets won. The set view
+ * is neutral (Player A / Player B); when submitting to /api/results, the score
+ * is oriented to the winner's perspective, because the server validates that
+ * the first column wins the match (winnerIndex === 0).
  *
- * Validación espejo del servidor (functions/_helpers.js validateMatchScore):
- *  - 2 o 3 sets; cada set distinto (sin empates);
- *  - set completo: 6-x (x<=4), 7-5 o 7-6;
- *  - tercer set solo si los dos primeros se repartieron 1-1;
- *  - super tie-break (10+ con diferencia >= 2) solo como tercer set;
- *  - gana quien gana 2 sets, sin sets extra tras el 2-0.
+ * Mirror of server-side validation (functions/_helpers.js validateMatchScore):
+ *  - 2 or 3 sets; each set different (no ties);
+ *  - completed set: 6-x (x<=4), 7-5, or 7-6;
+ *  - third set only if the first two were split 1-1;
+ *  - super tie-break (10+ with a >= 2 margin) only as the third set;
+ *  - the player winning 2 sets wins the match, with no extra sets after 2-0.
  */
 (() => {
   const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -36,7 +36,7 @@
     return first > second ? 0 : 1;
   }
 
-  // Valida sets en perspectiva A-B: [[a,b],[a,b],...]. Devuelve
+  // Validates sets from A-B perspective: [[a,b],[a,b],...]. Returns
   // { ok, error, winnerIndex (0=A / 1=B / null), setsWon: [a,b], sets }.
   function validateSets(input) {
     const sets = Array.isArray(input) ? input : [];
@@ -81,14 +81,14 @@
     return { ok: true, error: "", winnerIndex: setsWon[0] >= majority ? 0 : 1, setsWon, sets: parsed };
   }
 
-  // Construye el string que espera /api/results: primera columna = ganador.
+  // Builds the string expected by /api/results: first column = winner.
   function buildScoreString(sets, winnerIndex) {
     const check = validateSets(sets);
     if (!check.ok || winnerIndex === null || winnerIndex === undefined) return "";
     return check.sets.map(([a, b]) => (winnerIndex === 0 ? `${a}-${b}` : `${b}-${a}`)).join(", ");
   }
 
-  // Parsea "6-4, 4-6, 10-7*" (la * de tie-break se ignora).
+  // Parses "6-4, 4-6, 10-7*" (the tie-break * is ignored).
   function parseScoreString(value) {
     if (typeof value !== "string" || !value.trim()) return [];
     return value.split(",").map(part => {
@@ -97,10 +97,10 @@
     }).filter(Boolean);
   }
 
-  // Resuelve los 2 jugadores de un partido en ambos modelos de datos:
-  //  - mensual (/api/tournament): playerAId/playerBId son playerId.
-  //  - referencia (/api/tournaments): a/b son userId → se mapea a playerId.
-  // parts: Map id→player (por playerId) y Map userId→player.
+  // Resolves the 2 players of a match in both data models:
+  //  - monthly (/api/tournament): playerAId/playerBId are playerId values.
+  //  - reference (/api/tournaments): a/b are userId → mapped to playerId.
+  // parts: Map id→player (by playerId) and Map userId→player.
   function resolvePlayers(match, maps) {
     const byId = (maps && maps.byId) || new Map();
     const byUserId = (maps && maps.byUserId) || new Map();
@@ -118,7 +118,7 @@
     };
   }
 
-  // Crea el editor dentro de container. initialSets en perspectiva A-B.
+  // Creates the editor inside container. initialSets in A-B perspective.
   function createEditor(container, options = {}) {
     if (!container) return null;
     const opts = {
@@ -243,8 +243,8 @@
         const last = check.sets[check.sets.length - 1];
         const lastMax = Math.max(last[0], last[1]);
         const lastMin = Math.min(last[0], last[1]);
-        // validateTennisMatch (tennis-scoring.js) solo acepta súper tie-break
-        // exacto 10-x en el set final; 11-9 solo vale en /api/results.
+        // validateTennisMatch (tennis-scoring.js) only accepts a super tie-break
+        // of exactly 10-x in the final set; 11-9 is only valid in /api/results.
         if (lastMax >= 10 && !(lastMax === 10 && lastMin <= 8)) {
           return { ok: false, error: "En el cuadro, el súper tie-break es 10-x con diferencia de 2 (ej. 10-8). Usa esa forma." };
         }

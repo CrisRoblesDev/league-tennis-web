@@ -3,9 +3,9 @@ import { gRead, gWrite, requireAuth, jsonResponse } from "../../_helpers.js";
 export async function onRequestGet(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const users = await gRead(env, "users");
-  if (!users.find(u => u.id === userId && u.role === "admin")) return jsonResponse({ error: "No autorizado" }, 403);
+  if (!users.find(u => u.id === userId && u.role === "admin")) return jsonResponse({ error: "Not authorized" }, 403);
   const orders = await gRead(env, "orders");
   return jsonResponse(orders.map(o => {
     const user = users.find(u => u.id === o.userId);
@@ -16,19 +16,19 @@ export async function onRequestGet(context) {
 export async function onRequestPut(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const users = await gRead(env, "users");
-  if (!users.find(u => u.id === userId && u.role === "admin")) return jsonResponse({ error: "No autorizado" }, 403);
+  if (!users.find(u => u.id === userId && u.role === "admin")) return jsonResponse({ error: "Not authorized" }, 403);
 
   let body;
-  try { body = await request.json(); } catch { return jsonResponse({ error: "Solicitud JSON inválida" }, 400); }
+  try { body = await request.json(); } catch { return jsonResponse({ error: "Invalid JSON request" }, 400); }
   if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.orderId !== "string") {
-    return jsonResponse({ error: "Solicitud inválida" }, 400);
+    return jsonResponse({ error: "Invalid request" }, 400);
   }
 
   const orders = await gRead(env, "orders");
   const index = orders.findIndex(o => o.id === body.orderId);
-  if (index < 0) return jsonResponse({ error: "Compra no encontrada" }, 404);
+  if (index < 0) return jsonResponse({ error: "Purchase not found" }, 404);
 
   if (body.status !== undefined && ["pending", "paid", "cancelled", "refunded"].includes(body.status)) {
     orders[index].status = body.status;
@@ -48,19 +48,19 @@ export async function onRequestPut(context) {
 export async function onRequestDelete(context) {
   const { request, env } = context;
   const userId = await requireAuth(request, env);
-  if (!userId) return jsonResponse({ error: "No autenticado" }, 401);
+  if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
   const users = await gRead(env, "users");
-  if (!users.find(u => u.id === userId && u.role === "admin")) return jsonResponse({ error: "No autorizado" }, 403);
+  if (!users.find(u => u.id === userId && u.role === "admin")) return jsonResponse({ error: "Not authorized" }, 403);
 
   let body;
-  try { body = await request.json(); } catch { return jsonResponse({ error: "Solicitud JSON inválida" }, 400); }
+  try { body = await request.json(); } catch { return jsonResponse({ error: "Invalid JSON request" }, 400); }
   if (!body || typeof body.orderId !== "string") {
-    return jsonResponse({ error: "Solicitud inválida" }, 400);
+    return jsonResponse({ error: "Invalid request" }, 400);
   }
 
   const orders = await gRead(env, "orders");
   const index = orders.findIndex(o => o.id === body.orderId);
-  if (index < 0) return jsonResponse({ error: "Compra no encontrada" }, 404);
+  if (index < 0) return jsonResponse({ error: "Purchase not found" }, 404);
   orders.splice(index, 1);
   await gWrite(env, "orders", orders);
   return jsonResponse({ ok: true });

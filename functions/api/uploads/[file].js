@@ -5,10 +5,10 @@ const TYPES = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "
 export async function onRequestGet({ env, params }) {
   const name = typeof params.file === "string" ? params.file : "";
   if (!/^[A-Za-z0-9._-]+$/.test(name) || name.includes("..")) {
-    return jsonResponse({ error: "Archivo inválido" }, 400);
+    return jsonResponse({ error: "Invalid file" }, 400);
   }
   const ext = name.split(".").pop().toLowerCase();
-  if (!TYPES[ext]) return jsonResponse({ error: "Tipo de archivo no permitido" }, 400);
+  if (!TYPES[ext]) return jsonResponse({ error: "File type not allowed" }, 400);
 
   let file;
   try {
@@ -16,7 +16,7 @@ export async function onRequestGet({ env, params }) {
   } catch {
     file = null;
   }
-  if (!file) return jsonResponse({ error: "Imagen no encontrada" }, 404);
+  if (!file) return jsonResponse({ error: "Image not found" }, 404);
 
   const bytes = Uint8Array.from(atob(file.base64), character => character.charCodeAt(0));
   return new Response(bytes, {
