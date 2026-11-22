@@ -479,9 +479,9 @@
     "phone": "+1 (305) 333-1024",
     "level": "3.5",
     "zone": "Aventura / Sunny Isles",
-    "nationality": "Spamish",
-    "role": "user",
+    "nationality": "Español",
+    "role": "member",
     "created": "2026-11-22T22:52:50.085Z",
-    "membershipActive": false
+    "membershipActive": true
   }
 ]
