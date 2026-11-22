@@ -11,12 +11,14 @@
     "manualPoints": 4,
     "category": "singles",
     "gender": "hombres",
-    "country": "México",
+    "country": "Italia",
     "bio": null,
     "cardColor": "#00ffff",
     "avatarBorder": "#ffffff",
     "nameColor": "#1f2933",
-    "courts": null
+    "courts": null,
+    "tagline": null,
+    "cardTexture": "none"
   },
   {
     "id": "player-e6f56afa-2d57-41e2-a158-6c5c8cf52664",
