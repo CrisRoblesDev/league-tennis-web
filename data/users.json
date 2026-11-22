@@ -483,5 +483,18 @@
     "role": "member",
     "created": "2026-11-22T22:52:50.085Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-f9c9b689-5ed8-4018-b928-ae795f1fdf0c",
+    "name": "Erik Gordon",
+    "email": "egordon826034705@gmail.com",
+    "password": "pbkdf2$100000$dP3DppuADJAxOnVuJcSn_w$-ehFq7br5tEJUjUh4zNvUv2Kq89_q3PxLL2VtKDyALY",
+    "phone": "(917) 991-5549",
+    "level": "4.0",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "USA",
+    "role": "user",
+    "created": "2026-11-22T23:45:58.587Z",
+    "membershipActive": false
   }
 ]
