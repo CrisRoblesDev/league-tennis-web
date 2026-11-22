@@ -457,5 +457,20 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-18T23:20:31.031Z"
+  },
+  {
+    "id": "player-9fbbfe64-dae8-42c2-9e73-796bb4b924b0",
+    "userId": "user-11ea143f-788b-4ed8-bd8c-f97b5a2fc16b",
+    "name": "Tatiana Jimenez",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-22T21:44:21.393Z"
   }
 ]
