@@ -457,5 +457,18 @@
     "role": "member",
     "created": "2026-11-22T21:43:25.077Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-b2ed35be-64ca-42e7-860a-cbfb5095bdef",
+    "name": "Anghelmar Perez",
+    "email": "argperez73@gmail.com",
+    "password": "pbkdf2$100000$oc9lctQAT4pErUCmMSD1Ww$kNy6JU_hxrOAml99JLqxQwkdrYxEZNcArX-nJ5ZEJ-c",
+    "phone": "+1 (786) 520-7114",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": null,
+    "role": "user",
+    "created": "2026-11-22T22:11:19.858Z",
+    "membershipActive": false
   }
 ]
