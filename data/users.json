@@ -466,10 +466,10 @@
     "phone": "+1 (786) 520-7114",
     "level": "3.5",
     "zone": "Aventura / Sunny Isles",
-    "nationality": null,
+    "nationality": "Estados Unidos",
     "role": "user",
     "created": "2026-11-22T22:11:19.858Z",
-    "membershipActive": false
+    "membershipActive": true
   },
   {
     "id": "user-fea722c7-2558-40d3-bcc2-be0d6f0e6f1f",
