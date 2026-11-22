@@ -474,5 +474,20 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-22T21:44:21.393Z"
+  },
+  {
+    "id": "player-8d12d3f8-a99e-448c-8f50-fdd4826131dc",
+    "userId": "user-b2ed35be-64ca-42e7-860a-cbfb5095bdef",
+    "name": "Anghelmar Perez",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-22T22:12:12.970Z"
   }
 ]
