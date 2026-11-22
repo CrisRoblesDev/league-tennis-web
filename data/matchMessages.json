@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "id": "message-677a5a83-d084-4a53-9ff6-a12b95dc1880",
+    "matchId": "match-bccb8908-e7dd-4a0c-896b-5b8ad09fc6e5",
+    "userId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "playerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
+    "name": "Jesús Har",
+    "photo": null,
+    "text": "Jrje",
+    "created": "2026-11-22T14:52:48.778Z"
+  }
+]
