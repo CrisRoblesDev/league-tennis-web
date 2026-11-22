@@ -453,9 +453,9 @@
     "phone": "+1 (305) 904-0113",
     "level": "3.0",
     "zone": "Aventura / Sunny Isles",
-    "nationality": null,
-    "role": "user",
+    "nationality": "Brasil",
+    "role": "member",
     "created": "2026-11-22T21:43:25.077Z",
-    "membershipActive": false
+    "membershipActive": true
   }
 ]
