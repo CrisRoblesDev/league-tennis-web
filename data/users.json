@@ -470,5 +470,18 @@
     "role": "user",
     "created": "2026-11-22T22:11:19.858Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-fea722c7-2558-40d3-bcc2-be0d6f0e6f1f",
+    "name": "Isaac Benzaquen",
+    "email": "ib@benoldman.com",
+    "password": "pbkdf2$100000$zzpLXu9IxT5wyxz8Y2jytw$BHvp8P33watZxKsbEPwi9tx-8O-7LfSfqCDQCW2DknE",
+    "phone": "+1 (305) 333-1024",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Spamish",
+    "role": "user",
+    "created": "2026-11-22T22:52:50.085Z",
+    "membershipActive": false
   }
 ]
