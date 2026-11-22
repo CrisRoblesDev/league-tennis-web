@@ -444,5 +444,18 @@
     "role": "member",
     "created": "2026-11-18T23:02:31.970Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-11ea143f-788b-4ed8-bd8c-f97b5a2fc16b",
+    "name": "Tatiana Jimenez",
+    "email": "fitnesscuisine@gmail.com",
+    "password": "pbkdf2$100000$POkTW_0OkG6gEuHrpb_5kA$9DkJ1Kk166EMFb0Txbsog_Lfr7Lm726ktwdk4gCMH_0",
+    "phone": "+1 (305) 904-0113",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": null,
+    "role": "user",
+    "created": "2026-11-22T21:43:25.077Z",
+    "membershipActive": false
   }
 ]
