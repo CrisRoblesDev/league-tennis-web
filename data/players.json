@@ -289,12 +289,14 @@
     "name": "Artemmi",
     "level": "4.0",
     "zone": "Aventura / Sunny Isles",
-    "matches": 0,
+    "matches": 1,
     "points": 0,
     "manualPoints": 13,
     "category": "singles",
     "gender": "hombres",
-    "created": "2026-11-11T20:51:22.744Z"
+    "created": "2026-11-11T20:51:22.744Z",
+    "country": "Rusia",
+    "bio": null
   },
   {
     "id": "player-59a3a389-c10c-4157-9d35-71d507974212",
