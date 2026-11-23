@@ -545,5 +545,17 @@
     "points": 0,
     "created": "2026-11-23T02:31:07.284Z",
     "manualPoints": 0
+  },
+  {
+    "id": "player-6b819ee7-4896-46bd-83d8-7a96b81e9471",
+    "userId": "user-fea722c7-2558-40d3-bcc2-be0d6f0e6f1f",
+    "name": "Issac Benzaquen",
+    "level": "2.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:14:57.395Z"
   }
 ]
