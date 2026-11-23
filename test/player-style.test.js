@@ -124,6 +124,39 @@ test("rechaza colores inválidos y no permite editar el perfil de otro jugador",
   });
 });
 
+test("el administrador puede editar cualquier jugador, bandera, partidos y puntos incluidos", async () => {
+  const { files, githubFetch } = createStore();
+  files.set("users.json", encode([
+    { id: "u1", name: "Ana", role: "admin" },
+    { id: "u2", name: "Bruno", role: "user" }
+  ]));
+  const cookie = await cookieFor("u1");
+  const { onRequestPatch } = await import("../functions/api/players/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestPatch({
+      request: request("https://league.example/api/players/p2", "PATCH", cookie, {
+        name: "Bruno Actualizado", country: "Argentina", matches: 12, manualPoints: 27,
+        cardColor: "#abcdef", bio: "Perfil editado por el admin"
+      }),
+      env,
+      params: { id: "p2" }
+    });
+    assert.equal(response.status, 200);
+    const player = await response.json();
+    assert.equal(player.name, "Bruno Actualizado");
+    assert.equal(player.country, "Argentina");
+    assert.equal(player.matches, 12);
+    assert.equal(player.manualPoints, 27);
+
+    const rejected = await onRequestPatch({
+      request: request("https://league.example/api/players/p2", "PATCH", cookie, { manualPoints: -5 }),
+      env,
+      params: { id: "p2" }
+    });
+    assert.equal(rejected.status, 400);
+  });
+});
+
 test("guarda la textura y la frase identificatoria", async () => {
   const { files, githubFetch } = createStore();
   const cookie = await cookieFor("u1");

@@ -755,10 +755,14 @@
 
   function openStyleForm(options = {}) {
     if (!user()) return window.openModal("loginModal");
-    const player = myPlayer();
+    const isAdmin = user()?.role === "admin";
+    const player = (isAdmin && options.playerId)
+      ? (state.players.find(item => item.id === options.playerId) || myPlayer())
+      : myPlayer();
     if (!player) return notify(tr("Necesitas un perfil de jugador"));
     const form = document.getElementById("playerStyleForm");
     if (!form) return;
+    form.dataset.playerId = player.id;
     form.dataset.returnProfile = options.returnProfileId || "";
     form.dataset.returnAccount = options.returnToAccountProfile ? "1" : "";
     const courts = Array.isArray(player.courts) ? player.courts.join(", ") : "";
@@ -911,7 +915,7 @@
       }, {});
     values.tagline = values.tagline.trim();
     try {
-      const playerId = myPlayer()?.id;
+      const playerId = form.dataset.playerId || myPlayer()?.id;
       const updated = await request(`/api/players/${encodeURIComponent(playerId)}`, {
         method: "PATCH",
         body: JSON.stringify(values)
@@ -1044,7 +1048,11 @@
     if (action === "editStyle") {
       const returnProfileId = state.profileId;
       closeDetail();
-      return openStyleForm({ returnProfileId });
+      return openStyleForm({ returnProfileId, playerId: id || returnProfileId });
+    }
+    if (action === "editPlayer" && user()?.role === "admin") {
+      closeDetail();
+      return window.openAdminPlayerEditor?.(id);
     }
     if (action === "follow" || action === "unfollow") {
       const target = id;
@@ -1099,7 +1107,7 @@
         <div class="match-player-actions">
           <button class="btn btn-primary" type="button" data-match-action="challenge" data-id="${esc(profile.id)}">${tr("Desafiar")}</button>
           <button class="btn btn-secondary" type="button" data-match-action="${profile.following ? "unfollow" : "follow"}" data-id="${esc(profile.id)}">${tr(profile.following ? "Dejar de seguir" : "Seguir")}</button>
-          ${profile.id === myPlayer()?.id ? `<button class="btn btn-dark" type="button" data-match-action="editStyle">${tr("Editar estilo")}</button>` : ""}
+          ${user()?.role === "admin" ? `<button class="btn btn-secondary" type="button" data-match-action="editPlayer" data-id="${esc(profile.id)}">${tr("Editar datos")}</button><button class="btn btn-dark" type="button" data-match-action="editStyle">${tr("Editar estilo")}</button>` : ""}
         </div>
         ${profileHistoryMarkup(results, profile)}`;
     } catch (error) {

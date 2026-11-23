@@ -124,6 +124,7 @@ async function checkAuth() {
     currentUser = null;
     showToast(error.message);
   } finally {
+    document.body.classList.toggle("is-admin-user", isAdminUser());
     updateAuthUI();
     promptPhoneIfNeeded();
     // La descarga pública depende de la membresía, así que se vuelve a montar
@@ -385,6 +386,10 @@ function renderProducts() {
 
 function isStoreMember() {
   return !!currentUser && (currentUser.role === "member" || currentUser.role === "admin" || currentUser.membershipActive === true);
+}
+
+function isAdminUser() {
+  return !!currentUser && currentUser.role === "admin";
 }
 function renderProductCard(p) {
   const isBook = p.category === "libros" || (!p.category && p.type === "digital");
@@ -1735,7 +1740,7 @@ function filterPlayers() {
   const tbody = document.getElementById("rankingBody");
   if (!tbody) return;
   if (!rankingData.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;padding:20px">Todavía no hay jugadores para mostrar.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;padding:20px">Todavía no hay jugadores para mostrar.</td></tr>';
     window.__ranking3dUpdate?.([]);
     return;
   }
@@ -1751,7 +1756,7 @@ function filterPlayers() {
     (!q || p.name.toLowerCase().includes(q))
   ));
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;padding:20px">No hay jugadores con esos filtros.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;padding:20px">No hay jugadores con esos filtros.</td></tr>';
     window.__ranking3dUpdate?.([]);
     return;
   }
@@ -1769,9 +1774,81 @@ function filterPlayers() {
       <td>${escapeHtml(p.zone)}</td>
       <td>${p.matches || 0}</td>
       <td><b>${(p.points || 0).toLocaleString()}</b></td>
+      <td class="ranking-edit-col"><button class="btn btn-sm btn-secondary" type="button" onclick="openAdminPlayerEditor('${escapeHtml(p.id)}')" aria-label="Editar ${escapeHtml(p.name)}">✎</button></td>
     </tr>`;
   }).join("");
   window.__ranking3dUpdate?.(filtered);
+}
+
+// ============ ADMIN: EDICIÓN DE JUGADORES DESDE LA PÁGINA PÚBLICA ============
+
+async function openAdminPlayerEditor(playerId) {
+  if (!isAdminUser()) return;
+  const form = document.getElementById("adminPlayerEditForm");
+  if (!form) return;
+  let player = rankingData.find(item => item.id === playerId);
+  if (!player) {
+    try {
+      player = await api(`/api/players/${encodeURIComponent(playerId)}`);
+    } catch {
+      showToast("No se pudo cargar el jugador.");
+      return;
+    }
+  }
+  if (!player) return;
+  const set = (name, value) => {
+    const input = form.elements.namedItem(name);
+    if (input) input.value = value ?? "";
+  };
+  set("playerId", player.id);
+  set("name", player.name);
+  set("level", player.level);
+  set("category", player.category || "singles");
+  set("gender", player.gender || "hombres");
+  set("zone", player.zone);
+  set("country", player.country);
+  set("matches", Number(player.matches) || 0);
+  set("manualPoints", Number.isFinite(player.manualPoints) ? player.manualPoints : (Number(player.points) || 0));
+  set("bio", player.bio);
+  const notice = document.getElementById("adminPlayerEditNotice");
+  if (notice) notice.textContent = "";
+  const list = document.getElementById("adminCountryList");
+  if (list && !list.options.length) {
+    list.innerHTML = COUNTRIES.map(country =>
+      `<option value="${escapeHtml(country.name)}">${countryFlag(country.name)} ${escapeHtml(country.name)}</option>`
+    ).join("");
+  }
+  openModal("adminPlayerEditModal");
+}
+
+async function saveAdminPlayerEditor(event) {
+  event.preventDefault();
+  if (!isAdminUser()) return;
+  const form = event.target;
+  const playerId = form.elements.namedItem("playerId")?.value;
+  if (!playerId) return;
+  const value = name => form.elements.namedItem(name)?.value ?? "";
+  const body = {
+    name: value("name").trim(),
+    level: value("level"),
+    category: value("category"),
+    gender: value("gender"),
+    zone: value("zone"),
+    country: value("country").trim(),
+    bio: value("bio").trim(),
+    matches: Number(value("matches")) || 0,
+    manualPoints: Number(value("manualPoints")) || 0
+  };
+  const notice = document.getElementById("adminPlayerEditNotice");
+  try {
+    await api(`/api/players/${encodeURIComponent(playerId)}`, { method: "PATCH", body: JSON.stringify(body) });
+    closeModal("adminPlayerEditModal");
+    await loadRanking();
+    if (window.MatchManager?.refresh) await window.MatchManager.refresh();
+    showToast("Jugador actualizado.");
+  } catch (error) {
+    if (notice) notice.textContent = error.message;
+  }
 }
 
 // ============ CREATE / EDIT PLAYER PROFILE ============
@@ -3183,19 +3260,19 @@ function renderProfilePlayerTab() {
       ${player.bio ? `<p class="match-player-bio">${escapeHtml(player.bio)}</p>` : ""}
       ${courts ? `<p class="match-player-courts">${escapeHtml(courts)}</p>` : ""}
     </div>
-    <div class="profile-form-actions full">
-      <button class="btn btn-secondary" type="button" onclick="closeModal('profileEditModal'); openPlayerModal('${escapeHtml(player.id)}')">Editar datos</button>
-      <button class="btn btn-primary" type="button" onclick="openChallengeStyleFromAccount()">Editar estilo</button>
-    </div>`;
+    ${isAdminUser() ? `<div class="profile-form-actions full">
+      <button class="btn btn-secondary" type="button" onclick="closeModal('profileEditModal'); openAdminPlayerEditor('${escapeHtml(player.id)}')">Editar datos</button>
+      <button class="btn btn-primary" type="button" onclick="openChallengeStyleFromAccount('${escapeHtml(player.id)}')">Editar estilo</button>
+    </div>` : ""}`;
 }
 
-async function openChallengeStyleFromAccount() {
+async function openChallengeStyleFromAccount(playerId) {
   closeModal("profileEditModal");
   try {
     if (window.MatchManager?.refresh) await window.MatchManager.refresh();
   } catch { /* el gestor ya puede tener los datos cargados */ }
   if (window.MatchManager?.openStyleForm) {
-    window.MatchManager.openStyleForm({ returnToAccountProfile: true });
+    window.MatchManager.openStyleForm({ returnToAccountProfile: true, playerId });
   } else {
     showToast("No se pudo abrir el editor de estilo.");
   }
@@ -3717,6 +3794,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("searchPlayer")?.addEventListener("input", filterPlayers);
   document.getElementById("adminUserForm")?.addEventListener("submit", saveAdminUser);
   document.getElementById("profileEditForm")?.addEventListener("submit", saveProfileEdit);
+  document.getElementById("adminPlayerEditForm")?.addEventListener("submit", saveAdminPlayerEditor);
   document.getElementById("profileResultForm")?.addEventListener("submit", async function(event) {
     event.preventDefault();
     const form = event.target;

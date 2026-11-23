@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <title>League Tennis Aventura | Liga de tenis en Miami</title>
 <link rel="icon" type="image/png" href="/league-tennis-favicon.png">
-<link rel="stylesheet" href="styles.css?v=46">
+<link rel="stylesheet" href="styles.css?v=47">
 <link rel="stylesheet" href="tournament.css?v=13">
-<script src="i18n.js?v=34" defer></script>
+<script src="i18n.js?v=35" defer></script>
 <script src="score-editor.js?v=2" defer></script>
 <script src="tournament.js?v=38" defer></script>
-<script src="main.js?v=55" defer></script>
-<script src="matches.js?v=16" defer></script>
+<script src="main.js?v=56" defer></script>
+<script src="matches.js?v=17" defer></script>
 <script src="bracket-engine.js?v=5" defer></script>
 </head>
 <body>
@@ -170,7 +170,7 @@
     <div id="ranking3d" class="ranking3d" aria-label="Ranking 3D interactivo" hidden></div>
     <div class="table-wrap" id="rankingTableWrap">
       <table>
-        <thead><tr><th>Pos.</th><th>Jugador</th><th>Nivel</th><th>Categoría</th><th>Modalidad</th><th>Zona</th><th>Partidos</th><th>Puntos</th></tr></thead>
+        <thead><tr><th>Pos.</th><th>Jugador</th><th>Nivel</th><th>Categoría</th><th>Modalidad</th><th>Zona</th><th>Partidos</th><th>Puntos</th><th class="ranking-edit-col">Editar</th></tr></thead>
         <tbody id="rankingBody"></tbody>
       </table>
     </div>
@@ -741,6 +741,34 @@
     <p class="muted">Edita tu información y el estilo de tu tarjeta. La vista previa se actualiza mientras escribes.</p>
     <form id="playerStyleForm" class="profile-form admin-form style-form"></form>
     <datalist id="styleCountryList"></datalist>
+  </div>
+</div>
+
+<!-- ADMIN: EDICIÓN DE JUGADOR DESDE LA PÁGINA PÚBLICA -->
+<div class="modal" id="adminPlayerEditModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Editar jugador</h2><button class="close" onclick="closeModal('adminPlayerEditModal')">×</button></div>
+    <p class="muted">Solo administradores. Los cambios se reflejan en el ranking y en Desafíos.</p>
+    <form id="adminPlayerEditForm" class="profile-form admin-form">
+      <input type="hidden" name="playerId">
+      <label>Nombre<input name="name" maxlength="100" required></label>
+      <label>Nivel<select name="level"><option value="">—</option><option>2.5</option><option>3.0</option><option>3.5</option><option>4.0</option><option>4.5</option><option>5.0</option></select></label>
+      <label>Categoría<select name="category"><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label>
+      <label>Modalidad<select name="gender"><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label>
+      <label class="full">Zona<select name="zone"><option value="">—</option><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label>
+      <label>País / Bandera<input name="country" list="adminCountryList" placeholder="Busca un país" autocomplete="off"></label>
+      <datalist id="adminCountryList"></datalist>
+      <label>Partidos<input name="matches" type="number" min="0" max="100000"></label>
+      <label>Puntos (base)<input name="manualPoints" type="number" min="0" max="1000000"></label>
+      <label class="full">Biografía<textarea name="bio" maxlength="300" rows="2"></textarea></label>
+      <div class="profile-form-actions full">
+        <span class="saved-indicator" id="adminPlayerEditNotice"></span>
+        <span style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('adminPlayerEditModal')">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        </span>
+      </div>
+    </form>
   </div>
 </div>
 

@@ -948,6 +948,9 @@ html[dir="rtl"] .admin-record-head { direction: rtl; }
 .league-group td b { color:var(--navy); }
 
 /* Public ranking scope filter (overall / by tournament) */
+.ranking-edit-col { display: none; }
+.is-admin-user .ranking-edit-col { display: table-cell; }
+.ranking-edit-col .btn { padding: 4px 9px; }
 .ranking-scope { padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:#fff; font-weight:700; color:var(--navy); font-size:12px; box-shadow:var(--shadow); cursor:pointer; }
 /* Tournament Advantage theme */
 .admin-tournament-grid { grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; }

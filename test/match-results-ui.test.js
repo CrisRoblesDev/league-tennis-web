@@ -44,7 +44,7 @@ function setup({ players = [], matches = [], results = [], profile = null } = {}
   playersTab.dataset.matchTab = "players";
   const calls = [];
 
-  globalThis.currentUser = { id: "u1" };
+  globalThis.currentUser = { id: "u1", role: "admin" };
   globalThis.setInterval = () => 0;
   globalThis.clearInterval = () => {};
   globalThis.window = {
@@ -468,6 +468,19 @@ test("los diseños se muestran en las opciones y en la vista previa", async () =
   const css = fs.readFileSync(path.join(process.cwd(), "public/styles.css"), "utf8");
   assert.match(css, /\.style-texture-grid \{ display: flex;[^\n]*overflow-x: auto/);
   assert.match(css, /\.style-texture-swatch\.profile-texture--dots/);
+});
+
+test("sin ser administrador no aparecen controles de edición en el perfil", async () => {
+  const own = { id: "p1", userId: "u1", name: "Yo" };
+  const { get } = setup({ players: [own], profile: own });
+  globalThis.currentUser = { id: "u1" };
+  await flush();
+
+  window.MatchManager.openMyProfile();
+  await flush();
+  const detail = get("matchDetailView").innerHTML;
+  assert.doesNotMatch(detail, /data-match-action="editStyle"/);
+  assert.doesNotMatch(detail, /data-match-action="editPlayer"/);
 });
 
 test("el encabezado del perfil usa el color de la tarjeta como fondo", () => {

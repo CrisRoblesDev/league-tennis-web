@@ -13,8 +13,8 @@ test("Mi perfil incluye el perfil de jugador de Desafíos", () => {
   assert.match(modal, /id="profilePlayerCard"/);
   assert.match(main, /if \(tabName === "jugador"\) renderProfilePlayerTab\(\)/);
   assert.match(main, /function renderProfilePlayerTab\(/);
-  assert.match(main, /openChallengeStyleFromAccount\(\)/);
-  assert.match(main, /openPlayerModal\('\$\{escapeHtml\(player\.id\)\}'\)/);
+  assert.match(main, /openChallengeStyleFromAccount\('\$\{escapeHtml\(player\.id\)\}'\)/);
+  assert.match(main, /openAdminPlayerEditor\('\$\{escapeHtml\(player\.id\)\}'\)/);
 });
 
 test("el perfil de jugador preview usa la bandera y el estilo compartidos", () => {
@@ -32,7 +32,7 @@ test("el perfil de jugador preview usa la bandera y el estilo compartidos", () =
 test("el estilo abierto desde Mi perfil vuelve al perfil de jugador al guardar", () => {
   const account = main.slice(main.indexOf("async function openChallengeStyleFromAccount("), main.indexOf("function toggleAccountMenu("));
   assert.match(account, /MatchManager\.refresh\(\)/);
-  assert.match(account, /openStyleForm\(\{ returnToAccountProfile: true \}\)/);
+  assert.match(account, /openStyleForm\(\{ returnToAccountProfile: true, playerId \}\)/);
 
   assert.match(matches, /form\.dataset\.returnAccount = options\.returnToAccountProfile \? "1" : ""/);
   assert.match(matches, /window\.openProfileEditModal\?\.\(\)/);
