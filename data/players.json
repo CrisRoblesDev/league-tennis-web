@@ -512,5 +512,20 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-23T02:23:05.124Z"
+  },
+  {
+    "id": "player-c531cafd-178c-4038-9ec8-0bc35457da95",
+    "userId": "user-3a82f3b1-6028-413a-aa09-0f43c35a4987",
+    "name": "Marc Zimmerman",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T02:31:07.284Z"
   }
 ]
