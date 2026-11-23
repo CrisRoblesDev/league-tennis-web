@@ -549,5 +549,18 @@
     "role": "member",
     "created": "2026-11-23T19:53:58.074Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-1c0e1d8c-14fa-49b1-9294-44144331fbfb",
+    "name": "Julian Santana",
+    "email": "juliancasafi@hotmail.com",
+    "password": "pbkdf2$100000$qAt32uTMTnengXyYpC8MdQ$3Pt2Kwr7dsBmI124BvyWmNFy6biwVm-QwSuDQUcCno8",
+    "phone": "3059040753",
+    "level": "4.5",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Colombia",
+    "role": "user",
+    "created": "2026-11-23T23:59:55.673Z",
+    "membershipActive": false
   }
 ]
