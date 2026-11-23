@@ -598,7 +598,10 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-23T18:17:22.626Z"
+    "created": "2026-11-23T18:17:22.626Z",
+    "country": "Estados Unidos",
+    "bio": null,
+    "manualPoints": 0
   },
   {
     "id": "player-87a7d4b9-14bb-4b63-927f-41dc12b9537d",
