@@ -510,5 +510,18 @@
     "role": "member",
     "created": "2026-11-23T00:08:48.776Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-50599a64-50de-488e-9552-4d293f011376",
+    "name": "Korin Castro",
+    "email": "korinjcg@gmail.com",
+    "password": "pbkdf2$100000$-9SK9xNVbOhqptXciPzvhw$QxXM33tTjw33LWYmRdoY2rbGa-HUDdPEeJjSVeP-Ma0",
+    "phone": "+1 (786) 443-0040",
+    "level": "2.5",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Estados Unidos",
+    "role": "user",
+    "created": "2026-11-23T02:21:50.215Z",
+    "membershipActive": false
   }
 ]
