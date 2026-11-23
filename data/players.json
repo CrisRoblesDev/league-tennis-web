@@ -381,7 +381,9 @@
     "manualPoints": 0,
     "category": "singles",
     "gender": "hombres",
-    "created": "2026-11-16T18:07:25.247Z"
+    "created": "2026-11-16T18:07:25.247Z",
+    "country": "Israel",
+    "bio": null
   },
   {
     "id": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
