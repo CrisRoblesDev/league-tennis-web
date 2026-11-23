@@ -17,6 +17,12 @@ const BRONZE = 0xc98a5c;
 const PODIUM_COLORS = [GOLD, SILVER, BRONZE];
 const PODIUM_CSS = ["#f5c542", "#dbe4ec", "#c98a5c"];
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
+}
+
 function flagFor(name) {
   const shared = window.LeagueCountryUtils?.flag;
   if (typeof shared === "function") return shared(name) || "";
@@ -47,89 +53,53 @@ function textureFromCanvas(THREE, canvas) {
 
 function makePlayerCard(THREE, player, rank, accent) {
   const canvas = document.createElement("canvas");
-  canvas.width = 760;
-  canvas.height = 250;
+  canvas.width = 620;
+  canvas.height = 148;
   const context = canvas.getContext("2d");
   const flag = flagFor(player.country);
 
-  context.shadowColor = "rgba(0,0,0,.55)";
-  context.shadowBlur = 26;
-  context.shadowOffsetY = 10;
-  roundedRect(context, 12, 12, 736, 226, 34);
-  context.fillStyle = "rgba(7,18,32,0.96)";
+  context.shadowColor = "rgba(0,0,0,.5)";
+  context.shadowBlur = 22;
+  context.shadowOffsetY = 8;
+  roundedRect(context, 10, 10, 600, 128, 30);
+  context.fillStyle = "rgba(7,18,32,.94)";
   context.fill();
   context.shadowColor = "transparent";
-  const gradient = context.createLinearGradient(12, 0, 748, 0);
-  gradient.addColorStop(0, accent);
-  gradient.addColorStop(0.35, "rgba(255,255,255,.18)");
-  gradient.addColorStop(1, accent);
-  context.strokeStyle = gradient;
-  context.lineWidth = 9;
+  context.strokeStyle = accent;
+  context.lineWidth = 5;
   context.stroke();
 
-  roundedRect(context, 30, 36, 112, 112, 26);
+  context.beginPath();
+  context.arc(60, 74, 34, 0, Math.PI * 2);
   context.fillStyle = accent;
   context.fill();
   context.fillStyle = "#081523";
-  context.font = "900 66px Arial";
+  context.font = "900 40px Arial";
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillText(String(rank), 86, 94);
+  context.fillText(String(rank), 60, 77);
 
-  let nameX = 166;
+  let nameX = 112;
   if (flag) {
-    context.font = "58px Arial";
+    context.font = "46px Arial";
     context.textAlign = "left";
-    context.fillText(flag, nameX, 84);
-    nameX += 74;
+    context.fillText(flag, nameX, 76);
+    nameX += 56;
   }
   context.fillStyle = "#ffffff";
-  context.font = "900 46px Arial";
-  context.fillText(String(player.name || "?").slice(0, 17), nameX, 86);
+  context.font = "900 42px Arial";
+  context.fillText(String(player.name || "?").slice(0, 16), nameX, 78);
 
   context.fillStyle = accent;
-  context.font = "900 34px Arial";
-  context.fillText(`${player.points || 0} PTS`, 38, 198);
-  context.fillStyle = "#c7d5df";
-  context.font = "800 30px Arial";
-  context.fillText(`${player.matches || 0} PARTIDOS`, 226, 198);
-  context.fillText(String(player.level || "-"), 560, 198);
+  context.font = "800 22px Arial";
+  context.fillText("VER TARJETA →", nameX, 110);
 
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: textureFromCanvas(THREE, canvas), transparent: true, depthTest: false
   }));
-  sprite.scale.set(3.7, 1.22, 1);
+  sprite.scale.set(3.15, 0.75, 1);
   sprite.renderOrder = 8;
-  return sprite;
-}
-
-function makeRankMedal(THREE, rank, accent) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
-  const context = canvas.getContext("2d");
-  const glow = context.createRadialGradient(128, 128, 30, 128, 128, 124);
-  glow.addColorStop(0, "rgba(255,255,255,.28)");
-  glow.addColorStop(1, "rgba(0,0,0,0)");
-  context.fillStyle = glow;
-  context.fillRect(0, 0, 256, 256);
-  context.beginPath();
-  context.arc(128, 128, 88, 0, Math.PI * 2);
-  context.fillStyle = "rgba(8,21,35,.95)";
-  context.fill();
-  context.lineWidth = 14;
-  context.strokeStyle = accent;
-  context.stroke();
-  context.fillStyle = accent;
-  context.font = "900 116px Arial";
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText(String(rank), 128, 136);
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: textureFromCanvas(THREE, canvas), transparent: true, depthTest: false
-  }));
-  sprite.scale.set(1.15, 1.15, 1);
-  sprite.renderOrder = 9;
+  sprite.userData.player = player;
   return sprite;
 }
 
@@ -618,6 +588,7 @@ function buildScene(container, players, gender = "hombres") {
 
   const maxPoints = Math.max(...top.map(player => player.points || 0), 1);
   const podiums = [];
+  const clickables = [];
   const flags = [];
   const layout = [
     { x: 0, z: 0.4, height: 3.1, width: 2.6, depth: 2.3 },
@@ -634,27 +605,30 @@ function buildScene(container, players, gender = "hombres") {
       depth: 1.6
     };
     const isPodium = index < 3;
-    const color = isPodium ? PODIUM_COLORS[index] : 0x1d3d5c;
-    const material = new THREE.MeshPhysicalMaterial({
-      color,
-      roughness: isPodium ? 0.16 : 0.55,
-      metalness: isPodium ? 0.9 : 0.25,
-      clearcoat: isPodium ? 1 : 0.2,
-      clearcoatRoughness: 0.12
+    const accentColor = isPodium ? PODIUM_COLORS[index] : 0x3f6f56;
+    const bodyMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x10263c, roughness: 0.32, metalness: 0.6,
+      clearcoat: 0.85, clearcoatRoughness: 0.2
     });
-    const pedestal = new THREE.Mesh(pedestalGeometry(THREE, place.width, place.depth, place.height), material);
+    const pedestal = new THREE.Mesh(pedestalGeometry(THREE, place.width, place.depth, place.height), bodyMaterial);
     pedestal.position.set(place.x, 0.02, place.z);
     pedestal.userData.player = player;
     podiumGroup.add(pedestal);
     podiums.push(pedestal);
+    clickables.push(pedestal);
+
+    const cap = new THREE.Mesh(
+      pedestalGeometry(THREE, place.width + 0.1, place.depth + 0.1, 0.18),
+      new THREE.MeshPhysicalMaterial({ color: accentColor, roughness: 0.12, metalness: 0.95, clearcoat: 1 })
+    );
+    cap.position.set(place.x, place.height + 0.02, place.z);
+    podiumGroup.add(cap);
 
     const accent = isPodium ? PODIUM_CSS[index] : "#b7d96b";
     const card = makePlayerCard(THREE, player, index + 1, accent);
-    card.position.set(place.x, place.height + 1.35, place.z);
+    card.position.set(place.x, place.height + 1.15, place.z);
     podiumGroup.add(card);
-    const medal = makeRankMedal(THREE, index + 1, accent);
-    medal.position.set(place.x, Math.min(place.height - 0.3, 1.35), place.z + place.depth / 2 + 0.2);
-    podiumGroup.add(medal);
+    clickables.push(card);
     const flag = makeFlag(THREE, player.country);
     flag.position.set(place.x + place.width / 2 - 0.35, place.height + 0.05, place.z - 0.2);
     podiumGroup.add(flag);
@@ -685,7 +659,46 @@ function buildScene(container, players, gender = "hombres") {
 
   const info = document.createElement("div");
   info.className = "ranking3d-info";
+  info.textContent = "Toca un nombre o un podio para ver la tarjeta del jugador";
   container.appendChild(info);
+
+  const playerCard = document.createElement("div");
+  playerCard.className = "ranking3d-player-card";
+  playerCard.hidden = true;
+  container.appendChild(playerCard);
+
+  function showPlayerCard(player, rank) {
+    const flag = flagFor(player.country);
+    const style = [
+      `--profile-card-color:${escapeHtml(player.cardColor || "#eef4ef")}`,
+      `--profile-avatar-border:${escapeHtml(player.avatarBorder || "#ffffff")}`,
+      `--profile-name-color:${escapeHtml(player.nameColor || "#10243a")}`
+    ].join(";");
+    const courts = Array.isArray(player.courts) ? player.courts.join(" · ") : "";
+    const category = player.category === "dobles" ? "Dobles"
+      : player.category === "dobles_mixtos" ? "Dobles mixtos" : "Individual";
+    playerCard.style.cssText = style;
+    playerCard.innerHTML = `
+      <button class="ranking3d-card-close" type="button" aria-label="Cerrar">×</button>
+      <div class="ranking3d-card-head">
+        <span class="match-avatar">${escapeHtml(String(player.name || "?").charAt(0).toUpperCase())}</span>
+        <div><strong>${escapeHtml(player.name)}</strong><small>#${rank} · ${escapeHtml(category)} · ${gender === "mujeres" ? "Mujeres" : "Hombres"}</small></div>
+      </div>
+      <p class="ranking3d-card-country">${flag} ${escapeHtml(player.country || "Sin país")}</p>
+      ${player.tagline ? `<p class="match-player-tagline">“${escapeHtml(player.tagline)}”</p>` : ""}
+      <div class="ranking3d-card-stats">
+        <span><b>${player.points || 0}</b>Puntos</span>
+        <span><b>${player.matches || 0}</b>Partidos</span>
+        <span><b>${escapeHtml(player.level || "-")}</b>Nivel</span>
+      </div>
+      <p class="ranking3d-card-meta">${escapeHtml(player.zone || "-")}</p>
+      ${player.bio ? `<p class="match-player-bio">${escapeHtml(player.bio)}</p>` : ""}
+      ${courts ? `<p class="match-player-courts">${escapeHtml(courts)}</p>` : ""}`;
+    playerCard.hidden = false;
+    playerCard.querySelector(".ranking3d-card-close")?.addEventListener("click", () => {
+      playerCard.hidden = true;
+    });
+  }
 
   const controls = document.createElement("div");
   controls.className = "ranking3d-controls";
@@ -721,15 +734,11 @@ function buildScene(container, players, gender = "hombres") {
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(podiums)[0];
+    const hit = raycaster.intersectObjects(clickables, false)[0];
     podiums.forEach(podium => { podium.material.emissive = new THREE.Color(0x000000); });
-    if (hit) {
-      hit.object.material.emissive = new THREE.Color(0x2f4d0d);
-      const player = hit.object.userData.player;
-      const flag = flagFor(player.country);
-      info.textContent = `${flag ? `${flag} ` : ""}${player.name} · ${player.level || "-"} · ${player.points || 0} pts · ${player.matches || 0} partidos`;
-    } else {
-      info.textContent = "";
+    if (hit?.object?.userData?.player) {
+      if (hit.object.material?.emissive) hit.object.material.emissive = new THREE.Color(0x2f4d0d);
+      showPlayerCard(hit.object.userData.player, top.indexOf(hit.object.userData.player) + 1);
     }
   }
 

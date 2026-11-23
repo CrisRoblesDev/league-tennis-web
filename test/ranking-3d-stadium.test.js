@@ -41,7 +41,10 @@ test("el escenario es un estadio de tenis con personas e iluminación", () => {
 test("las tarjetas, banderas y marcador muestran los datos del jugador", () => {
   assert.match(source, /function flagFor\(name\)/);
   assert.match(source, /window\.LeagueCountryUtils\?\.flag/);
-  assert.match(source, /context\.fillText\(flag, nameX, 84\)/);
+  assert.match(source, /context\.fillText\(flag, nameX, 76\)/);
+  assert.match(source, /VER TARJETA →/);
+  assert.match(source, /function showPlayerCard\(player, rank\)/);
+  assert.match(source, /ranking3d-player-card/);
   assert.match(source, /function makeFlag\(THREE, country\)/);
   assert.match(source, /genderLabel\.toUpperCase\(\)/);
   assert.match(source, /top\.slice\(0, 3\)\.forEach/);
@@ -50,7 +53,7 @@ test("las tarjetas, banderas y marcador muestran los datos del jugador", () => {
 test("la vista 3D se actualiza con la modalidad y permite hacer zoom", () => {
   assert.match(source, /export async function initRanking3d\(container, players, gender = "hombres"\)/);
   assert.match(source, /export function updateRanking3d\(players, gender = "hombres"\)/);
-  assert.match(main, /import\("\.\/ranking3d\.js\?v=3"\)/);
+  assert.match(main, /import\("\.\/ranking3d\.js\?v=4"\)/);
   assert.match(main, /module\.updateRanking3d\(players, gender\)/);
   assert.match(main, /initRanking3d\(container, players, rankingGender\)/);
   assert.match(main, /__ranking3dUpdate\?\.\(filtered, rankingGender\)/);
