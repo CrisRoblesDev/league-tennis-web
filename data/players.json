@@ -593,5 +593,17 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-23T18:17:22.626Z"
+  },
+  {
+    "id": "player-87a7d4b9-14bb-4b63-927f-41dc12b9537d",
+    "userId": "user-11549a34-ef61-47de-ba87-bb63924deeb1",
+    "name": "Diego weisvein",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:17:47.261Z"
   }
 ]
