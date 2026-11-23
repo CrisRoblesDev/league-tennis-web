@@ -497,5 +497,20 @@
     "courts": [
       "Founder park"
     ]
+  },
+  {
+    "id": "player-833cbd32-7f29-4efc-aca4-23627d556dc1",
+    "userId": "user-50599a64-50de-488e-9552-4d293f011376",
+    "name": "Korin Castro",
+    "level": "2.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T02:23:05.124Z"
   }
 ]
