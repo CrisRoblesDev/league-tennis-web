@@ -31,12 +31,56 @@ const COUNTRIES = [
   { name: "Otro", flag: "🏳️" }
 ];
 
+const COUNTRY_ALIASES = {
+  "usa": "Estados Unidos", "eeuu": "Estados Unidos", "united states": "Estados Unidos",
+  "uk": "Reino Unido", "united kingdom": "Reino Unido", "gb": "Reino Unido",
+  "russia": "Rusia", "украина": "Ucrania", "ukraine": "Ucrania",
+  "spain": "España", "italy": "Italia", "france": "Francia", "germany": "Alemania",
+  "brazil": "Brasil", "canada": "Canadá", "mexico": "México", "peru": "Perú"
+};
+
+function normalizeCountryName(name) {
+  return String(name || "").trim().toLocaleLowerCase("es")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function findCountry(name) {
+  const key = normalizeCountryName(name);
+  if (!key) return null;
+  const alias = COUNTRY_ALIASES[key];
+  const target = alias ? normalizeCountryName(alias) : key;
+  return COUNTRIES.find(item => normalizeCountryName(item.name) === target) || null;
+}
+
+// Única fuente de banderas para ranking, perfil de jugador y editor de estilo.
 function countryFlag(name) {
-  const country = COUNTRIES.find(item => item.name === name);
-  return country ? country.flag : "";
+  return findCountry(name)?.flag || "";
+}
+
+function countryLabel(name) {
+  return findCountry(name)?.name || String(name || "").trim() || "";
+}
+
+function countryOptions(selected) {
+  const current = normalizeCountryName(selected);
+  return `<option value="">Selecciona un país</option>` + COUNTRIES.map(country =>
+    `<option value="${escapeHtml(country.name)}"${normalizeCountryName(country.name) === current ? " selected" : ""}>${country.flag} ${escapeHtml(country.name)}</option>`
+  ).join("");
+}
+
+function countryFlagOption(country) {
+  return `${countryFlag(country.name)} ${escapeHtml(country.name)}`;
 }
 
 window.LeagueCountries = COUNTRIES;
+window.LeagueCountryUtils = {
+  normalize: normalizeCountryName,
+  find: findCountry,
+  flag: countryFlag,
+  label: countryLabel,
+  options: countryOptions
+};
+window.countryFlag = countryFlag;
 
 let currentUser = null;
 let pendingProfilePhotoFile = null;
@@ -82,6 +126,9 @@ async function checkAuth() {
   } finally {
     updateAuthUI();
     promptPhoneIfNeeded();
+    // La descarga pública depende de la membresía, así que se vuelve a montar
+    // el cuadro cuando ya sabemos quién está autenticado.
+    if (!isAdminPage && !isStorePage) mountPublicTournament();
   }
 }
 
@@ -1814,13 +1861,13 @@ function renderCountryFlagGrid() {
       onmouseover="this.style.borderColor='var(--accent)'"
       onmouseout="this.style.borderColor=this.dataset.selected==='true' ? 'var(--accent)' : 'var(--line)'"
       onclick="selectCountryFlag('${escapeHtml(c.name)}', this)">
-      <span style="font-size:28px; line-height:1;">${c.flag}</span>
+      <span style="font-size:28px; line-height:1;">${countryFlag(c.name)}</span>
       <span style="font-size:11px; font-weight:600; text-align:center; color:var(--ink);">${escapeHtml(c.name)}</span>
     </button>`
   ).join("");
 
   // Restore selection if value already set
-  const currentValue = hiddenInput.value;
+  const currentValue = countryLabel(hiddenInput.value);
   if (currentValue) {
     const btn = container.querySelector(`[data-country="${escapeHtml(currentValue)}"]`);
     if (btn) {
@@ -2100,10 +2147,9 @@ async function performAutoSave() {
 async function loadCountries() {
   const select = document.getElementById("playerCountrySelect");
   if (!select) return;
-  const options = COUNTRIES.map(function(c) {
-    return '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.flag) + " " + escapeHtml(c.name) + "</option>";
-  }).join("");
-  select.innerHTML = '<option value="">Selecciona un país</option>' + options;
+  select.innerHTML = COUNTRIES.map(c =>
+    `<option value="${escapeHtml(c.name)}">${countryFlagOption(c)}</option>`
+  ).join("");
 }
 
 async function createPlayer(e) {
@@ -2239,7 +2285,8 @@ function mountPublicTournament() {
   window.TournamentApp.mount(root, {
     mode: "public",
     currentUserId: currentUser?.id || null,
-    showRankings: false
+    showRankings: false,
+    canExport: isStoreMember()
   });
 }
 
@@ -3004,11 +3051,11 @@ function openProfileEditModal() {
   form.elements.namedItem("email").value = currentUser.email || "";
   form.elements.namedItem("phone").value = currentUser.phone || "";
   const countrySelect = document.getElementById("profileCountrySelect");
+  const nationality = countryLabel(currentUser.nationality);
   if (countrySelect && countrySelect.options.length <= 1) {
-    countrySelect.innerHTML = '<option value="">Selecciona un país</option>' +
-      COUNTRIES.map(function(c) { return '<option value="' + escapeHtml(c.name) + '">' + c.flag + ' ' + escapeHtml(c.name) + '</option>'; }).join("");
+    countrySelect.innerHTML = countryOptions(nationality);
   }
-  form.elements.namedItem("country").value = currentUser.nationality || "";
+  form.elements.namedItem("country").value = nationality;
   form.elements.namedItem("password").value = "";
   pendingProfilePhotoFile = null;
   const photoInput = document.getElementById("profilePhotoFileInput");
@@ -3090,10 +3137,68 @@ function showProfileTab(tabName, btn) {
     b.classList.toggle("is-active", btn ? b === btn : b.dataset.tab === tabName);
   });
 
-  if (tabName === "partidos") loadProfileMatches();
+  if (tabName === "jugador") renderProfilePlayerTab();
+  else if (tabName === "partidos") loadProfileMatches();
   else if (tabName === "historial") loadProfileHistory();
   else if (tabName === "pendientes") loadProfilePendingResults();
   else if (tabName === "reportar") initProfileResultForm();
+}
+
+function playerTextureClass(player) {
+  return ["gradient", "lines", "dots", "mesh"].includes(player?.cardTexture) && player.cardTexture !== "none"
+    ? `profile-texture--${player.cardTexture}` : "";
+}
+
+function renderProfilePlayerTab() {
+  const container = document.getElementById("profilePlayerCard");
+  if (!container || !currentUser) return;
+  const player = players.find(item => item && item.userId === currentUser.id);
+  if (!player) {
+    container.innerHTML = `<p class="muted">Aún no tienes un perfil de jugador para Desafíos y Encuentra tu partner.</p>
+      <button class="btn btn-primary" type="button" onclick="closeModal('profileEditModal'); openPlayerModal()">Crear perfil de jugador</button>`;
+    return;
+  }
+  const style = [
+    `--profile-card-color:${escapeHtml(player.cardColor || "#eef4ef")}`,
+    `--profile-avatar-border:${escapeHtml(player.avatarBorder || "#ffffff")}`,
+    `--profile-name-color:${escapeHtml(player.nameColor || "#1f2933")}`
+  ].join(";");
+  const flag = countryFlag(player.country);
+  const courts = Array.isArray(player.courts) ? player.courts.join(" · ") : "";
+  const category = CATEGORY_LABELS[player.category || "singles"] || "Individual";
+  const modality = GENDER_LABELS[player.gender || "hombres"] || "Hombres";
+  container.innerHTML = `
+    <div class="profile-player-card-inner ${playerTextureClass(player)}" style="${style}">
+      <div class="match-player-head">
+        ${player.photo
+          ? `<img class="match-avatar" src="${escapeHtml(player.photo)}" alt="">`
+          : `<span class="match-avatar">${escapeHtml(String(player.name || "?").charAt(0).toUpperCase())}</span>`}
+        <div>
+          <h3>${escapeHtml(player.name)}</h3>
+          <p>${escapeHtml(category)} · ${escapeHtml(modality)} · ${escapeHtml(player.level || "-")} · ${escapeHtml(player.zone || "-")}</p>
+          <p class="profile-player-country">${flag} ${escapeHtml(countryLabel(player.country) || "Sin país")}</p>
+        </div>
+      </div>
+      ${player.tagline ? `<p class="match-player-tagline">“${escapeHtml(player.tagline)}”</p>` : ""}
+      ${player.bio ? `<p class="match-player-bio">${escapeHtml(player.bio)}</p>` : ""}
+      ${courts ? `<p class="match-player-courts">${escapeHtml(courts)}</p>` : ""}
+    </div>
+    <div class="profile-form-actions full">
+      <button class="btn btn-secondary" type="button" onclick="closeModal('profileEditModal'); openPlayerModal('${escapeHtml(player.id)}')">Editar datos</button>
+      <button class="btn btn-primary" type="button" onclick="openChallengeStyleFromAccount()">Editar estilo</button>
+    </div>`;
+}
+
+async function openChallengeStyleFromAccount() {
+  closeModal("profileEditModal");
+  try {
+    if (window.MatchManager?.refresh) await window.MatchManager.refresh();
+  } catch { /* el gestor ya puede tener los datos cargados */ }
+  if (window.MatchManager?.openStyleForm) {
+    window.MatchManager.openStyleForm({ returnToAccountProfile: true });
+  } else {
+    showToast("No se pudo abrir el editor de estilo.");
+  }
 }
 
 async function loadProfileMatches() {

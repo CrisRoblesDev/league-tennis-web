@@ -132,7 +132,8 @@ function loadDrawMarkupHarness() {
     "esc",
     "btn",
     "injuryBubble",
-    `${source.slice(start, end)}
+    `const drawOrientation = "horizontal";
+     ${source.slice(start, end)}
      return { drawMarkup };`
   );
 }
@@ -302,9 +303,12 @@ function loadDrawSvgHarness() {
   const end = source.indexOf("\n    async function exportDrawImage()", start);
   assert.notEqual(start, -1, "No se encontró svgClip en public/tournament.js");
   assert.notEqual(end, -1, "No se encontró el final de buildDrawSvg en public/tournament.js");
+  const designsStart = source.indexOf("const DRAW_EXPORT_DESIGNS = {");
+  const designsEnd = source.indexOf("\n  const FORMATS", designsStart);
+  assert.notEqual(designsStart, -1, "No se encontraron los diseños de exportación");
   return new Function(
     "drawZoom", "esc", "date", "FORMATS",
-    `${source.slice(start, end)}\n return { buildDrawSvg };`
+    `${source.slice(designsStart, designsEnd)}\n${source.slice(start, end)}\n return { buildDrawSvg };`
   );
 }
 
@@ -386,4 +390,46 @@ test("admin draw exports a branded PNG-ready SVG with stage cards and connectors
   assert.match(svg, /Beto Ruiz/);
   assert.match(svg, /class="slot-bg winner"/);
   assert.match(svg, /class="draw-connector"/);
+});
+
+test("la imagen del draw ofrece diseños, resolución y formato vertical", () => {
+  const source = read("../public/tournament.js");
+  ["clasico", "claro", "oscuro", "imprimible"].forEach(design => {
+    assert.match(source, new RegExp(`${design}: \\{`));
+  });
+  assert.match(source, /data-role="export-design"/);
+  assert.match(source, /data-role="export-scale"/);
+  assert.match(source, /data-role="export-orientation"/);
+  assert.match(source, /const ratio = Math\.min\(4, Math\.max\(2, scaleOption\)\)/);
+  assert.match(source, /-main-draw-\$\{suffix\}\.png/);
+  assert.match(source, /draw-orientation-vertical/);
+
+  const main = read("../public/main.js");
+  assert.match(main, /canExport: isStoreMember\(\)/);
+  assert.match(main, /if \(!isAdminPage && !isStorePage\) mountPublicTournament\(\)/);
+
+  const css = read("../public/tournament.css");
+  assert.match(css, /\.tournament-app \.round-title \* \{ color: #f7f8f2; \}/);
+  assert.match(css, /\.bracket\.is-vertical \{ flex-direction: column/);
+});
+
+test("el SVG del draw respeta el diseño elegido y el formato vertical", () => {
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
+  const buildDrawSvg = loadDrawSvgHarness()(1, esc, () => "10 Oct 2026", { knockout: { label: "Single elimination" } }).buildDrawSvg;
+  const bracket = {
+    getBoundingClientRect: () => fakeRect(0, 0, 215, 200),
+    scrollWidth: 215, scrollHeight: 200, scrollLeft: 0, scrollTop: 0,
+    querySelectorAll: () => []
+  };
+  const tournament = { name: "Copa", mode: "knockout", date: "2026-10-10", end: "2026-10-12" };
+
+  const dark = buildDrawSvg(bracket, null, tournament, { design: "oscuro" });
+  assert.match(dark, /fill="#0f1c18"/, "el diseño oscuro cambia el fondo de la imagen");
+  assert.match(dark, /\.stage-head\{fill:#1c3b30\}/);
+
+  const vertical = buildDrawSvg(bracket, null, tournament, { design: "claro", orientation: "vertical" });
+  assert.match(vertical, /fill="#ffffff"/);
+  assert.doesNotMatch(vertical, /class="draw-connector"/, "el formato vertical no dibuja conectores");
 });

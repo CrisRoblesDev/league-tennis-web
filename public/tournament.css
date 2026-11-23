@@ -667,3 +667,42 @@
   .tournament-app .round { width: 185px; }
   .tournament-app .match-node:not(.last)::after { width: 34px; }
 }
+
+/* Las etapas deben leerse siempre, también dentro del panel de administración. */
+.tournament-app .round-title,
+.tournament-app .round-title * { color: #f7f8f2; }
+.tournament-app .round-title { flex-wrap: wrap; background: #123c2c; }
+.tournament-app .round-title button,
+.tournament-app .round-title .button,
+.tournament-app .round-title .button.secondary {
+  color: #f7f8f2;
+  background: rgba(255, 255, 255, .12);
+  border-color: rgba(247, 248, 242, .38);
+}
+.tournament-app .round-title > button:first-child {
+  flex: 1 1 140px;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+}
+
+/* Opciones de la imagen descargable (no alteran el draw en pantalla). */
+.tournament-app .draw-export-controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 2px; }
+.tournament-app .draw-export-controls label { display: grid; gap: 4px; color: var(--muted); font-size: 11px; font-weight: 800; }
+.tournament-app .draw-export-controls select {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+/* Vista vertical: las etapas caen una debajo de otra y los partidos se
+   acomodan en filas horizontales, sin tocar el diseño del cuadro. */
+.tournament-app .bracket-scroll.is-vertical { overflow-x: hidden; overflow-y: auto; max-height: min(78dvh, 900px); overscroll-behavior: contain; }
+.tournament-app .bracket.is-vertical { flex-direction: column; min-width: 0; gap: 20px; }
+.tournament-app .bracket.is-vertical .round { width: 100%; }
+.tournament-app .bracket.is-vertical .round-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.tournament-app .bracket.is-vertical .draw-connectors { display: none; }

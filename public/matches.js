@@ -75,6 +75,9 @@
   }
 
   const PROFILE_TEXTURES = ["none", "gradient", "lines", "dots", "mesh"];
+  const TEXTURE_LABELS = {
+    none: "Liso", gradient: "Degradado", lines: "Líneas", dots: "Puntos", mesh: "Malla"
+  };
 
   const STYLE_PALETTES = [
     { name: "Bosque", cardColor: "#d8f3dc", avatarBorder: "#ffffff", nameColor: "#1f2933" },
@@ -90,7 +93,14 @@
   }
 
   function countryFlag(name) {
-    return (window.LeagueCountries || []).find(country => country.name === name)?.flag || "";
+    const shared = window.LeagueCountryUtils?.flag;
+    if (typeof shared === "function") return shared(name);
+    const key = String(name || "").trim().toLocaleLowerCase("es")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    return (window.LeagueCountries || []).find(country =>
+      String(country.name || "").trim().toLocaleLowerCase("es")
+        .normalize("NFD").replace(/[\u0300-\u036f]/g, "") === key
+    )?.flag || "";
   }
 
   function isMine(match) {
@@ -743,12 +753,14 @@
     return openProfile(me.id);
   }
 
-  function openStyleForm() {
+  function openStyleForm(options = {}) {
     if (!user()) return window.openModal("loginModal");
     const player = myPlayer();
     if (!player) return notify(tr("Necesitas un perfil de jugador"));
     const form = document.getElementById("playerStyleForm");
     if (!form) return;
+    form.dataset.returnProfile = options.returnProfileId || "";
+    form.dataset.returnAccount = options.returnToAccountProfile ? "1" : "";
     const courts = Array.isArray(player.courts) ? player.courts.join(", ") : "";
     const texture = PROFILE_TEXTURES.includes(player.cardTexture) ? player.cardTexture : "none";
     form.innerHTML = `
@@ -759,6 +771,7 @@
           <div class="style-preview-identity">
             <b id="stylePreviewName">${esc(player.name || "")}</b>
             <span class="style-preview-country"><b id="stylePreviewFlag" class="style-country-flag" aria-hidden="true">${esc(countryFlag(player.country))}</b><span id="stylePreviewCountry">${esc(player.country || tr("Sin país"))}</span></span>
+            <span id="stylePreviewTexture" class="style-preview-texture">${tr(TEXTURE_LABELS[texture])}</span>
             <span id="stylePreviewTagline" class="match-player-tagline">${player.tagline ? `“${esc(player.tagline)}”` : ""}</span>
           </div>
           <p id="stylePreviewBio" class="match-player-bio"${player.bio ? "" : " hidden"}>${esc(player.bio || "")}</p>
@@ -786,9 +799,12 @@
         </div>
         <h4>${tr("Diseños")}</h4>
         <div class="style-texture-grid">
-          ${[["none", "Liso"], ["gradient", "Degradado"], ["lines", "Líneas"], ["dots", "Puntos"], ["mesh", "Malla"]]
-            .map(([value, label]) => `<label class="style-texture-option"><input type="radio" name="cardTexture" value="${value}"${texture === value ? " checked" : ""}><span>${tr(label)}</span></label>`)
-            .join("")}
+          ${PROFILE_TEXTURES.map(value => `
+            <label class="style-texture-option">
+              <input type="radio" name="cardTexture" value="${value}"${texture === value ? " checked" : ""}>
+              <span class="style-texture-swatch profile-texture--${value}" style="--swatch-color:${esc(player.cardColor || "#d8f3dc")}" aria-hidden="true"></span>
+              <span>${tr(TEXTURE_LABELS[value])}</span>
+            </label>`).join("")}
         </div>
       </section>
       <section class="style-form-section" data-style-panel="info" hidden>
@@ -837,6 +853,8 @@
     const tagline = document.getElementById("stylePreviewTagline");
     const taglineText = values.tagline.trim();
     if (tagline) tagline.textContent = taglineText ? `“${taglineText}”` : "";
+    const textureLabel = document.getElementById("stylePreviewTexture");
+    if (textureLabel) textureLabel.textContent = tr(TEXTURE_LABELS[values.cardTexture] || "Liso");
     const country = document.getElementById("stylePreviewCountry");
     if (country) country.textContent = values.country.trim() || tr("Sin país");
     const flag = document.getElementById("stylePreviewFlag");
@@ -900,8 +918,14 @@
       });
       const index = state.players.findIndex(item => item.id === playerId);
       if (index >= 0) state.players[index] = { ...state.players[index], ...updated };
+      const returnProfileId = form.dataset.returnProfile;
+      const returnAccount = form.dataset.returnAccount === "1";
       window.closeModal("playerStyleModal");
-      if (state.profileId === playerId) openProfile(playerId);
+      if (returnProfileId) openProfile(returnProfileId);
+      else if (returnAccount) {
+        window.openProfileEditModal?.();
+        window.showProfileTab?.("jugador");
+      }
       notify("Estilo guardado.");
     } catch (error) {
       notify(error.message);
@@ -1017,7 +1041,11 @@
     }
     if (action === "challenge") return openCreate(id);
     if (action === "profile") return openProfile(id);
-    if (action === "editStyle") return openStyleForm();
+    if (action === "editStyle") {
+      const returnProfileId = state.profileId;
+      closeDetail();
+      return openStyleForm({ returnProfileId });
+    }
     if (action === "follow" || action === "unfollow") {
       const target = id;
       const following = action === "follow";

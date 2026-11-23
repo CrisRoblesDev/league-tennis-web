@@ -1987,6 +1987,16 @@ html, body { overflow-x: hidden; }
 .profile-head-info b { display: block; font-size: 16px; overflow-wrap: anywhere; }
 .profile-head-info span { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .profile-head-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.profile-player-card-inner { display: grid; gap: 8px; padding: 16px; border: 1px solid rgba(16,36,58,.12); border-radius: 16px; background-color: var(--profile-card-color, #eef4ef); background-image: linear-gradient(158deg, rgba(255,255,255,.82), rgba(255,255,255,.35)); color: var(--navy); overflow-wrap: anywhere; }
+.profile-player-card-inner .match-player-head h3 { margin: 0 0 4px; color: var(--profile-name-color, var(--navy)); font-size: 17px; }
+.profile-player-card-inner .match-player-head p { margin: 0; font-size: 12px; color: #43565f; }
+.profile-player-card-inner .match-avatar { border: 3px solid var(--profile-avatar-border, rgba(255,255,255,.9)); }
+.profile-player-card-inner .match-player-tagline { color: var(--profile-name-color, var(--navy)); }
+.profile-player-country { font-size: 12px; font-weight: 800; }
+.profile-player-card-inner.profile-texture--gradient { background-image: linear-gradient(135deg, rgba(255,255,255,.86), rgba(16,36,58,.08)); }
+.profile-player-card-inner.profile-texture--lines { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.75) 0 2px, rgba(16,36,58,.05) 2px 4px, transparent 4px 14px); }
+.profile-player-card-inner.profile-texture--dots { background-image: radial-gradient(circle, rgba(16,36,58,.12) 1px, transparent 1.5px); background-size: 14px 14px; }
+.profile-player-card-inner.profile-texture--mesh { background-image: linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px); background-size: 18px 18px; }
 .profile-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
 .profile-tabs .tab-btn { flex: 0 0 auto; border: 1px solid var(--line); background: #fff; color: var(--navy); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap; }
 .profile-tabs .tab-btn.is-active { background: var(--navy); border-color: var(--navy); color: #fff; }
@@ -2598,18 +2608,26 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 .style-form-help { display: block; margin: -2px 0 2px; color: var(--muted); font-size: 11px; line-height: 1.4; }
 .style-country-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .style-country-row input { flex: 1 1 auto; min-width: 0; }
-.style-palette-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.style-palette { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.style-palette-grid { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 6px; }
+.style-palette { display: flex; flex: 0 0 auto; align-items: center; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; scroll-snap-align: start; }
 .style-palette:hover, .style-palette:focus-visible { border-color: var(--green); background: #f2f7e9; }
 .style-palette-swatch { flex: 0 0 18px; height: 18px; border-radius: 50%; border: 2px solid; box-shadow: 0 0 0 1px rgba(16,36,58,.12); }
 .style-color-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.style-texture-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.style-texture-option { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy); cursor: pointer; font-size: 12px; font-weight: 700; }
+.style-texture-grid { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 6px; }
+.style-texture-option { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--navy); cursor: pointer; font-size: 12px; font-weight: 700; scroll-snap-align: start; }
 .style-texture-option input { accent-color: var(--green); }
 .style-texture-option:has(input:checked) { border-color: var(--green); background: #f2f7e9; }
+.style-texture-swatch { flex: 0 0 22px; width: 22px; height: 22px; border: 1px solid rgba(16,36,58,.18); border-radius: 6px; background-color: var(--swatch-color, #d8f3dc); }
+.style-texture-swatch.profile-texture--gradient { background-image: linear-gradient(135deg, rgba(255,255,255,.8), rgba(16,36,58,.16)); }
+.style-texture-swatch.profile-texture--lines { background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.75) 0 2px, rgba(16,36,58,.12) 2px 4px, transparent 4px 9px); }
+.style-texture-swatch.profile-texture--dots { background-image: radial-gradient(circle, rgba(16,36,58,.28) 1px, transparent 1.5px); background-size: 7px 7px; }
+.style-texture-swatch.profile-texture--mesh { background-image: linear-gradient(rgba(255,255,255,.7) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.7) 1px, transparent 1px); background-size: 7px 7px; }
+.style-preview-texture { color: var(--muted); font-size: 11px; font-weight: 800; }
 @media (max-width: 640px) {
-  .style-form, .style-palette-grid, .style-texture-grid, .style-color-grid { grid-template-columns: 1fr; }
-  .style-palette, .style-texture-option, .style-preview-card { min-width: 0; width: 100%; }
+  .style-form { gap: 10px; }
+  .style-form-section { padding: 10px; gap: 8px; }
+  .style-color-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .style-preview-card { min-width: 0; width: 100%; }
 }
 .match-player-tagline { margin: 0; font-size: 13px; font-weight: 800; font-style: italic; color: var(--profile-name-color, var(--navy)); }
 .match-detail-head h3 { margin: 6px 0 4px; font-size: 24px; }

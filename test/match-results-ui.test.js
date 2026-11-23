@@ -413,6 +413,63 @@ test("la vista previa del estilo refleja bandera, frase, biografía y canchas", 
   assert.match(js, /openMyProfile,/);
 });
 
+test("Editar estilo cierra el perfil y lo reabre al guardar", async () => {
+  const own = { id: "p1", userId: "u1", name: "Yo", cardColor: "#111111" };
+  const { get } = setup({ players: [own], profile: own });
+  await flush();
+
+  window.MatchManager.openMyProfile();
+  await flush();
+  const detail = get("matchDetailView");
+  assert.equal(detail.hidden, false);
+
+  detail.listeners.click.forEach(handler => handler({
+    target: { closest: () => ({ dataset: { matchAction: "editStyle" } }) }
+  }));
+  await flush();
+
+  assert.equal(detail.hidden, true, "El perfil debe cerrarse para ver el editor");
+  const form = get("playerStyleForm");
+  assert.equal(form.dataset.returnProfile, "p1");
+
+  const values = {
+    cardColor: "#123456", avatarBorder: "#ffffff", nameColor: "#1f2933",
+    cardTexture: "mesh", tagline: "", bio: "", courts: "", country: ""
+  };
+  form.elements = { namedItem: name => ({ value: values[name] || "" }) };
+  form.listeners.submit.forEach(handler => handler({ preventDefault() {}, target: form }));
+  await flush();
+
+  assert.equal(detail.hidden, false, "El perfil debe reaparecer con los cambios guardados");
+});
+
+test("los diseños se muestran en las opciones y en la vista previa", async () => {
+  const own = { id: "p1", userId: "u1", name: "Yo", cardColor: "#111111" };
+  const { get } = setup({ players: [own], profile: own });
+  await flush();
+  window.MatchManager.openStyleForm();
+
+  const form = get("playerStyleForm").innerHTML;
+  ["none", "gradient", "lines", "dots", "mesh"].forEach(value => {
+    assert.match(form, new RegExp(`class="style-texture-swatch profile-texture--${value}"`));
+  });
+  assert.match(form, /id="stylePreviewTexture"/);
+
+  const values = {
+    cardColor: "#123456", avatarBorder: "#ffffff", nameColor: "#1f2933",
+    cardTexture: "dots", tagline: "", bio: "", courts: "", country: ""
+  };
+  const editor = get("playerStyleForm");
+  editor.elements = { namedItem: name => ({ value: values[name] || "" }) };
+  editor.listeners.input.forEach(handler => handler());
+  assert.equal(get("stylePreviewTexture").textContent, "Puntos");
+  assert.match(get("stylePreviewCard").className, /profile-texture--dots/);
+
+  const css = fs.readFileSync(path.join(process.cwd(), "public/styles.css"), "utf8");
+  assert.match(css, /\.style-texture-grid \{ display: flex;[^\n]*overflow-x: auto/);
+  assert.match(css, /\.style-texture-swatch\.profile-texture--dots/);
+});
+
 test("el encabezado del perfil usa el color de la tarjeta como fondo", () => {
   const css = fs.readFileSync(path.join(process.cwd(), "public/styles.css"), "utf8");
   const rule = css.split("\n").find(line => line.startsWith(".match-detail-head {"));

@@ -1,5 +1,41 @@
 /* Tournament center — ported from the reference “Punto de Partido” experience. */
 (() => {
+  // Solo afectan a la imagen descargable; el main draw en pantalla no cambia.
+  const DRAW_EXPORT_DESIGNS = {
+    clasico: {
+      label: "Clásico", bg: "#f7f8f2", head: "#123c2c", title: "#f7f8f2", kicker: "#6b7f6f",
+      mainTitle: "#123c2c", subtitle: "#5f7368", index: "#c8ea59", count: "#a9c2b0",
+      card: "#ffffff", stroke: "#dbe3d8", rule: "#e3e9de", rail: "#c8ea59",
+      meta: "#5f7368", result: "#123c2c", slot: "#f6f8f2", slotStroke: "#e3e9de",
+      winner: "#e6f2d1", winnerStroke: "#9cbd73", dot: "#9cbd73", slotText: "#17352d",
+      connector: "#123c2c", halo: "#c8ea59", footer: "#7a8a80"
+    },
+    claro: {
+      label: "Claro", bg: "#ffffff", head: "#eef4e6", title: "#17352d", kicker: "#7b8c80",
+      mainTitle: "#17352d", subtitle: "#62766d", index: "#4f7d3e", count: "#6d8578",
+      card: "#fbfdf9", stroke: "#d9e4d4", rule: "#e6ece1", rail: "#7aad4f",
+      meta: "#62766d", result: "#17352d", slot: "#f4f8f0", slotStroke: "#d9e4d4",
+      winner: "#e3f3d0", winnerStroke: "#8fbd6a", dot: "#6b9c46", slotText: "#17352d",
+      connector: "#7aad4f", halo: "#d9edc4", footer: "#8b9b91"
+    },
+    oscuro: {
+      label: "Oscuro", bg: "#0f1c18", head: "#1c3b30", title: "#f4f8f0", kicker: "#9db8a8",
+      mainTitle: "#e9f3d8", subtitle: "#b6c9bc", index: "#c8ea59", count: "#9db8a8",
+      card: "#193128", stroke: "#325246", rule: "#325246", rail: "#c8ea59",
+      meta: "#b6c9bc", result: "#e9f3d8", slot: "#213d32", slotStroke: "#3c5c4d",
+      winner: "#33582f", winnerStroke: "#c8ea59", dot: "#c8ea59", slotText: "#f4f8f0",
+      connector: "#c8ea59", halo: "#29493a", footer: "#9db8a8"
+    },
+    imprimible: {
+      label: "Imprimible", bg: "#ffffff", head: "#ffffff", title: "#111111", kicker: "#555555",
+      mainTitle: "#111111", subtitle: "#444444", index: "#555555", count: "#666666",
+      card: "#ffffff", stroke: "#999999", rule: "#bbbbbb", rail: "#555555",
+      meta: "#444444", result: "#111111", slot: "#ffffff", slotStroke: "#999999",
+      winner: "#eeeeee", winnerStroke: "#666666", dot: "#555555", slotText: "#111111",
+      connector: "#555555", halo: "#dddddd", footer: "#666666"
+    }
+  };
+
   const FORMATS = {
     robin: { label: "Round robin", stages: ["Todos contra todos"], groups: ["Grupo único"] },
     knockout: { label: "Eliminación directa", stages: ["Octavos de final", "Cuartos de final", "Semifinal", "Final"], groups: [] },
@@ -59,8 +95,10 @@
     let users = [];
     let currentUserId = options.currentUserId || null;
     let isAdmin = Boolean(options.isAdmin);
+    const canExport = isAdmin || options.canExport === true;
     const view = options.mode === "admin" ? "admin" : "public";
     const showRankings = options.showRankings === true;
+    let drawOrientation = "horizontal";
     let page = "home";
     let tab = "summary";
     let activeId = null;
@@ -333,11 +371,27 @@
       }
 
       if (tab === "draw") {
+        const exportButton = canExport ? btn("↓ Download image", "export-draw", "", "secondary") : "";
+        const exportSelectors = canExport ? `<div class="draw-export-controls">
+          <label>Diseño<select data-role="export-design">${Object.entries(DRAW_EXPORT_DESIGNS).map(([key, theme]) =>
+            `<option value="${key}">${esc(theme.label)}</option>`).join("")}</select></label>
+          <label>Resolución<select data-role="export-scale">
+            <option value="2">Alta (2×)</option><option value="3" selected>Máxima (3×)</option><option value="4">Ultra (4×)</option>
+          </select></label>
+          <label>Formato<select data-role="export-orientation">
+            <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
+          </select></label>
+        </div>` : "";
+        const orientationControls = `<div class="flex flex-wrap items-center gap-2 mb-3 mt-2">
+          <span class="muted text-xs font-bold">Vista</span>
+          ${btn("⇔ Horizontal", "draw-orientation-horizontal", "", drawOrientation === "horizontal" ? "" : "secondary")}
+          ${btn("⇕ Vertical", "draw-orientation-vertical", "", drawOrientation === "vertical" ? "" : "secondary")}
+          <span class="muted text-xs">Zoom</span>${btn("−", "zoom-out", "", "secondary")}${btn("+", "zoom-in", "", "secondary")}${btn("Ajustar", "zoom-reset", "", "secondary")}<span class="muted text-xs" id="zoom-label">${Math.round(drawZoom * 100)}%</span>${admin ? btn("↶ Deshacer", "undo", "", "secondary") : ""}</div>`;
         el.innerHTML = `<div class="card p-5 md:p-6"><div class="flex flex-wrap justify-between gap-3 items-start"><div><p class="eyebrow text-[#668957] mb-2">CUADRO PRINCIPAL</p><h3 class="display text-2xl font-bold">${esc((FORMATS[tournament.mode] || FORMATS.knockout).label)}</h3><p class="muted text-sm mt-1">${admin ? "Gestión por arrastre: arrastra jugadores entre grupos, partidos entre etapas/grupos y reordena con el ratón. Haz clic en un partido para editarlo." : "Los ganadores avanzan conforme se registran los resultados."}</p></div>${
           admin
-            ? `<div class="flex flex-wrap gap-2">${btn("↓ Download image", "export-draw", "", "secondary")}${btn("+ Participante", "add-participant-draw", "", "")}${btn("+ Partido", "add-match-top", "", "")}${btn("+ Grupo", "add-group")}${btn("+ Etapa", "add-stage", "", "")}${btn("Editar torneo", "edit-tournament")}</div>`
-            : `<span class="pill">${tournament.participants.length} jugadores</span>`
-        }</div><div class="flex flex-wrap items-center gap-2 mb-3 mt-2"><span class="muted text-xs font-bold">Zoom</span>${btn("−", "zoom-out", "", "secondary")}${btn("+", "zoom-in", "", "secondary")}${btn("Ajustar", "zoom-reset", "", "secondary")}<span class="muted text-xs" id="zoom-label">${Math.round(drawZoom * 100)}%</span>${admin ? btn("↶ Deshacer", "undo", "", "secondary") : ""}</div>${admin ? `<div class="mb-3 p-2 rounded-lg bg-[#f7fbf2] border border-[#dce5d8] text-xs text-[#4b6b3a]">Arrastra jugadores y partidos. Suelta sobre un grupo/etapa para moverlos.</div>` : ""}${drawMarkup(tournament, admin)}</div>`;
+            ? `<div class="flex flex-wrap gap-2">${exportButton}${btn("+ Participante", "add-participant-draw", "", "")}${btn("+ Partido", "add-match-top", "", "")}${btn("+ Grupo", "add-group")}${btn("+ Etapa", "add-stage", "", "")}${btn("Editar torneo", "edit-tournament")}</div>`
+            : `<span class="pill">${tournament.participants.length} jugadores</span>${exportButton}`
+        }</div>${exportSelectors}${orientationControls}${admin ? `<div class="mb-3 p-2 rounded-lg bg-[#f7fbf2] border border-[#dce5d8] text-xs text-[#4b6b3a]">Arrastra jugadores y partidos. Suelta sobre un grupo/etapa para moverlos.</div>` : ""}${drawMarkup(tournament, admin)}</div>`;
       }
       if (tab === "draw") setTimeout(() => {
         applyDrawZoom(); drawConnections();
@@ -509,7 +563,8 @@
         }</div></div>`;
       }).join("");
 
-      return `<div class="bracket-scroll mt-6" aria-label="MAIN DRAW desplazable"><div class="bracket" style="position:relative;">${groups}${columns || '<p class="muted">Añade una etapa de eliminación para mostrar el cuadro.</p>'}<svg class="draw-connectors" aria-hidden="true" style="position:absolute;top:0;left:0;pointer-events:none;z-index:2;"></svg></div></div>${admin ? '<p class="muted text-xs mt-2">Las flechas permiten reordenar sin arrastrar. Para mover un jugador entre grupos, arrástralo sobre la zona "Soltar jugador aquí" del grupo de destino. Para mover un partido entre grupos, arrástralo sobre la zona "Soltar partido aquí" del grupo de destino. Haz clic en "+ Crear partido" para añadir partidos al cuadro. Las líneas conectan cada partido con el de la siguiente etapa.</p>' : ""}`;
+      const vertical = drawOrientation === "vertical";
+      return `<div class="bracket-scroll mt-6${vertical ? " is-vertical" : ""}" aria-label="MAIN DRAW desplazable"><div class="bracket${vertical ? " is-vertical" : ""}" style="position:relative;">${groups}${columns || '<p class="muted">Añade una etapa de eliminación para mostrar el cuadro.</p>'}<svg class="draw-connectors" aria-hidden="true" style="position:absolute;top:0;left:0;pointer-events:none;z-index:2;"></svg></div></div>${admin ? '<p class="muted text-xs mt-2">Las flechas permiten reordenar sin arrastrar. Para mover un jugador entre grupos, arrástralo sobre la zona "Soltar jugador aquí" del grupo de destino. Para mover un partido entre grupos, arrástralo sobre la zona "Soltar partido aquí" del grupo de destino. Haz clic en "+ Crear partido" para añadir partidos al cuadro. Las líneas conectan cada partido con el de la siguiente etapa.</p>' : ""}`;
     }
 
     function applyDrawZoom() {
@@ -573,20 +628,11 @@
       return clean.length > max ? `${clean.slice(0, Math.max(1, max - 1))}…` : clean;
     }
 
-    function buildDrawSvg(bracket, connectorSvg, tournament) {
+    function buildDrawSvg(bracket, connectorSvg, tournament, options = {}) {
       const scale = drawZoom || 1;
+      const theme = DRAW_EXPORT_DESIGNS[options.design] || DRAW_EXPORT_DESIGNS.clasico;
+      const verticalExport = options.orientation === "vertical";
       const stageRect = bracket.getBoundingClientRect();
-      const contentW = Math.max(bracket.scrollWidth, Math.round(stageRect.width / scale));
-      const contentH = Math.max(bracket.scrollHeight, Math.round(stageRect.height / scale));
-      const pad = 32;
-      const headerH = 104;
-      const format = FORMATS[tournament.mode]?.label || "Tournament";
-      const title = svgClip(`${tournament.name || "Main Draw"} — ${format}`, 64);
-      const subtitle = `${format} · ${date(tournament.date)} — ${date(tournament.end)}`;
-      const connectorW = Number(connectorSvg?.getAttribute?.("viewBox")?.trim().split(/\s+/)[2]) || 0;
-      const headerW = Math.max(title.length * 15, subtitle.length * 6.5);
-      const width = Math.max(contentW, connectorW, Math.ceil(headerW)) + pad * 2;
-      const height = contentH + headerH + pad * 2;
       const rel = node => {
         const rect = node.getBoundingClientRect();
         return {
@@ -618,6 +664,40 @@
         };
       });
 
+      let contentW = Math.max(bracket.scrollWidth, Math.round(stageRect.width / scale));
+      let contentH = Math.max(bracket.scrollHeight, Math.round(stageRect.height / scale));
+      let connectors = verticalExport ? "" : (connectorSvg ? connectorSvg.innerHTML : "");
+
+      if (verticalExport) {
+        let y = 0;
+        let widest = 0;
+        stages.forEach(stage => {
+          const head = { ...stage.headBox, x: 0, y, w: Math.max(215, stage.headBox.w) };
+          let x = 0;
+          let rowH = 0;
+          stage.cards.forEach(card => {
+            card.box = { ...card.box, x, y: y + Math.max(head.h, 44) + 14 };
+            x += card.box.w + 14;
+            rowH = Math.max(rowH, card.box.h);
+          });
+          stage.headBox = head;
+          y += Math.max(head.h, 44) + 14 + Math.max(rowH, 60) + 26;
+          widest = Math.max(widest, x, head.w);
+        });
+        contentW = widest;
+        contentH = y;
+      }
+
+      const pad = 32;
+      const headerH = 104;
+      const format = FORMATS[tournament.mode]?.label || "Tournament";
+      const title = svgClip(`${tournament.name || "Main Draw"} — ${format}`, 64);
+      const subtitle = `${format} · ${date(tournament.date)} — ${date(tournament.end)}`;
+      const connectorW = verticalExport ? 0 : Number(connectorSvg?.getAttribute?.("viewBox")?.trim().split(/\s+/)[2]) || 0;
+      const headerW = Math.max(title.length * 15, subtitle.length * 6.5);
+      const width = Math.max(contentW, connectorW, Math.ceil(headerW)) + pad * 2;
+      const height = contentH + headerH + pad * 2;
+
       const stageMarkup = stages.map((stage, index) => {
         const head = stage.headBox;
         const cards = stage.cards.map(card => {
@@ -631,10 +711,31 @@
         return `<g><rect x="${head.x}" y="${head.y}" width="${head.w}" height="${Math.max(head.h, 44)}" rx="8" class="stage-head"/><text x="${head.x + 12}" y="${head.y + 15}" class="stage-index">STAGE ${String(index + 1).padStart(2, "0")}</text><text x="${head.x + 12}" y="${head.y + 34}" class="stage-title">${esc(stage.title)}</text><text x="${head.x + head.w - 12}" y="${head.y + 34}" text-anchor="end" class="stage-count">${stage.count} matches</text>${cards}</g>`;
       }).join("");
 
-      const connectors = connectorSvg ? connectorSvg.innerHTML : "";
+      const style = `text{font-family:"Segoe UI",Arial,sans-serif}` +
+        `.kicker{font-size:10px;fill:${theme.kicker};font-weight:700;letter-spacing:.12em}` +
+        `.title{font-size:26px;fill:${theme.mainTitle};font-weight:700}` +
+        `.subtitle{font-size:12px;fill:${theme.subtitle}}` +
+        `.stage-head{fill:${theme.head}}` +
+        `.stage-index{fill:${theme.index};font-size:9px;font-weight:700;letter-spacing:.08em}` +
+        `.stage-title{fill:${theme.title};font-size:13px;font-weight:700}` +
+        `.stage-count{fill:${theme.count};font-size:9px}` +
+        `.match-card{fill:${theme.card};stroke:${theme.stroke};stroke-width:1}` +
+        `.match-rail{fill:${theme.rail}}` +
+        `.card-rule{stroke:${theme.rule};stroke-width:1}` +
+        `.match-meta{fill:${theme.meta};font-size:8.5px}` +
+        `.match-result{fill:${theme.result};font-size:9px;font-weight:700}` +
+        `.slot-bg{fill:${theme.slot};stroke:${theme.slotStroke};stroke-width:1}` +
+        `.slot-bg.winner{fill:${theme.winner};stroke:${theme.winnerStroke}}` +
+        `.slot-dot{fill:${theme.dot}}` +
+        `.slot-text{fill:${theme.slotText};font-size:10px}` +
+        `.draw-connector-halo{fill:none;stroke:${theme.halo};stroke-width:6;opacity:.55}` +
+        `.draw-connector{fill:none;stroke:${theme.connector};stroke-width:1.8}` +
+        `.draw-connector-dot{fill:${theme.connector};stroke:${theme.halo};stroke-width:1.5}` +
+        `.footer{fill:${theme.footer};font-size:9px}`;
+
       return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Main draw">
-<style>text{font-family:"Segoe UI",Arial,sans-serif}.kicker{font-size:10px;fill:#6b7f6f;font-weight:700;letter-spacing:.12em}.title{font-size:26px;fill:#123c2c;font-weight:700}.subtitle{font-size:12px;fill:#5f7368}.stage-head{fill:#123c2c}.stage-index{fill:#c8ea59;font-size:9px;font-weight:700;letter-spacing:.08em}.stage-title{fill:#f7f8f2;font-size:13px;font-weight:700}.stage-count{fill:#a9c2b0;font-size:9px}.match-card{fill:#fff;stroke:#dbe3d8;stroke-width:1}.match-rail{fill:#c8ea59}.card-rule{stroke:#e3e9de;stroke-width:1}.match-meta{fill:#5f7368;font-size:8.5px}.match-result{fill:#123c2c;font-size:9px;font-weight:700}.slot-bg{fill:#f6f8f2;stroke:#e3e9de;stroke-width:1}.slot-bg.winner{fill:#e6f2d1;stroke:#9cbd73}.slot-dot{fill:#9cbd73}.slot-text{fill:#17352d;font-size:10px}.draw-connector-halo{fill:none;stroke:#c8ea59;stroke-width:6;opacity:.55}.draw-connector{fill:none;stroke:#123c2c;stroke-width:1.8}.draw-connector-dot{fill:#123c2c;stroke:#c8ea59;stroke-width:1.5}.footer{fill:#7a8a80;font-size:9px}</style>
-<rect width="${width}" height="${height}" fill="#f7f8f2"/>
+<style>${style}</style>
+<rect width="${width}" height="${height}" fill="${theme.bg}"/>
 <text x="${pad}" y="34" class="kicker">MAIN DRAW</text>
 <text x="${pad}" y="64" class="title">${esc(title)}</text>
 <text x="${pad}" y="84" class="subtitle">${esc(subtitle)}</text>
@@ -652,7 +753,11 @@
         return;
       }
       try {
-        const markup = buildDrawSvg(bracket, connectorSvg, tournament);
+        const design = root.querySelector('[data-role="export-design"]')?.value || "clasico";
+        const orientation = root.querySelector('[data-role="export-orientation"]')?.value || "horizontal";
+        const scaleOption = Number(root.querySelector('[data-role="export-scale"]')?.value) || 3;
+        const theme = DRAW_EXPORT_DESIGNS[design] || DRAW_EXPORT_DESIGNS.clasico;
+        const markup = buildDrawSvg(bracket, connectorSvg, tournament, { design, orientation });
         const svgUrl = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));
         const image = new Image();
         const loaded = new Promise((resolve, reject) => {
@@ -661,12 +766,12 @@
         });
         image.src = svgUrl;
         await loaded;
-        const ratio = 2;
+        const ratio = Math.min(4, Math.max(2, scaleOption));
         const canvas = document.createElement("canvas");
         canvas.width = Math.ceil(image.width * ratio);
         canvas.height = Math.ceil(image.height * ratio);
         const context = canvas.getContext("2d");
-        context.fillStyle = "#f7f8f2";
+        context.fillStyle = theme.bg;
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.drawImage(image, 0, 0, canvas.width, canvas.height);
         URL.revokeObjectURL(svgUrl);
@@ -676,7 +781,8 @@
         const link = document.createElement("a");
         const slug = String(tournament.name || "main-draw").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "main-draw";
         link.href = url;
-        link.download = `${slug}-main-draw.png`;
+        const suffix = `${design}${orientation === "vertical" ? "-vertical" : ""}`;
+        link.download = `${slug}-main-draw-${suffix}.png`;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         notify("Main draw image downloaded.");
@@ -1256,6 +1362,11 @@
       }
       if (action === "export-draw") {
         exportDrawImage();
+        return;
+      }
+      if (action === "draw-orientation-horizontal" || action === "draw-orientation-vertical") {
+        drawOrientation = action === "draw-orientation-vertical" ? "vertical" : "horizontal";
+        render();
         return;
       }
       if (action === "zoom-in") {
