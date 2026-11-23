@@ -250,7 +250,9 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-06T22:01:24.007Z",
-    "manualPoints": 4
+    "manualPoints": 4,
+    "country": "Israel",
+    "bio": null
   },
   {
     "id": "player-1554f1e0-7d32-4950-b127-efe3b3018b4a",
