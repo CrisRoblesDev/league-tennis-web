@@ -13,12 +13,12 @@
     "gender": "hombres",
     "country": "Italia",
     "bio": null,
-    "cardColor": "#00ffff",
+    "cardColor": "#d8f3dc",
     "avatarBorder": "#ffffff",
-    "nameColor": "#1f2933",
+    "nameColor": "#000000",
     "courts": null,
     "tagline": null,
-    "cardTexture": "none"
+    "cardTexture": "dots"
   },
   {
     "id": "player-e6f56afa-2d57-41e2-a158-6c5c8cf52664",
