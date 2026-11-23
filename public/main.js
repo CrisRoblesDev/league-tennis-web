@@ -127,6 +127,7 @@ async function checkAuth() {
     document.body.classList.toggle("is-admin-user", isAdminUser());
     updateAuthUI();
     promptPhoneIfNeeded();
+    promptPlayerProfileIfNeeded();
     // La descarga pública depende de la membresía, así que se vuelve a montar
     // el cuadro cuando ya sabemos quién está autenticado.
     if (!isAdminPage && !isStorePage) mountPublicTournament();
@@ -195,6 +196,7 @@ async function login(e) {
     window.dispatchEvent(new CustomEvent("authchange"));
     promptPhoneIfNeeded();
     await loadPlayers();
+    promptPlayerProfileIfNeeded();
     if (window.TournamentApp && window.TournamentApp.reload) {
       await window.TournamentApp.reload();
     }
@@ -234,6 +236,7 @@ async function register(e) {
     window.dispatchEvent(new CustomEvent("authchange"));
     promptPhoneIfNeeded();
     await loadPlayers();
+    promptPlayerProfileIfNeeded();
     if (window.TournamentApp && window.TournamentApp.reload) {
       await window.TournamentApp.reload();
     }
@@ -314,6 +317,8 @@ async function saveRequiredPhone(event) {
     if (currentUser) currentUser.phone = phone;
     closeModal("phoneRequiredModal");
     updateAuthUI();
+    await loadPlayers();
+    promptPlayerProfileIfNeeded();
     showToast("Teléfono registrado correctamente.");
   } catch (error) {
     if (notice) showNotice("phoneRequiredNotice", error.message, true);
@@ -329,6 +334,85 @@ function promptPhoneIfNeeded() {
     form.dataset.bound = "1";
   }
   openModal("phoneRequiredModal");
+}
+
+function ensurePlayerProfileRequiredModal() {
+  if (document.getElementById("playerProfileRequiredModal")) return;
+  const modal = document.createElement("div");
+  modal.className = "modal";
+  modal.id = "playerProfileRequiredModal";
+  modal.innerHTML = `
+    <div class="modal-box">
+      <div class="modal-head">
+        <div><span class="eyebrow">ÚNETE A LA LIGA</span><h2>Crea tu perfil de jugador</h2></div>
+        <button class="close" type="button" onclick="closeModal('playerProfileRequiredModal')" aria-label="Cerrar">×</button>
+      </div>
+      <p class="muted">Necesitamos tu perfil para aparecer en el ranking y en Desafíos. Si un administrador ya te lo creó, puedes cerrar este aviso. También puedes hacerlo ahora.</p>
+      <form id="playerProfileRequiredForm" class="profile-form admin-form">
+        <label class="full">Nombre público<input name="name" maxlength="100" required autocomplete="name"></label>
+        <label>Nivel<select name="level" required><option value="">Selecciona</option><option>2.5</option><option>3.0</option><option>3.5</option><option>4.0</option><option>4.5</option><option>5.0</option></select></label>
+        <label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label>
+        <label>Modalidad<select name="gender" required><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label>
+        <label class="full">Zona<select name="zone" required><option value="">Selecciona</option><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label>
+        <label class="full">País / Bandera<input name="country" list="requiredCountryList" placeholder="Busca tu país" autocomplete="off"></label>
+        <datalist id="requiredCountryList"></datalist>
+        <label class="full">Sobre mí<textarea name="bio" maxlength="300" rows="2" placeholder="Cuéntales cómo juegas"></textarea></label>
+        <div class="profile-form-actions full">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('playerProfileRequiredModal')">Ahora no</button>
+          <button class="btn btn-primary" type="submit">Crear perfil de jugador</button>
+        </div>
+      </form>
+      <p id="playerProfileRequiredNotice" class="notice"></p>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+async function saveRequiredPlayerProfile(event) {
+  event.preventDefault();
+  const form = event.target;
+  const notice = document.getElementById("playerProfileRequiredNotice");
+  const value = name => form.elements.namedItem(name)?.value.trim() || "";
+  const body = {
+    name: value("name"), level: value("level"), zone: value("zone"),
+    category: value("category"), gender: value("gender"),
+    country: value("country"), bio: value("bio")
+  };
+  if (!body.name || !body.level || !body.zone) {
+    showNotice("playerProfileRequiredNotice", "Completa nombre, nivel y zona.", true);
+    return;
+  }
+  try {
+    await api("/api/players", { method: "POST", body: JSON.stringify(body) });
+    closeModal("playerProfileRequiredModal");
+    await loadPlayers();
+    if (window.MatchManager?.refresh) await window.MatchManager.refresh();
+    showToast("Perfil de jugador creado.");
+  } catch (error) {
+    if (notice) showNotice("playerProfileRequiredNotice", error.message, true);
+  }
+}
+
+function promptPlayerProfileIfNeeded() {
+  if (isAdminPage || !currentUser || isAdminUser()) return;
+  if (currentUser.phone === undefined || currentUser.phone === null || currentUser.phone === "") return;
+  if (players.some(player => player && player.userId === currentUser.id)) return;
+  ensurePlayerProfileRequiredModal();
+  const form = document.getElementById("playerProfileRequiredForm");
+  if (form) {
+    const nameInput = form.elements.namedItem("name");
+    if (nameInput && !nameInput.value) nameInput.value = currentUser.name || "";
+    const list = document.getElementById("requiredCountryList");
+    if (list && !list.options.length) {
+      list.innerHTML = COUNTRIES.map(country =>
+        `<option value="${escapeHtml(country.name)}">${countryFlagOption(country)}</option>`
+      ).join("");
+    }
+    if (!form.dataset.bound) {
+      form.addEventListener("submit", saveRequiredPlayerProfile);
+      form.dataset.bound = "1";
+    }
+  }
+  openModal("playerProfileRequiredModal");
 }
 
 // ============ PRODUCTS & STRIPE ============`
