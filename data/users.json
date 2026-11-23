@@ -496,5 +496,18 @@
     "role": "user",
     "created": "2026-11-22T23:45:58.587Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-4eca25e0-e133-4589-aed2-4cb19bc7b3bd",
+    "name": "stephanie cascallar",
+    "email": "cascasteph@gmail.com",
+    "password": "pbkdf2$100000$6qTmS-cVd2BrNgnZ6xX4MA$KMkMsOs_J0OLpcX39iFrYd9gsgzwKaEs21y2NTq4n38",
+    "phone": "3057763522",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Argentina",
+    "role": "user",
+    "created": "2026-11-23T00:08:48.776Z",
+    "membershipActive": false
   }
 ]
