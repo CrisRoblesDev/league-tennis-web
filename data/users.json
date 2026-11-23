@@ -536,5 +536,18 @@
     "role": "member",
     "created": "2026-11-23T02:30:27.589Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-f5d8dc1b-e71d-490b-9968-b547f354ed03",
+    "name": "Giselle Halwani",
+    "email": "ghalwani04@gmail.com",
+    "password": "pbkdf2$100000$zfbGMOJtWSU1jleISXIUfQ$PkrJdNNWDxGDG6e_Qi08CsuCuFP23avW_hQCGaKYbOI",
+    "phone": "+1305) 799-6074",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": null,
+    "role": "user",
+    "created": "2026-11-23T19:53:58.074Z",
+    "membershipActive": false
   }
 ]
