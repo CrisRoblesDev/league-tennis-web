@@ -517,12 +517,12 @@
     "email": "korinjcg@gmail.com",
     "password": "pbkdf2$100000$-9SK9xNVbOhqptXciPzvhw$QxXM33tTjw33LWYmRdoY2rbGa-HUDdPEeJjSVeP-Ma0",
     "phone": "+1 (786) 443-0040",
-    "level": "2.5",
+    "level": "3.0",
     "zone": "Aventura / Sunny Isles",
     "nationality": "Estados Unidos",
-    "role": "user",
+    "role": "member",
     "created": "2026-11-23T02:21:50.215Z",
-    "membershipActive": false
+    "membershipActive": true
   },
   {
     "id": "user-3a82f3b1-6028-413a-aa09-0f43c35a4987",
