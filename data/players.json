@@ -556,7 +556,10 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-23T18:14:57.395Z"
+    "created": "2026-11-23T18:14:57.395Z",
+    "country": "España",
+    "bio": null,
+    "manualPoints": 0
   },
   {
     "id": "player-1edfcee8-e743-4494-a463-160e5da2e41a",
