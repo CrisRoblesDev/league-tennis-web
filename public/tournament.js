@@ -372,16 +372,6 @@
 
       if (tab === "draw") {
         const exportButton = canExport ? btn("↓ Download image", "export-draw", "", "secondary") : "";
-        const exportSelectors = canExport ? `<div class="draw-export-controls">
-          <label>Diseño<select data-role="export-design">${Object.entries(DRAW_EXPORT_DESIGNS).map(([key, theme]) =>
-            `<option value="${key}">${esc(theme.label)}</option>`).join("")}</select></label>
-          <label>Resolución<select data-role="export-scale">
-            <option value="2">Alta (2×)</option><option value="3" selected>Máxima (3×)</option><option value="4">Ultra (4×)</option>
-          </select></label>
-          <label>Formato<select data-role="export-orientation">
-            <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
-          </select></label>
-        </div>` : "";
         const orientationControls = `<div class="flex flex-wrap items-center gap-2 mb-3 mt-2">
           <span class="muted text-xs font-bold">Vista</span>
           ${btn("⇔ Horizontal", "draw-orientation-horizontal", "", drawOrientation === "horizontal" ? "" : "secondary")}
@@ -391,7 +381,7 @@
           admin
             ? `<div class="flex flex-wrap gap-2">${exportButton}${btn("+ Participante", "add-participant-draw", "", "")}${btn("+ Partido", "add-match-top", "", "")}${btn("+ Grupo", "add-group")}${btn("+ Etapa", "add-stage", "", "")}${btn("Editar torneo", "edit-tournament")}</div>`
             : `<span class="pill">${tournament.participants.length} jugadores</span>${exportButton}`
-        }</div>${exportSelectors}${orientationControls}${admin ? `<div class="mb-3 p-2 rounded-lg bg-[#f7fbf2] border border-[#dce5d8] text-xs text-[#4b6b3a]">Arrastra jugadores y partidos. Suelta sobre un grupo/etapa para moverlos.</div>` : ""}${drawMarkup(tournament, admin)}</div>`;
+        }</div>${orientationControls}${admin ? `<div class="mb-3 p-2 rounded-lg bg-[#f7fbf2] border border-[#dce5d8] text-xs text-[#4b6b3a]">Arrastra jugadores y partidos. Suelta sobre un grupo/etapa para moverlos.</div>` : ""}${drawMarkup(tournament, admin)}</div>`;
       }
       if (tab === "draw") setTimeout(() => {
         applyDrawZoom(); drawConnections();
@@ -512,7 +502,7 @@
       const allRounds = rounds(tournament);
       const groupStage = tournament.stages.find(stage => stage.kind === "groups");
       const groups = groupStage
-        ? `<div class="round" ${admin ? `draggable="true" data-drag="stage" data-id="${esc(groupStage.id)}" data-drop="stage"` : ""}><div class="round-title">${
+        ? `<div class="round is-groups" ${admin ? `draggable="true" data-drag="stage" data-id="${esc(groupStage.id)}" data-drop="stage"` : ""}><div class="round-title">${
             admin
               ? `<button type="button" data-action="edit-stage" data-id="${esc(groupStage.id)}" class="text-left hover:underline">${esc(groupStage.name)} ✎</button> ${btn("↑", "move-stage-up", groupStage.id)} ${btn("↓", "move-stage-down", groupStage.id)} ${btn("✕", "delete-stage", groupStage.id, "danger").replace("<button", "<button draggable=\"false\"")}`
               : esc(groupStage.name)
@@ -570,10 +560,12 @@
     function applyDrawZoom() {
       const bracket = root.querySelector(".bracket");
       if (!bracket) return;
-      bracket.style.transform = `scale(${drawZoom})`;
+      // En vertical el escalado desalineaba el scroll y dejaba huecos: se usa tamaño real.
+      const vertical = drawOrientation === "vertical";
+      bracket.style.transform = vertical ? "none" : `scale(${drawZoom})`;
       bracket.style.transformOrigin = "0 0";
       const label = root.querySelector("#zoom-label");
-      if (label) label.textContent = `${Math.round(drawZoom * 100)}%`;
+      if (label) label.textContent = vertical ? "100%" : `${Math.round(drawZoom * 100)}%`;
     }
     function drawConnections() {
       const tournament = tNow();
@@ -744,7 +736,32 @@
 </svg>`;
     }
 
-    async function exportDrawImage() {
+    function openDrawExportModal() {
+      if (!canExport || !tNow()) return;
+      modal("Descargar imagen del main draw", `<p class="muted text-sm mb-3">Elige el diseño de la imagen. El cuadro de la página no se modifica.</p>
+        <div class="grid sm:grid-cols-3 gap-3">
+          <div><label class="label" for="draw-export-design">Diseño</label>
+            <select class="field" id="draw-export-design" name="design" data-role="export-design">
+              ${Object.entries(DRAW_EXPORT_DESIGNS).map(([key, theme]) => `<option value="${key}">${esc(theme.label)}</option>`).join("")}
+            </select></div>
+          <div><label class="label" for="draw-export-scale">Resolución</label>
+            <select class="field" id="draw-export-scale" name="scale" data-role="export-scale">
+              <option value="2">Alta (2×)</option><option value="3" selected>Máxima (3×)</option><option value="4">Ultra (4×)</option>
+            </select></div>
+          <div><label class="label" for="draw-export-orientation">Formato</label>
+            <select class="field" id="draw-export-orientation" name="orientation" data-role="export-orientation">
+              <option value="horizontal">Horizontal</option><option value="vertical">Vertical</option>
+            </select></div>
+        </div>`, form => {
+        exportDrawImage({
+          design: form.get("design") || "clasico",
+          scale: form.get("scale") || "3",
+          orientation: form.get("orientation") || "horizontal"
+        });
+      }, "Descargar PNG");
+    }
+
+    async function exportDrawImage(options = {}) {
       const tournament = tNow();
       const bracket = root.querySelector(".bracket");
       const connectorSvg = root.querySelector(".draw-connectors");
@@ -753,9 +770,9 @@
         return;
       }
       try {
-        const design = root.querySelector('[data-role="export-design"]')?.value || "clasico";
-        const orientation = root.querySelector('[data-role="export-orientation"]')?.value || "horizontal";
-        const scaleOption = Number(root.querySelector('[data-role="export-scale"]')?.value) || 3;
+        const design = options.design || root.querySelector('[data-role="export-design"]')?.value || "clasico";
+        const orientation = options.orientation || root.querySelector('[data-role="export-orientation"]')?.value || "horizontal";
+        const scaleOption = Number(options.scale || root.querySelector('[data-role="export-scale"]')?.value) || 3;
         const theme = DRAW_EXPORT_DESIGNS[design] || DRAW_EXPORT_DESIGNS.clasico;
         const markup = buildDrawSvg(bracket, connectorSvg, tournament, { design, orientation });
         const svgUrl = URL.createObjectURL(new Blob([markup], { type: "image/svg+xml;charset=utf-8" }));
@@ -1361,7 +1378,7 @@
         return;
       }
       if (action === "export-draw") {
-        exportDrawImage();
+        openDrawExportModal();
         return;
       }
       if (action === "draw-orientation-horizontal" || action === "draw-orientation-vertical") {

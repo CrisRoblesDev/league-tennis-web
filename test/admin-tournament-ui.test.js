@@ -300,7 +300,7 @@ test("precarga del resultado real en el editor del partido", () => {
 function loadDrawSvgHarness() {
   const source = read("../public/tournament.js");
   const start = source.indexOf("function svgClip(");
-  const end = source.indexOf("\n    async function exportDrawImage()", start);
+  const end = source.indexOf("\n    function openDrawExportModal()", start);
   assert.notEqual(start, -1, "No se encontró svgClip en public/tournament.js");
   assert.notEqual(end, -1, "No se encontró el final de buildDrawSvg en public/tournament.js");
   const designsStart = source.indexOf("const DRAW_EXPORT_DESIGNS = {");
@@ -410,7 +410,24 @@ test("la imagen del draw ofrece diseños, resolución y formato vertical", () =>
 
   const css = read("../public/tournament.css");
   assert.match(css, /\.tournament-app \.round-title \* \{ color: #f7f8f2; \}/);
-  assert.match(css, /\.bracket\.is-vertical \{ flex-direction: column/);
+  assert.match(css, /\.bracket\.is-vertical \{ display: block/);
+});
+
+test("las opciones de descarga viven en un modal y los grupos se ven en ambos modos", () => {
+  const source = read("../public/tournament.js");
+  assert.match(source, /function openDrawExportModal\(\)/);
+  assert.match(source, /modal\("Descargar imagen del main draw"/);
+  assert.match(source, /if \(action === "export-draw"\) \{\s*openDrawExportModal\(\);/);
+  assert.match(source, /name="design" data-role="export-design"/);
+  assert.match(source, /name="scale" data-role="export-scale"/);
+  assert.match(source, /name="orientation" data-role="export-orientation"/);
+  assert.match(source, /class="round is-groups"/);
+  assert.match(source, /const vertical = drawOrientation === "vertical";\s*bracket\.style\.transform = vertical \? "none"/);
+
+  const css = read("../public/tournament.css");
+  assert.match(css, /\.round\.is-groups \{ width: 300px; \}/);
+  assert.match(css, /\.bracket\.is-vertical \{[^}]*transform: none !important/);
+  assert.match(css, /\.bracket\.is-vertical \.round-body \{ display: flex; flex-wrap: wrap/);
 });
 
 test("el SVG del draw respeta el diseño elegido y el formato vertical", () => {

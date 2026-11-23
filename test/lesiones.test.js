@@ -199,6 +199,6 @@ test("los textos de lesiones están traducidos", () => {
 test("las páginas cargan la versión nueva de tournament.js", () => {
   const admin = read("../public/admin.html");
   const index = read("../public/index.html");
-  assert.match(admin, /tournament\.js\?v=36/);
-  assert.match(index, /tournament\.js\?v=36/);
+  assert.match(admin, /tournament\.js\?v=37/);
+  assert.match(index, /tournament\.js\?v=37/);
 });
