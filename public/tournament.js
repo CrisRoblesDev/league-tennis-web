@@ -461,8 +461,17 @@
     function groupPlayers(tournament, index) {
       const group = tournament.groups[index];
       if (!group) return [];
-      // Only players explicitly assigned to this group (no automatic prefill)
-      return tournament.participants.filter(pId => tournament.groupAssignments?.[pId] === group.id);
+      const participants = Array.isArray(tournament.participants) ? tournament.participants : [];
+      const assigned = participants.filter(pId => tournament.groupAssignments?.[pId] === group.id);
+      if (assigned.length) return assigned;
+      // Torneos heredados sin asignaciones: se infiere quién juega en el grupo
+      // a partir de sus propios partidos para que no aparezca vacío.
+      const ids = new Set();
+      groupMatches(tournament, group.id).forEach(match => {
+        if (match.a) ids.add(match.a);
+        if (match.b) ids.add(match.b);
+      });
+      return participants.filter(id => ids.has(id));
     }
 
     function groupMatches(tournament, groupId) {
@@ -638,7 +647,7 @@
       const stages = Array.from(bracket.querySelectorAll(".round")).map((round, index) => {
         const head = round.querySelector(".round-title");
         const headBox = head ? rel(head) : { x: 0, y: 0, w: 215, h: 46 };
-        const cards = Array.from(round.querySelectorAll(".match-node")).map(node => {
+        const cards = Array.from(round.querySelectorAll(".match-node")).filter(node => !node.closest?.(".group-card")).map(node => {
           const box = rel(node);
           const metaSource = node.querySelector(".match-meta")?.textContent || node.textContent || `Match ${Number(node.dataset.slot ?? 0) + 1}`;
           const resultSource = node.querySelector(".match-result")?.textContent || "Result pending";
@@ -648,10 +657,19 @@
           }));
           return { box, meta: svgClip(metaSource, 42), result: svgClip(resultSource, 34), slots };
         });
+        const groupCards = Array.from(round.querySelectorAll(".group-card")).map(node => {
+          const box = rel(node);
+          const name = node.querySelector("strong")?.textContent || "Grupo";
+          const players = Array.from(node.querySelectorAll(".group-players .slot"))
+            .map(slot => svgClip(slot.textContent.replace(/\s+/g, " ").trim(), 26))
+            .filter(Boolean);
+          return { box, name: svgClip(name, 30), players };
+        });
         return {
           title: svgClip(head?.textContent || `Stage ${index + 1}`, 26),
           headBox,
           cards,
+          groupCards,
           count: cards.length
         };
       });
@@ -667,10 +685,10 @@
           const head = { ...stage.headBox, x: 0, y, w: Math.max(215, stage.headBox.w) };
           let x = 0;
           let rowH = 0;
-          stage.cards.forEach(card => {
-            card.box = { ...card.box, x, y: y + Math.max(head.h, 44) + 14 };
-            x += card.box.w + 14;
-            rowH = Math.max(rowH, card.box.h);
+          [...stage.cards, ...stage.groupCards].forEach(item => {
+            item.box = { ...item.box, x, y: y + Math.max(head.h, 44) + 14 };
+            x += item.box.w + 14;
+            rowH = Math.max(rowH, item.box.h);
           });
           stage.headBox = head;
           y += Math.max(head.h, 44) + 14 + Math.max(rowH, 60) + 26;
@@ -700,7 +718,14 @@
           }).join("");
           return `<g><rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="9" class="match-card"/><rect x="${box.x}" y="${box.y}" width="3" height="${box.h}" rx="1.5" class="match-rail"/><text x="${box.x + 12}" y="${box.y + 14}" class="match-meta">${esc(card.meta)}</text><line x1="${box.x + 8}" y1="${box.y + 19}" x2="${box.x + box.w - 8}" y2="${box.y + 19}" class="card-rule"/><text x="${box.x + 12}" y="${box.y + 31}" class="match-result">${esc(card.result)}</text>${slots}</g>`;
         }).join("");
-        return `<g><rect x="${head.x}" y="${head.y}" width="${head.w}" height="${Math.max(head.h, 44)}" rx="8" class="stage-head"/><text x="${head.x + 12}" y="${head.y + 15}" class="stage-index">STAGE ${String(index + 1).padStart(2, "0")}</text><text x="${head.x + 12}" y="${head.y + 34}" class="stage-title">${esc(stage.title)}</text><text x="${head.x + head.w - 12}" y="${head.y + 34}" text-anchor="end" class="stage-count">${stage.count} matches</text>${cards}</g>`;
+        const groups = stage.groupCards.map(group => {
+          const box = group.box;
+          const players = group.players.map((player, playerIndex) =>
+            `<text x="${box.x + 12}" y="${box.y + 44 + playerIndex * 15}" class="group-player">• ${esc(player)}</text>`
+          ).join("");
+          return `<g><rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="10" class="group-card-svg"/><text x="${box.x + 12}" y="${box.y + 20}" class="group-name">${esc(group.name)}</text>${players}</g>`;
+        }).join("");
+        return `<g><rect x="${head.x}" y="${head.y}" width="${head.w}" height="${Math.max(head.h, 44)}" rx="8" class="stage-head"/><text x="${head.x + 12}" y="${head.y + 15}" class="stage-index">STAGE ${String(index + 1).padStart(2, "0")}</text><text x="${head.x + 12}" y="${head.y + 34}" class="stage-title">${esc(stage.title)}</text><text x="${head.x + head.w - 12}" y="${head.y + 34}" text-anchor="end" class="stage-count">${stage.count} matches</text>${groups}${cards}</g>`;
       }).join("");
 
       const style = `text{font-family:"Segoe UI",Arial,sans-serif}` +
@@ -720,6 +745,9 @@
         `.slot-bg.winner{fill:${theme.winner};stroke:${theme.winnerStroke}}` +
         `.slot-dot{fill:${theme.dot}}` +
         `.slot-text{fill:${theme.slotText};font-size:10px}` +
+        `.group-card-svg{fill:${theme.card};stroke:${theme.stroke};stroke-width:1}` +
+        `.group-name{fill:${theme.result};font-size:10px;font-weight:700}` +
+        `.group-player{fill:${theme.slotText};font-size:9px}` +
         `.draw-connector-halo{fill:none;stroke:${theme.halo};stroke-width:6;opacity:.55}` +
         `.draw-connector{fill:none;stroke:${theme.connector};stroke-width:1.8}` +
         `.draw-connector-dot{fill:${theme.connector};stroke:${theme.halo};stroke-width:1.5}` +

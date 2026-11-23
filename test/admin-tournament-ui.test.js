@@ -413,6 +413,39 @@ test("la imagen del draw ofrece diseños, resolución y formato vertical", () =>
   assert.match(css, /\.bracket\.is-vertical \{ display: block/);
 });
 
+test("la imagen exportada incluye los grupos y sus participantes", () => {
+  const source = read("../public/tournament.js");
+  assert.match(source, /groupMatches\(tournament, group\.id\)\.forEach/);
+  assert.match(source, /querySelectorAll\("\.group-card"\)/);
+  assert.match(source, /class="group-card-svg"/);
+
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
+  const buildDrawSvg = loadDrawSvgHarness()(1, esc, () => "10 Oct 2026", { knockout: { label: "Single elimination" } }).buildDrawSvg;
+  const groupName = fakeDrawNode({ text: "GROUP A" });
+  const player = fakeDrawNode({ text: "Ana Torres" });
+  const groupCard = fakeDrawNode({
+    rect: fakeRect(0, 50, 215, 90),
+    querySelector: selector => selector === "strong" ? groupName : null,
+    querySelectorAll: selector => selector === ".group-players .slot" ? [player] : []
+  });
+  const head = fakeDrawNode({ text: "Grupos", rect: fakeRect(0, 0, 215, 46) });
+  const round = fakeDrawNode({
+    querySelector: selector => selector === ".round-title" ? head : null,
+    querySelectorAll: selector => selector === ".group-card" ? [groupCard] : []
+  });
+  const bracket = {
+    getBoundingClientRect: () => fakeRect(0, 0, 215, 200),
+    scrollWidth: 215, scrollHeight: 200, scrollLeft: 0, scrollTop: 0,
+    querySelectorAll: selector => selector === ".round" ? [round] : []
+  };
+  const svg = buildDrawSvg(bracket, null, { name: "Copa", mode: "groups", date: "2026-10-10", end: "2026-10-12" });
+  assert.match(svg, /class="group-card-svg"/);
+  assert.match(svg, /GROUP A/);
+  assert.match(svg, /Ana Torres/);
+});
+
 test("las opciones de descarga viven en un modal y los grupos se ven en ambos modos", () => {
   const source = read("../public/tournament.js");
   assert.match(source, /function openDrawExportModal\(\)/);
