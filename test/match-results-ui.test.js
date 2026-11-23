@@ -367,6 +367,24 @@ test("el encabezado del perfil usa el color de la tarjeta como fondo", () => {
   assert.match(rule, /background-color:\s*var\(--profile-card-color,\s*#[0-9a-f]{6}\)/i);
 });
 
+test("el modal de resultado del desafío es responsive en móvil", () => {
+  const css = fs.readFileSync(path.join(process.cwd(), "public/styles.css"), "utf8");
+  const html = fs.readFileSync(path.join(process.cwd(), "public/index.html"), "utf8");
+  assert.match(html, /id="challengeResultModal"[\s\S]*?class="modal-box challenge-result-box"/);
+  assert.match(html, /class="challenge-result-form"[^>]*id="challengeResultForm"|id="challengeResultForm"[^>]*class="challenge-result-form"/);
+
+  const mobile = css.slice(css.indexOf("/* ===== RESULTADO DEL DESAFÍO EN MÓVIL =====\n   "));
+  assert.match(mobile, /@media \(max-width: 700px\)/);
+  assert.match(mobile, /\.modal:has\(\.challenge-result-box\)[\s\S]*?align-items:\s*flex-end/);
+  assert.match(mobile, /\.challenge-result-box \{[\s\S]*?height:\s*auto[\s\S]*?max-height:\s*92dvh[\s\S]*?overflow-y:\s*auto/);
+  assert.match(mobile, /\.challenge-result-form select \{[\s\S]*?width:\s*100%/);
+  assert.match(mobile, /\.challenge-result-form > \.btn \{[\s\S]*?position:\s*sticky/);
+
+  const editorMobile = css.slice(css.indexOf("@media (max-width: 640px)"), css.indexOf(".saved-indicator"));
+  assert.match(editorMobile, /\.score-editor-rows \.se-set \{[\s\S]*?grid-template-areas:\s*"label label" "a b" "winner winner"/);
+  assert.match(editorMobile, /input\.se-games \{ width:\s*100%; max-width:\s*none; min-height:\s*44px; \}/);
+});
+
 test("el perfil de jugador muestra su estilo y bandera", async () => {
   const profile = {
     id: "p2", userId: "u2", name: "Ana", category: "singles",

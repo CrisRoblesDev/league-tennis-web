@@ -2003,9 +2003,22 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
   .result-players { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
   .result-vs { display: none; }
   .score-editor { padding: 12px; }
+  .score-editor-head { align-items: flex-start; flex-wrap: wrap; }
+  .score-editor-names { flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; }
   .score-editor-rows { display: flex; flex-direction: column; gap: 8px; }
-  .score-editor-rows .se-set { flex-direction: column; gap: 6px; align-items: stretch; }
-  .score-editor-rows .se-set input.se-games { width: 100%; max-width: none; }
+  /* El editor usa grid: cambiar solo flex-direction no aplicaba el layout móvil. */
+  .score-editor-rows .se-set {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "label label" "a b" "winner winner";
+    gap: 6px 8px;
+  }
+  .score-editor-rows .se-set .se-set-label { grid-area: label; }
+  .score-editor-rows .se-set input[data-side="a"] { grid-area: a; }
+  .score-editor-rows .se-set .se-dash { display: none; }
+  .score-editor-rows .se-set input[data-side="b"] { grid-area: b; }
+  .score-editor-rows .se-set .se-winner { grid-area: winner; }
+  .score-editor-rows .se-set input.se-games { width: 100%; max-width: none; min-height: 44px; }
   .profile-cards .profile-card-actions { flex-direction: column; gap: 6px; }
   .profile-cards .profile-card-actions button { width: 100%; }
   .profile-head { flex-direction: column; align-items: center; text-align: center; gap: 10px; }
@@ -2779,4 +2792,41 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 @media (pointer: coarse) {
   .match-create-form input, .match-create-form select, .match-create-form textarea,
   .match-player-search input { font-size: 16px; }
+}
+
+/* ===== RESULTADO DEL DESAFÍO EN MÓVIL =====
+   El modal comparte las reglas genéricas de .modal-box (alto completo en
+   pantallas pequeñas), que dejan mucho espacio vacío y pueden esconder el
+   botón de guardar detrás del teclado. Se convierte en hoja inferior con
+   contenido desplazable y controles a ancho completo. */
+@media (max-width: 700px) {
+  .modal:has(.challenge-result-box) { align-items: flex-end; padding: 0; }
+  .challenge-result-box {
+    width: 100%;
+    height: auto;
+    max-height: 92dvh;
+    margin-top: auto;
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+    border-radius: 22px 22px 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .challenge-result-box .modal-head { margin-bottom: 12px; gap: 10px; }
+  .challenge-result-box .modal-head h2 { font-size: 19px; }
+  .challenge-result-box .close { flex: 0 0 auto; }
+  .challenge-result-box > .muted { margin: 0 0 14px; font-size: 12px; }
+  .challenge-result-form { display: grid; gap: 12px; min-width: 0; }
+  .challenge-result-form > label { display: grid; gap: 6px; min-width: 0; }
+  .challenge-result-form > label > span { overflow-wrap: anywhere; }
+  .challenge-result-form select { width: 100%; max-width: 100%; }
+  .challenge-result-form > .btn {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 2px;
+    box-shadow: 0 -8px 16px 8px var(--cream);
+  }
+  .challenge-result-box .score-editor { min-width: 0; }
 }
