@@ -347,12 +347,14 @@
     "name": "Allison Friedman",
     "level": "3.5",
     "zone": "Aventura / Sunny Isles",
-    "matches": 0,
+    "matches": 1,
     "points": 0,
     "manualPoints": 2,
     "category": "singles",
     "gender": "mujeres",
-    "created": "2026-11-13T19:22:58.469Z"
+    "created": "2026-11-13T19:22:58.469Z",
+    "country": "Estados Unidos",
+    "bio": null
   },
   {
     "id": "player-17abe526-2ec4-4bf1-ae85-54b13e682911",
