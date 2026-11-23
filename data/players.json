@@ -525,11 +525,12 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "hombres",
-    "country": "",
-    "bio": "",
+    "country": "Estados Unidos",
+    "bio": null,
     "photo": null,
     "matches": 0,
     "points": 0,
-    "created": "2026-11-23T02:31:07.284Z"
+    "created": "2026-11-23T02:31:07.284Z",
+    "manualPoints": 0
   }
 ]
