@@ -736,6 +736,13 @@
     </section>`;
   }
 
+  function openMyProfile() {
+    if (!user()) return window.openModal("loginModal");
+    const me = myPlayer();
+    if (!me) return notify(tr("Necesitas un perfil de jugador"));
+    return openProfile(me.id);
+  }
+
   function openStyleForm() {
     if (!user()) return window.openModal("loginModal");
     const player = myPlayer();
@@ -746,14 +753,24 @@
     const texture = PROFILE_TEXTURES.includes(player.cardTexture) ? player.cardTexture : "none";
     form.innerHTML = `
       <section id="stylePreview" class="style-preview style-form-section" style="${profileStyle(player)}">
+        <p class="style-preview-label">${tr("Así se verá tu tarjeta")}</p>
         <div id="stylePreviewCard" class="match-player-card style-preview-card ${profileTextureClass(player)}">
           <span class="match-avatar">${esc(String(player.name || "?").charAt(0).toUpperCase())}</span>
-          <b id="stylePreviewName">${esc(player.name || "")}</b>
-          <span id="stylePreviewTagline">${player.tagline ? `“${esc(player.tagline)}”` : ""}</span>
+          <div class="style-preview-identity">
+            <b id="stylePreviewName">${esc(player.name || "")}</b>
+            <span class="style-preview-country"><b id="stylePreviewFlag" class="style-country-flag" aria-hidden="true">${esc(countryFlag(player.country))}</b><span id="stylePreviewCountry">${esc(player.country || tr("Sin país"))}</span></span>
+            <span id="stylePreviewTagline" class="match-player-tagline">${player.tagline ? `“${esc(player.tagline)}”` : ""}</span>
+          </div>
+          <p id="stylePreviewBio" class="match-player-bio"${player.bio ? "" : " hidden"}>${esc(player.bio || "")}</p>
+          <p id="stylePreviewCourts" class="match-player-courts"${courts ? "" : " hidden"}>${esc(courts)}</p>
         </div>
       </section>
-      <section class="style-form-section">
-        <h4>${tr("Colores")}</h4>
+      <div class="style-tabs profile-tabs" role="tablist" aria-label="${tr("Secciones del estilo")}">
+        <button type="button" class="tab-btn is-active" data-style-tab="style" role="tab" aria-selected="true" onclick="MatchManager.setStyleTab('style')">${tr("Estilo")}</button>
+        <button type="button" class="tab-btn" data-style-tab="info" role="tab" aria-selected="false" onclick="MatchManager.setStyleTab('info')">${tr("Información")}</button>
+      </div>
+      <section class="style-form-section" data-style-panel="style">
+        <h4>${tr("Colores y diseño")}</h4>
         <div class="style-palette-grid">
           ${STYLE_PALETTES.map(palette => `
             <button type="button" class="style-palette" data-style-palette="${esc(palette.name)}"
@@ -767,31 +784,29 @@
           <label><span>${tr("Borde del avatar")}</span><input type="color" name="avatarBorder" value="${esc(player.avatarBorder || "#ffffff")}"></label>
           <label><span>${tr("Color del nombre")}</span><input type="color" name="nameColor" value="${esc(player.nameColor || "#1f2933")}"></label>
         </div>
-      </section>
-      <section class="style-form-section">
-        <h4>${tr("Textura")}</h4>
+        <h4>${tr("Diseños")}</h4>
         <div class="style-texture-grid">
           ${[["none", "Liso"], ["gradient", "Degradado"], ["lines", "Líneas"], ["dots", "Puntos"], ["mesh", "Malla"]]
             .map(([value, label]) => `<label class="style-texture-option"><input type="radio" name="cardTexture" value="${value}"${texture === value ? " checked" : ""}><span>${tr(label)}</span></label>`)
             .join("")}
         </div>
       </section>
-      <section class="style-form-section">
+      <section class="style-form-section" data-style-panel="info" hidden>
+        <h4>${tr("Bandera y país")}</h4>
+        <label><span>${tr("País / Bandera")}</span>
+          <span class="style-country-row">
+            <input id="styleCountryInput" name="country" list="styleCountryList" value="${esc(player.country || "")}" placeholder="${tr("Busca tu país")}" autocomplete="off">
+            <b id="styleCountryFlag" class="style-country-flag" aria-hidden="true">${esc(countryFlag(player.country))}</b>
+          </span>
+        </label>
+        <small class="style-form-help">${tr("La bandera representa tu país en tus tarjetas y en tu perfil.")}</small>
         <h4>${tr("Frase")}</h4>
         <label><input name="tagline" maxlength="60" value="${esc(player.tagline || "")}" placeholder="${tr("Una frase que te defina")}"></label>
         <small class="style-form-help">${tr("Una sola frase (máx. 60 caracteres).")}</small>
-      </section>
-      <section class="style-form-section">
-        <h4>${tr("Identidad")}</h4>
-        <label><span>${tr("Sobre mí")}</span><textarea name="bio" maxlength="300" rows="3" placeholder="${tr("Cuéntales a los demás cómo juegas")}">${esc(player.bio || "")}</textarea></label>
-      </section>
-      <section class="style-form-section">
-        <h4>${tr("Cancha y país")}</h4>
-        <label><span>${tr("Canchas donde juegas")}</span><input name="courts" value="${esc(courts)}" placeholder="${tr("Ej. Cancha 1, Cancha 2")}"></label>
-        <label><span>${tr("País / Bandera")}</span>
-          <input id="styleCountryInput" name="country" list="styleCountryList" value="${esc(player.country || "")}" placeholder="${tr("Busca tu país")}" autocomplete="off">
-          <b id="styleCountryFlag" class="style-country-flag" aria-hidden="true">${esc(countryFlag(player.country))}</b>
-        </label>
+        <h4>${tr("Sobre mí")}</h4>
+        <label><textarea name="bio" maxlength="300" rows="3" placeholder="${tr("Cuéntales a los demás cómo juegas")}">${esc(player.bio || "")}</textarea></label>
+        <h4>${tr("Canchas donde juegas")}</h4>
+        <label><input name="courts" value="${esc(courts)}" placeholder="${tr("Ej. Cancha 1, Cancha 2")}"></label>
       </section>
       <div class="profile-form-actions full">
         <span class="saved-indicator">${tr("Vista previa en Jugadores y tu perfil")}</span>
@@ -822,6 +837,33 @@
     const tagline = document.getElementById("stylePreviewTagline");
     const taglineText = values.tagline.trim();
     if (tagline) tagline.textContent = taglineText ? `“${taglineText}”` : "";
+    const country = document.getElementById("stylePreviewCountry");
+    if (country) country.textContent = values.country.trim() || tr("Sin país");
+    const flag = document.getElementById("stylePreviewFlag");
+    if (flag) flag.textContent = countryFlag(values.country.trim());
+    const bio = document.getElementById("stylePreviewBio");
+    if (bio) {
+      bio.textContent = values.bio.trim();
+      bio.hidden = !values.bio.trim();
+    }
+    const courts = document.getElementById("stylePreviewCourts");
+    if (courts) {
+      courts.textContent = values.courts.trim();
+      courts.hidden = !values.courts.trim();
+    }
+  }
+
+  function setStyleTab(tab) {
+    const target = tab === "info" ? "info" : "style";
+    const form = document.getElementById("playerStyleForm");
+    form?.querySelectorAll?.("[data-style-tab]").forEach(button => {
+      const active = button.dataset.styleTab === target;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    form?.querySelectorAll?.("[data-style-panel]").forEach(panel => {
+      panel.hidden = panel.dataset.stylePanel !== target;
+    });
   }
 
   function applyStylePalette(event) {
@@ -859,6 +901,7 @@
       const index = state.players.findIndex(item => item.id === playerId);
       if (index >= 0) state.players[index] = { ...state.players[index], ...updated };
       window.closeModal("playerStyleModal");
+      if (state.profileId === playerId) openProfile(playerId);
       notify("Estilo guardado.");
     } catch (error) {
       notify(error.message);
@@ -974,6 +1017,7 @@
     }
     if (action === "challenge") return openCreate(id);
     if (action === "profile") return openProfile(id);
+    if (action === "editStyle") return openStyleForm();
     if (action === "follow" || action === "unfollow") {
       const target = id;
       const following = action === "follow";
@@ -1027,6 +1071,7 @@
         <div class="match-player-actions">
           <button class="btn btn-primary" type="button" data-match-action="challenge" data-id="${esc(profile.id)}">${tr("Desafiar")}</button>
           <button class="btn btn-secondary" type="button" data-match-action="${profile.following ? "unfollow" : "follow"}" data-id="${esc(profile.id)}">${tr(profile.following ? "Dejar de seguir" : "Seguir")}</button>
+          ${profile.id === myPlayer()?.id ? `<button class="btn btn-dark" type="button" data-match-action="editStyle">${tr("Editar estilo")}</button>` : ""}
         </div>
         ${profileHistoryMarkup(results, profile)}`;
     } catch (error) {
@@ -1170,6 +1215,8 @@
     refresh,
     setTab,
     getTab: () => state.tab,
+    setStyleTab,
+    openMyProfile,
     openCreate,
     openFilters,
     resetFilters,

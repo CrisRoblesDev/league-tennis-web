@@ -304,7 +304,7 @@ test("el editor de estilo está junto a Filtros y guarda la personalización del
   assert.equal(call.body.country, "Argentina");
 
   const html = fs.readFileSync(path.join(process.cwd(), "public/index.html"), "utf8");
-  assert.match(html, /id="matchFilterBar"[\s\S]{0,1200}MatchManager\.openStyleForm\(\)/);
+  assert.match(html, /id="matchFilterBar"[\s\S]{0,1200}MatchManager\.openMyProfile\(\)/);
 });
 
 test("el editor de estilo ofrece paletas, texturas, frase y vista previa", async () => {
@@ -358,6 +358,59 @@ test("una frase en blanco no se previsualiza ni se envía al guardar", async () 
   const call = calls.find(item => item.method === "PATCH" && item.endpoint === "/api/players/p1");
   assert.ok(call, "Debe guardar el estilo en el perfil del jugador");
   assert.equal(call.body.tagline, "");
+});
+
+test("el estilo se edita desde el perfil y la bandera vive en Información", async () => {
+  const own = {
+    id: "p1", userId: "u1", name: "Yo", country: "Argentina",
+    bio: "Juego al fondo", courts: ["Cancha 1"]
+  };
+  const { get } = setup({ players: [own], profile: own });
+  await flush();
+
+  window.MatchManager.openMyProfile();
+  await flush();
+  const detail = get("matchDetailView").innerHTML;
+  assert.match(detail, /data-match-action="editStyle"/);
+  assert.match(detail, /Editar estilo/);
+
+  window.MatchManager.openStyleForm();
+  const form = get("playerStyleForm").innerHTML;
+  assert.match(form, /data-style-tab="style"/);
+  assert.match(form, /data-style-tab="info"/);
+  assert.match(form, /data-style-panel="info" hidden/);
+  ["stylePreviewFlag", "stylePreviewCountry", "stylePreviewBio", "stylePreviewCourts"].forEach(id => {
+    assert.match(form, new RegExp(`id="${id}"`), `Falta ${id} en la vista previa`);
+  });
+  assert.ok(form.indexOf('name="country"') > form.indexOf('data-style-panel="info"'),
+    "La bandera debe estar en la sección de información");
+});
+
+test("la vista previa del estilo refleja bandera, frase, biografía y canchas", async () => {
+  const own = { id: "p1", userId: "u1", name: "Yo", cardColor: "#111111" };
+  const { get } = setup({ players: [own], profile: own });
+  await flush();
+  window.MatchManager.openStyleForm();
+
+  const values = {
+    cardColor: "#123456", avatarBorder: "#ffffff", nameColor: "#1f2933",
+    cardTexture: "dots", tagline: "Sirve con clase.", bio: "Juego al fondo",
+    courts: "Cancha 1, Cancha 2", country: "Argentina"
+  };
+  const form = get("playerStyleForm");
+  form.elements = { namedItem: name => ({ value: values[name] || "" }) };
+  form.listeners.input.forEach(handler => handler());
+
+  assert.equal(get("stylePreviewCountry").textContent, "Argentina");
+  assert.equal(get("stylePreviewBio").textContent, "Juego al fondo");
+  assert.equal(get("stylePreviewCourts").textContent, "Cancha 1, Cancha 2");
+  assert.equal(get("stylePreviewBio").hidden, false);
+  assert.equal(get("stylePreviewCourts").hidden, false);
+
+  const js = fs.readFileSync(path.join(process.cwd(), "public/matches.js"), "utf8");
+  assert.match(js, /function setStyleTab\(tab\) \{/);
+  assert.match(js, /setStyleTab,/);
+  assert.match(js, /openMyProfile,/);
 });
 
 test("el encabezado del perfil usa el color de la tarjeta como fondo", () => {

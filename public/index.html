@@ -225,9 +225,9 @@
           <span>Filtros</span>
           <em id="matchFilterSummary">Todos</em>
         </button>
-        <button class="match-filter-toggle" type="button" onclick="MatchManager.openStyleForm()" aria-haspopup="dialog">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg>
-          <span>Editar estilo</span>
+        <button class="match-filter-toggle" type="button" onclick="MatchManager.openMyProfile()" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          <span>Mi perfil</span>
         </button>
       </div>
       <div id="matchListView" class="match-card-grid" aria-live="polite"></div>
@@ -734,7 +734,7 @@
 <div class="modal" id="playerStyleModal">
   <div class="modal-box">
     <div class="modal-head"><h2>Editar estilo de jugador</h2><button class="close" onclick="closeModal('playerStyleModal')">×</button></div>
-    <p class="muted">Personaliza tus tarjetas en Jugadores y en tu perfil. El país se busca por nombre y muestra su bandera.</p>
+    <p class="muted">Edita tu información y el estilo de tu tarjeta. La vista previa se actualiza mientras escribes.</p>
     <form id="playerStyleForm" class="profile-form admin-form style-form"></form>
     <datalist id="styleCountryList"></datalist>
   </div>
