@@ -605,5 +605,17 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-23T18:17:47.261Z"
+  },
+  {
+    "id": "player-27de298d-66d3-47a0-97a3-af59a855c969",
+    "userId": "user-be1b251f-f2bc-4fc3-9b08-dcb16eb5788a",
+    "name": "Max Cuevas",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:18:06.398Z"
   }
 ]
