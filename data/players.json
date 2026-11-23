@@ -557,5 +557,17 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-23T18:14:57.395Z"
+  },
+  {
+    "id": "player-1edfcee8-e743-4494-a463-160e5da2e41a",
+    "userId": "user-4eca25e0-e133-4589-aed2-4cb19bc7b3bd",
+    "name": "Sthephanie Cascallar",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:16:21.963Z"
   }
 ]
