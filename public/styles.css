@@ -347,7 +347,7 @@ main { max-width: 1200px; margin: auto; padding: 0 5%; }
 .ranking-view-toggle { display: inline-flex; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: #fff; }
 .ranking-view-toggle button { border: 0; background: transparent; padding: 8px 18px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 800; color: var(--muted); cursor: pointer; transition: background .2s, color .2s; }
 .ranking-view-toggle button.active { background: var(--navy); color: #fff; }
-.ranking3d { position: relative; height: 420px; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--navy); box-shadow: var(--shadow); }
+.ranking3d { position: relative; height: 560px; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 10%, #1b3b55, var(--navy) 70%); box-shadow: var(--shadow); }
 .ranking3d canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; cursor: grab; }
 .ranking3d-info { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,.92); color: var(--navy); font-size: 12px; font-weight: 700; }
 /* SEPARATE STORE */
@@ -553,7 +553,7 @@ form select[multiple] { min-height: 120px; }
   .step { padding: 14px; }
   .filters { grid-template-columns: 1fr; gap: 8px; }
   .filters select, .filters input { min-width: 0; width: 100%; }
-  .ranking3d { height: 320px; }
+  .ranking3d { height: 430px; }
   .ranking-head-actions { width: 100%; justify-content: space-between; }
   .whatsapp-fab { right: 16px; bottom: 16px; width: 52px; height: 52px; }
   .whatsapp-bubble { right: 16px; bottom: 80px; }

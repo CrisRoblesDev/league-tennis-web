@@ -761,9 +761,10 @@ async function setupRanking3d() {
   if (!container || container.dataset.initialized === "true") return;
   container.dataset.initialized = "true";
   try {
-    const module = await import("./ranking3d.js");
-    window.__ranking3dUpdate = players => module.updateRanking3d(players);
-    await module.initRanking3d(container, players);
+    const module = await import("./ranking3d.js?v=2");
+    window.__ranking3dUpdate = (players, gender) => module.updateRanking3d(players, gender);
+    await module.initRanking3d(container, players, rankingGender);
+    filterPlayers();
   } catch {
     container.dataset.initialized = "";
     container.innerHTML = '<p class="muted" style="padding:20px">La vista 3D no está disponible en este navegador.</p>';
@@ -1861,7 +1862,7 @@ function filterPlayers() {
       <td class="ranking-edit-col"><button class="btn btn-sm btn-secondary" type="button" onclick="openAdminPlayerEditor('${escapeHtml(p.id)}')" aria-label="Editar ${escapeHtml(p.name)}">✎</button></td>
     </tr>`;
   }).join("");
-  window.__ranking3dUpdate?.(filtered);
+  window.__ranking3dUpdate?.(filtered, rankingGender);
 }
 
 // ============ ADMIN: EDICIÓN DE JUGADORES DESDE LA PÁGINA PÚBLICA ============
