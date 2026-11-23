@@ -417,9 +417,12 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "mujeres",
-    "matches": 0,
+    "matches": 2,
     "points": 0,
-    "created": "2026-11-18T19:36:12.570Z"
+    "created": "2026-11-18T19:36:12.570Z",
+    "country": "Rusia",
+    "bio": null,
+    "manualPoints": 1
   },
   {
     "id": "player-bac7b039-5c06-4bbd-98da-344b47abd82d",
