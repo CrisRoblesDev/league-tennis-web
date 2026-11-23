@@ -569,5 +569,17 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-23T18:16:21.963Z"
+  },
+  {
+    "id": "player-062e6221-f584-44fa-8ba9-ded26f60c77c",
+    "userId": "user-a3002558-7133-4cf2-a246-aec97fc783e0",
+    "name": "Rodrigo Pérez",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:16:56.209Z"
   }
 ]
