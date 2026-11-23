@@ -761,7 +761,7 @@ async function setupRanking3d() {
   if (!container || container.dataset.initialized === "true") return;
   container.dataset.initialized = "true";
   try {
-    const module = await import("./ranking3d.js?v=2");
+    const module = await import("./ranking3d.js?v=3");
     window.__ranking3dUpdate = (players, gender) => module.updateRanking3d(players, gender);
     await module.initRanking3d(container, players, rankingGender);
     filterPlayers();

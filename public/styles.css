@@ -349,7 +349,10 @@ main { max-width: 1200px; margin: auto; padding: 0 5%; }
 .ranking-view-toggle button.active { background: var(--navy); color: #fff; }
 .ranking3d { position: relative; height: 560px; margin: 0 0 20px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 10%, #1b3b55, var(--navy) 70%); box-shadow: var(--shadow); }
 .ranking3d canvas { display: block; width: 100% !important; height: 100% !important; touch-action: none; cursor: grab; }
-.ranking3d-info { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 24px); padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,.92); color: var(--navy); font-size: 12px; font-weight: 700; }
+.ranking3d-info { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 110px); padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,.92); color: var(--navy); font-size: 12px; font-weight: 700; }
+.ranking3d-controls { position: absolute; right: 12px; bottom: 12px; display: grid; gap: 6px; }
+.ranking3d-controls button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.28); border-radius: 9px; background: rgba(8,21,35,.82); color: #f5f9f4; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; backdrop-filter: blur(6px); }
+.ranking3d-controls button:hover { background: rgba(183,217,107,.28); border-color: var(--green); }
 /* SEPARATE STORE */
 .store-page { min-height: 100vh; background: var(--cream); }
 .store-page .header { flex-wrap: wrap; gap: 10px; }
