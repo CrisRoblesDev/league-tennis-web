@@ -117,7 +117,9 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 6
+    "manualPoints": 6,
+    "country": "Argentina",
+    "bio": null
   },
   {
     "id": "player-27e46df1-084c-4861-9257-7d90d4cc5eda",
