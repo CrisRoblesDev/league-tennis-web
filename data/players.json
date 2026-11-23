@@ -642,5 +642,20 @@
     "country": "Italia",
     "bio": null,
     "manualPoints": 0
+  },
+  {
+    "id": "player-abda6f52-950c-42ac-94eb-bc62dfaa0b9b",
+    "userId": "user-f5d8dc1b-e71d-490b-9968-b547f354ed03",
+    "name": "Giselle Halwani",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "Estados Unidos",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T19:54:27.475Z"
   }
 ]
