@@ -433,6 +433,29 @@ test("el perfil devuelve la posición del ranking y los seguidores", async () =>
   });
 });
 
+test("el perfil de una jugadora usa su ranking de mujeres, no el puesto global", async () => {
+  const { files, githubFetch } = createStore();
+  const cookie = await cookieFor("u1");
+  files.set("players.json", encode([
+    { id: "m1", userId: "u10", name: "Hombre 1", points: 10, matches: 10 },
+    { id: "m2", userId: "u11", name: "Hombre 2", points: 9, matches: 9 },
+    { id: "w1", userId: "u20", name: "Mujer 1", points: 8, matches: 8, gender: "mujeres" },
+    { id: "w2", userId: "u21", name: "Mujer 2", points: 7, matches: 7, gender: "mujeres" }
+  ]));
+  const { onRequestGet } = await import("../functions/api/players/[id].js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestGet({
+      request: request("https://league.example/api/players/w2", "GET", cookie),
+      env,
+      params: { id: "w2" }
+    });
+    const profile = await response.json();
+    assert.equal(profile.ranking, 2, "segunda dentro del ranking de mujeres");
+    assert.equal(profile.rankingGeneral, 4, "cuarta en el ranking global");
+    assert.equal(profile.points, 7);
+  });
+});
+
 test("seguir y dejar de seguir a un jugador persiste en follows.json", async () => {
   const { files, githubFetch } = createStore();
   const cookie = await cookieFor("u1");

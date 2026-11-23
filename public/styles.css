@@ -2119,6 +2119,7 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 .hub-tab.is-active:hover { color: #fff; }
 .hub-tab:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 .hub-tab svg { flex: 0 0 auto; }
+.hub-anchor { display: block; height: 1px; scroll-margin-top: calc(var(--header-h) + 84px); }
 .info-section { scroll-margin-top: calc(var(--header-h) + 12px); }
 .info-nav { border-color: rgba(76, 107, 38, .18); background: rgba(247, 250, 240, .9); }
 .info-nav-glider { background: linear-gradient(135deg, #3f6428, #6d9a3f); box-shadow: 0 6px 16px rgba(63, 100, 40, .24); }
@@ -2493,6 +2494,11 @@ select.match-scroll, select[size="6"] { overflow-y: auto; max-height: 220px; wid
 .match-tabs::-webkit-scrollbar { display: none; }
 .match-tabs button { flex: 1 0 auto; padding: 11px 18px; border: 0; border-radius: 13px; background: transparent; color: #4d6070; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s; }
 .match-tabs button.is-active { background: linear-gradient(160deg, #17324c, #0d1f33); color: #fff; box-shadow: 0 12px 24px -14px rgba(16,36,58,.85), inset 0 1px 0 rgba(255,255,255,.18); }
+/* Desafíos y Encuentra tu partner son servicios distintos: cada uno entra
+   en su propia vista del gestor compartido. */
+#desafios[data-service="desafio"] [data-match-tab="players"] { display: none; }
+#desafios[data-service="partner"] [data-match-tab="mine"],
+#desafios[data-service="partner"] [data-match-tab="open"] { display: none; }
 
 .match-filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
 .match-filter-toggle { display: inline-flex; align-items: center; gap: 9px; padding: 11px 16px; border: 1px solid var(--m-glass-line); border-radius: 16px; background: rgba(255,255,255,.62); backdrop-filter: blur(14px) saturate(150%); -webkit-backdrop-filter: blur(14px) saturate(150%); color: var(--navy); font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 14px 26px -22px rgba(16,36,58,.7); transition: border-color .2s, box-shadow .2s, transform .1s; }

@@ -32,7 +32,8 @@
         <a href="#ranking" aria-label="Ranking"><span>Ranking</span></a>
       </div>
     </div>
-    <a href="#desafios" aria-label="ENCUENTRA TU PARTNER" title="ENCUENTRA TU PARTNER"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg><span>ENCUENTRA TU PARTNER</span></a>
+    <a href="#desafios" aria-label="DESAFÍOS" title="DESAFÍOS"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 4h12v5a6 6 0 0 1-12 0V4ZM6 6H3v2a4 4 0 0 0 4 4M18 6h3v2a4 4 0 0 1-4 4M9 20h6M12 15v5"/></svg><span>DESAFÍOS</span></a>
+    <a href="#partner" aria-label="ENCUENTRA TU PARTNER" title="ENCUENTRA TU PARTNER"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg><span>ENCUENTRA TU PARTNER</span></a>
     <a href="#reglamento" aria-label="Reglamento" title="Reglamento"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7 8h10v8H7zM9 12H7l2 2 4-4"/></svg><span>REGLAMENTO</span></a>
     <a href="#accesorios" aria-label="Accesorios" title="Accesorios"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2"/></svg><span>ACCESORIOS</span></a>
     <a href="#libros" aria-label="Libros" title="Libros"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>LIBROS</span></a>
@@ -107,6 +108,10 @@
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20v-6M10 20V6M16 20v-9M22 20V4"/></svg>
         <span>Ranking</span>
       </button>
+      <button type="button" class="hub-tab" data-hub-tab="desafio" role="tab" aria-selected="false" onclick="setHubTab('desafio')">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 4h12v5a6 6 0 0 1-12 0V4ZM6 6H3v2a4 4 0 0 0 4 4M18 6h3v2a4 4 0 0 1-4 4M9 20h6M12 15v5"/></svg>
+        <span>DESAFÍOS</span>
+      </button>
       <button type="button" class="hub-tab" data-hub-tab="partner" role="tab" aria-selected="false" onclick="setHubTab('partner')">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
         <span>ENCUENTRA TU PARTNER</span>
@@ -168,18 +173,19 @@
     <div id="resultsList" class="results-list"></div>
     </div>
 
-    <div class="hub-panel" id="desafios" data-hub-panel="partner" role="tabpanel" hidden>
+    <span id="partner" class="hub-anchor" aria-hidden="true"></span>
+    <div class="hub-panel" id="desafios" data-hub-panel="desafio partner" data-service="desafio" role="tabpanel" hidden>
     <div class="match-app-bar">
       <button class="match-app-close" type="button" onclick="MatchManager.closeApp()" aria-label="Cerrar">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       </button>
-      <strong>ENCUENTRA TU PARTNER</strong>
+      <strong data-hub-service-title>DESAFÍOS</strong>
     </div>
     <div class="section-head match-manager-head">
       <div>
-        <span class="section-kicker">UN RIVAL TE ESPERA</span>
-        <h2>ENCUENTRA TU PARTNER</h2>
-        <p class="section-sub">Crea partidos, desafía jugadores y coordina cada encuentro en un solo lugar.</p>
+        <span class="section-kicker" data-hub-service-kicker>TUS PARTIDOS, BAJO CONTROL</span>
+        <h2 data-hub-service-title>DESAFÍOS</h2>
+        <p class="section-sub" data-hub-service-sub>Crea desafíos, gestiona jugadores y registra resultados de tus encuentros.</p>
       </div>
       <div class="challenge-heading-actions">
         <span class="challenge-count" id="matchCount">Cargando partidos...</span>

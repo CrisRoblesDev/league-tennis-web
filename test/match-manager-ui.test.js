@@ -23,6 +23,18 @@ test("la hoja modal no queda atrapada en el panel animado", () => {
   assert.doesNotMatch(panel, /id="matchDetailView"/);
 });
 
+test("cada servicio del gestor muestra su propia vista", () => {
+  const css = read("styles.css");
+  const manager = css.slice(css.indexOf("/* ===== MATCH MANAGER ===== */"));
+  assert.match(manager, /#desafios\[data-service="desafio"\] \[data-match-tab="players"\] \{ display: none; \}/);
+  assert.match(manager, /#desafios\[data-service="partner"\] \[data-match-tab="mine"\]/);
+
+  const js = read("matches.js");
+  assert.match(js, /function setTab\(tab\) \{/);
+  assert.match(js, /getTab: \(\) => state\.tab/);
+  assert.match(js, /if \(activeHubTab === "partner"\) state\.tab = "players"/);
+});
+
 test("el modal de creación explica cada bloque del formulario", () => {
   const html = read("index.html");
   const modal = html.slice(html.indexOf('id="matchCreateModal"'), html.indexOf('id="profileEditModal"'));

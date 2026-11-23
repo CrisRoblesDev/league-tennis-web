@@ -268,6 +268,16 @@
     if (count) count.textContent = tr(`${items.length} ${state.tab === "players" ? "jugadores" : "partidos"}`);
   }
 
+  function setTab(tab) {
+    const next = ["mine", "open", "players"].includes(tab) ? tab : "mine";
+    closeChat();
+    state.tab = next;
+    state.detailId = null;
+    state.profileId = null;
+    renderList();
+    startTimers();
+  }
+
   function deadlineLabel() {
     if (!state.expiresAt) return "";
     const remaining = state.expiresAt - Date.now();
@@ -1070,15 +1080,11 @@
 
   function init() {
     document.querySelectorAll("[data-match-tab]").forEach(button => {
-      button.addEventListener("click", () => {
-        closeChat();
-        state.tab = button.dataset.matchTab;
-        state.detailId = null;
-        state.profileId = null;
-        renderList();
-        startTimers();
-      });
+      button.addEventListener("click", () => setTab(button.dataset.matchTab));
     });
+    // "Encuentra tu partner" entra directamente en la vista de jugadores.
+    const activeHubTab = document.querySelector?.("[data-hub-tab].is-active")?.dataset?.hubTab;
+    if (activeHubTab === "partner") state.tab = "players";
     ["matchLevelFilter", "matchZoneFilter", "matchDateFilter", "matchOrderFilter"].forEach(id => {
       document.getElementById(id)?.addEventListener("input", renderList);
     });
@@ -1162,6 +1168,8 @@
   window.MatchManager = {
     init,
     refresh,
+    setTab,
+    getTab: () => state.tab,
     openCreate,
     openFilters,
     resetFilters,

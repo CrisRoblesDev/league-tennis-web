@@ -403,6 +403,28 @@ function moveHubGlider() {
   }
 }
 
+function panelForHubTab(tab) {
+  return [...document.querySelectorAll("[data-hub-panel]")]
+    .find(panel => String(panel.dataset.hubPanel || "").split(/\s+/).includes(tab));
+}
+
+function applyChallengeService(tab) {
+  const panel = document.getElementById("desafios");
+  if (!panel) return;
+  const partner = tab === "partner";
+  panel.dataset.service = tab;
+  document.querySelectorAll("[data-hub-service-title]").forEach(element => {
+    element.textContent = partner ? "ENCUENTRA TU PARTNER" : "DESAFÍOS";
+  });
+  const kicker = document.querySelector("[data-hub-service-kicker]");
+  if (kicker) kicker.textContent = partner ? "UN RIVAL TE ESPERA" : "TUS PARTIDOS, BAJO CONTROL";
+  const sub = document.querySelector("[data-hub-service-sub]");
+  if (sub) sub.textContent = partner
+    ? "Busca jugadores, conoce su estilo y desafíalos desde aquí."
+    : "Crea desafíos, gestiona jugadores y registra resultados de tus encuentros.";
+  window.MatchManager?.setTab?.(partner ? "players" : "mine");
+}
+
 function setHubTab(tab, options = {}) {
   const tabs = [...document.querySelectorAll("[data-hub-tab]")];
   if (!tabs.length) return;
@@ -413,14 +435,16 @@ function setHubTab(tab, options = {}) {
     button.setAttribute("aria-selected", active ? "true" : "false");
   });
   document.querySelectorAll("[data-hub-panel]").forEach(panel => {
-    panel.hidden = panel.dataset.hubPanel !== target;
+    panel.hidden = !String(panel.dataset.hubPanel || "").split(/\s+/).includes(target);
   });
   if (target === "store") setHomeStoreTab(options.storeTab || "accesorios");
+  if (target === "desafio" || target === "partner") applyChallengeService(target);
   requestAnimationFrame(moveHubGlider);
 }
 
 function hubStateFromHash(hash) {
-  if (hash === "#desafios") return { tab: "partner" };
+  if (hash === "#desafios") return { tab: "desafio" };
+  if (hash === "#partner") return { tab: "partner" };
   if (hash === "#accesorios") return { tab: "store", storeTab: "accesorios" };
   if (hash === "#libros") return { tab: "store", storeTab: "libros" };
   return { tab: "ranking" };
@@ -432,7 +456,7 @@ function initHomeHub() {
     const state = hubStateFromHash(location.hash);
     setHubTab(state.tab, { storeTab: state.storeTab });
     if (state.tab === "ranking" && location.hash !== "#ranking") return;
-    const panel = document.querySelector(`[data-hub-panel="${state.tab}"]`);
+    const panel = panelForHubTab(state.tab);
     if (!panel) return;
     const behavior = first ? "auto" : "smooth";
     const go = () => panel.scrollIntoView({ behavior, block: "start" });
@@ -3386,10 +3410,23 @@ function closeAccountMenu() {
 function initNavScrollSpy() {
   const targets = [...document.querySelectorAll('#nav a[href^="#"]')]
     .filter(link => link.getAttribute("href") !== "#main-draw")
-    .map(link => ({ link, section: document.getElementById(link.getAttribute("href").slice(1)) }))
+    .map(link => {
+      const href = link.getAttribute("href");
+      // Desafíos y Encuentra tu partner comparten el panel del gestor.
+      const sectionId = href === "#partner" ? "desafios" : href.slice(1);
+      return { link, href, section: document.getElementById(sectionId) };
+    })
     .filter(item => item.section);
   if (!targets.length) return;
   let pending = false;
+  const setActive = current => {
+    let activeHref = current?.href;
+    if (current?.section?.id === "desafios") {
+      const hubTab = document.querySelector?.("[data-hub-tab].is-active")?.dataset?.hubTab;
+      activeHref = hubTab === "partner" ? "#partner" : "#desafios";
+    }
+    targets.forEach(({ link, href }) => link.classList.toggle("is-active", href === activeHref));
+  };
   const update = () => {
     pending = false;
     const hash = location.hash;
@@ -3398,7 +3435,7 @@ function initNavScrollSpy() {
         : hash === "#faq" ? "#reglamento"
         : hash === "#libros" ? "#accesorios"
         : hash;
-      targets.forEach(({ link }) => link.classList.toggle("is-active", link.getAttribute("href") === href));
+      setActive(targets.find(item => item.href === href));
       return;
     }
     const line = 200;
@@ -3413,7 +3450,7 @@ function initNavScrollSpy() {
         current = target;
       }
     }
-    targets.forEach(({ link }) => link.classList.toggle("is-active", link === current?.link));
+    setActive(current);
   };
   window.addEventListener("scroll", () => {
     if (pending) return;

@@ -4,11 +4,19 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("los menús público y de administración usan ENCUENTRA TU PARTNER", () => {
+test("los menús público y de administración ofrecen DESAFÍOS y ENCUENTRA TU PARTNER", () => {
   const index = read("../public/index.html");
-  assert.match(index, /<span>ENCUENTRA TU PARTNER<\/span>/);
-  assert.match(index, /<h2>ENCUENTRA TU PARTNER<\/h2>/);
-  assert.doesNotMatch(index, /<span>DESAFÍOS<\/span>/);
+  const nav = index.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.match(nav, /<span>DESAFÍOS<\/span>/);
+  assert.match(nav, /<span>ENCUENTRA TU PARTNER<\/span>/);
+  assert.match(index, /data-hub-tab="desafio"/);
+  assert.match(index, /data-hub-tab="partner"/);
+  assert.match(index, /<h2 data-hub-service-title>DESAFÍOS<\/h2>/);
+
+  const admin = read("../public/admin.html");
+  const adminNav = admin.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.match(adminNav, /<span>DESAFÍOS<\/span>/);
+  assert.match(adminNav, /<span>ENCUENTRA TU PARTNER<\/span>/);
 
   const main = read("../public/main.js");
   assert.match(main, /<option value="challenges">ENCUENTRA TU PARTNER<\/option>/);

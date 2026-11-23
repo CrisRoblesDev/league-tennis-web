@@ -15,13 +15,19 @@ export async function onRequestGet({ request, env, params }) {
   const player = players.find(item => item && item.id === params.id);
   if (!player) return jsonResponse({ error: "Player not found" }, 404);
   const ranked = buildRanking(players, results, tournaments);
-  const position = ranked.findIndex(item => item.id === player.id);
-  const entry = ranked[position] || player;
+  const modality = item => (item?.gender === "mujeres" ? "mujeres" : "hombres");
+  // El ranking público se muestra por modalidad (pestaña Hombres / Mujeres),
+  // así que la posición del perfil debe calcularse dentro de ese mismo grupo.
+  const sameModality = ranked.filter(item => modality(item) === modality(player));
+  const position = sameModality.findIndex(item => item.id === player.id);
+  const generalPosition = ranked.findIndex(item => item.id === player.id);
+  const entry = (position >= 0 ? sameModality[position] : ranked[generalPosition]) || player;
   return jsonResponse({
     ...player,
     points: entry.points,
     matches: entry.matches,
     ranking: position >= 0 ? position + 1 : null,
+    rankingGeneral: generalPosition >= 0 ? generalPosition + 1 : null,
     following: follows.some(item => item && item.followerUserId === userId && item.targetPlayerId === player.id),
     followers: follows.filter(item => item && item.targetPlayerId === player.id).length,
     followingCount: follows.filter(item => item && item.followerUserId === player.userId).length

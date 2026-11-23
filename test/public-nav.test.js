@@ -34,6 +34,18 @@ test("el menú muestra Accesorios y ya no Ropa", () => {
   assert.match(nav, /<span>ACCESORIOS<\/span>/, "el menú debe ofrecer Accesorios");
 });
 
+test("Desafíos y Encuentra tu partner son servicios separados en nav y pestañas", () => {
+  const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.match(nav, /href="#desafios"[^>]*>[\s\S]*?<span>DESAFÍOS<\/span>/);
+  assert.match(nav, /href="#partner"[^>]*>[\s\S]*?<span>ENCUENTRA TU PARTNER<\/span>/);
+
+  const hub = html.match(/<nav class="hub-nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.match(hub, /data-hub-tab="desafio"[\s\S]*?<span>DESAFÍOS<\/span>/);
+  assert.match(hub, /data-hub-tab="partner"[\s\S]*?<span>ENCUENTRA TU PARTNER<\/span>/);
+  assert.match(html, /id="partner" class="hub-anchor"/);
+  assert.match(html, /id="desafios" data-hub-panel="desafio partner"/);
+});
+
 test("el enlace Tienda del pie apunta a la tienda, no a un ancla inexistente", () => {
   assert.doesNotMatch(html, /href="#tienda"/);
   assert.match(html, /<a href="\/tienda">Tienda<\/a>/);
