@@ -5,9 +5,10 @@ import { readFileSync } from "node:fs";
 const main = readFileSync(new URL("../public/main.js", import.meta.url), "utf8");
 const matches = readFileSync(new URL("../public/matches.js", import.meta.url), "utf8");
 
-test("Rusia y Ucrania están disponibles como nacionalidad", () => {
+test("Rusia, Ucrania e Israel están disponibles como nacionalidad", () => {
   assert.match(main, /name: "Rusia", flag: "🇷🇺"/);
   assert.match(main, /name: "Ucrania", flag: "🇺🇦"/);
+  assert.match(main, /name: "Israel", flag: "🇮🇱"/);
 });
 
 test("todas las vistas usan la misma resolución de banderas", () => {

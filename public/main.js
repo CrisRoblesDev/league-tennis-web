@@ -27,7 +27,7 @@ const COUNTRIES = [
   { name: "Perú", flag: "🇵🇪" }, { name: "Puerto Rico", flag: "🇵🇷" }, { name: "República Dominicana", flag: "🇩🇴" },
   { name: "Uruguay", flag: "🇺🇾" }, { name: "Venezuela", flag: "🇻🇪" }, { name: "Alemania", flag: "🇩🇪" },
   { name: "Francia", flag: "🇫🇷" }, { name: "Italia", flag: "🇮🇹" }, { name: "Portugal", flag: "🇵🇹" },
-  { name: "Reino Unido", flag: "🇬🇧" }, { name: "Rusia", flag: "🇷🇺" }, { name: "Ucrania", flag: "🇺🇦" },
+  { name: "Israel", flag: "🇮🇱" }, { name: "Reino Unido", flag: "🇬🇧" }, { name: "Rusia", flag: "🇷🇺" }, { name: "Ucrania", flag: "🇺🇦" },
   { name: "Otro", flag: "🏳️" }
 ];
 
