@@ -523,5 +523,18 @@
     "role": "user",
     "created": "2026-11-23T02:21:50.215Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-3a82f3b1-6028-413a-aa09-0f43c35a4987",
+    "name": "Marc Zimmerman",
+    "email": "zmarc@outlook.com",
+    "password": "pbkdf2$100000$Zif6kI4h_UFIPWjCC5kKKA$2UjLLKePZ6KIBiDSStZypHUkYJ0Gx21hm6GmL1r6xa4",
+    "phone": "+1 (786) 443-0040",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Estados Unidos",
+    "role": "user",
+    "created": "2026-11-23T02:30:27.589Z",
+    "membershipActive": false
   }
 ]
