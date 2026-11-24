@@ -562,5 +562,18 @@
     "role": "member",
     "created": "2026-11-23T23:59:55.673Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-4bb46908-0b17-41bc-b405-c61de98c09d5",
+    "name": "Adrian tello",
+    "email": "adriantello790@gmail.com",
+    "password": "pbkdf2$100000$ml5xy3S41k-AsW4ZluiLaQ$w75he3Tvf4NT0gMX4FusUq2BabCNf-lyW8p-LDdnZhs",
+    "phone": "+1 (786) 253-0258",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Peru",
+    "role": "user",
+    "created": "2026-11-24T03:13:18.345Z",
+    "membershipActive": false
   }
 ]
