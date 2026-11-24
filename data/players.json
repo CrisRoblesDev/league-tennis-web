@@ -670,6 +670,9 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-24T03:03:04.149Z"
+    "created": "2026-11-24T03:03:04.149Z",
+    "country": "Colombia",
+    "bio": null,
+    "manualPoints": 0
   }
 ]
