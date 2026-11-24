@@ -680,5 +680,20 @@
     "country": "Colombia",
     "bio": null,
     "manualPoints": 0
+  },
+  {
+    "id": "player-8184a114-f494-4ebf-ba08-099be33e7426",
+    "userId": "user-4bb46908-0b17-41bc-b405-c61de98c09d5",
+    "name": "Adrian tello",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "Perú",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-24T03:13:45.984Z"
   }
 ]
