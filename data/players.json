@@ -239,7 +239,9 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-06T21:58:15.317Z",
-    "manualPoints": 13
+    "manualPoints": 13,
+    "country": "Estados Unidos",
+    "bio": null
   },
   {
     "id": "player-cc06f448-6d9a-4cfa-bd2e-8e968255cb16",
