@@ -576,5 +576,18 @@
     "role": "member",
     "created": "2026-11-24T03:13:18.345Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-6ade2164-a178-4acb-a280-7cc2e664f776",
+    "name": "Antony ZOUZOUT",
+    "email": "azouzout@gmail.com",
+    "password": "pbkdf2$100000$y2XrbvKPs2EwsbRMn1L24Q$6jqv-Mv-CyVeBzqh0rh3hRYL_Z4We_VNtWFK4e-7tvQ",
+    "phone": "+15615463389",
+    "level": "",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "French",
+    "role": "user",
+    "created": "2026-11-24T23:19:42.100Z",
+    "membershipActive": false
   }
 ]
