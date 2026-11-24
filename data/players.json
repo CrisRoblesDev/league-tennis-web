@@ -598,7 +598,10 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-23T18:16:56.209Z"
+    "created": "2026-11-23T18:16:56.209Z",
+    "country": "Canadá",
+    "bio": null,
+    "manualPoints": 0
   },
   {
     "id": "player-05422cd2-afe6-41ff-9919-46767a8d1f81",
