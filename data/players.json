@@ -657,5 +657,17 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-23T19:54:27.475Z"
+  },
+  {
+    "id": "player-2427e3e2-060c-48a9-ac8a-0e43f1e6673e",
+    "userId": "user-1c0e1d8c-14fa-49b1-9294-44144331fbfb",
+    "name": "Julian Santana",
+    "level": "4.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-24T03:03:04.149Z"
   }
 ]
