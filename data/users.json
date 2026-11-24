@@ -158,7 +158,7 @@
     "id": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
     "name": "Felipe Camposano",
     "email": "felipe@kamkos.com",
-    "password": "pbkdf2$100000$feKWg8clsG-eqXJo6CypOg$UB__3RVOFDC6fhe191UtIhN3udtaHxOafOQTH3Mjge8",
+    "password": "pbkdf2$100000$U8p8N4VIygS2uhffa1VRiA$7hZ0Havj5VgYdFudOZH5TwZvKB3ZYCd-po5NPMG2eVs",
     "phone": "+17866692625",
     "level": "3.5",
     "zone": "Aventura / Sunny Isles",
@@ -166,7 +166,8 @@
     "created": "2026-11-03T02:50:34.510Z",
     "membershipActive": true,
     "temporary": true,
-    "nationality": "Chile"
+    "nationality": "Chile",
+    "passwordRecoveredAt": "2026-11-24T19:43:17.229Z"
   },
   {
     "id": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
