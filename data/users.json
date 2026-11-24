@@ -559,8 +559,8 @@
     "level": "4.5",
     "zone": "Aventura / Sunny Isles",
     "nationality": "Colombia",
-    "role": "user",
+    "role": "member",
     "created": "2026-11-23T23:59:55.673Z",
-    "membershipActive": false
+    "membershipActive": true
   }
 ]
