@@ -572,8 +572,8 @@
     "level": "3.5",
     "zone": "Aventura / Sunny Isles",
     "nationality": "Peru",
-    "role": "user",
+    "role": "member",
     "created": "2026-11-24T03:13:18.345Z",
-    "membershipActive": false
+    "membershipActive": true
   }
 ]
