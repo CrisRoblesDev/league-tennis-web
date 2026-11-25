@@ -738,5 +738,20 @@
     "points": 0,
     "created": "2026-11-25T15:36:41.450Z",
     "manualPoints": 6
+  },
+  {
+    "id": "player-33e7d014-0fe0-463b-9259-162f794063ff",
+    "userId": "user-092c8cf5-2aa3-472d-9fea-0ed1197e09c4",
+    "name": "Wolodymyr D",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "dobles_mixtos",
+    "gender": "hombres",
+    "country": "Ucrania",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-25T23:07:46.533Z"
   }
 ]
