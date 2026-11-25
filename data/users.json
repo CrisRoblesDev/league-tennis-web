@@ -437,7 +437,7 @@
     "id": "user-d6d3fbc3-d7bc-4beb-b120-5e75e9999ca6",
     "name": "Jana",
     "email": "spesjana@gmail.com",
-    "password": "pbkdf2$100000$yXbeNLUZkSM11PpfDCLMPQ$GatzDeLk_7l7qQJQzc9EaefmcuXNiHa-4SVNMH-GJ0Y",
+    "password": "pbkdf2$100000$d0k4ECOWXbRkWRrSshq6CQ$e4y_YnS7slWjfE5tsdQ_m2vlZxAK4GInwVQKwfkBvJk",
     "phone": "+1 (617) 955-3584",
     "level": "3.0",
     "zone": "Aventura / Sunny Isles",
@@ -445,7 +445,7 @@
     "role": "member",
     "created": "2026-11-18T23:02:31.970Z",
     "membershipActive": true,
-    "passwordRecoveredAt": "2026-11-23T01:49:32.151Z"
+    "passwordRecoveredAt": "2026-11-25T21:57:51.340Z"
   },
   {
     "id": "user-11ea143f-788b-4ed8-bd8c-f97b5a2fc16b",
