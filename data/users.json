@@ -589,5 +589,18 @@
     "role": "user",
     "created": "2026-11-24T23:19:42.100Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-4a8e3856-ec71-4f0b-af9f-a7d18a6b935a",
+    "name": "Mike Baruh",
+    "email": "mikebaruh@gmail.com",
+    "password": "pbkdf2$100000$9iaxUKAmZTXN4faG0lpivw$UGe0yodJdAnYLLJ8UIoUzq5gZde2k6AJ3A-nLePd8qc",
+    "phone": "+13057467301",
+    "level": "4.5",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Israel",
+    "role": "user",
+    "created": "2026-11-25T15:35:40.260Z",
+    "membershipActive": false
   }
 ]
