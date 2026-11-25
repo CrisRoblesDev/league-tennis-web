@@ -489,12 +489,13 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "mujeres",
-    "country": "",
-    "bio": "",
+    "country": "Estados Unidos",
+    "bio": null,
     "photo": null,
     "matches": 0,
     "points": 0,
-    "created": "2026-11-18T23:20:31.031Z"
+    "created": "2026-11-18T23:20:31.031Z",
+    "manualPoints": 0
   },
   {
     "id": "player-9fbbfe64-dae8-42c2-9e73-796bb4b924b0",
