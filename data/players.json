@@ -710,5 +710,20 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-24T23:21:04.511Z"
+  },
+  {
+    "id": "player-9141484c-705f-4957-97c4-a2e08739fc73",
+    "userId": "user-4a8e3856-ec71-4f0b-af9f-a7d18a6b935a",
+    "name": "Mike Baruh",
+    "level": "4.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "Israel",
+    "bio": "One-handed backhand",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-25T15:36:41.450Z"
   }
 ]
