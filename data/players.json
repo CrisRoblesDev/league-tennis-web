@@ -719,11 +719,12 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "hombres",
-    "country": "Israel",
+    "country": "Francia",
     "bio": "One-handed backhand",
     "photo": null,
     "matches": 0,
     "points": 0,
-    "created": "2026-11-25T15:36:41.450Z"
+    "created": "2026-11-25T15:36:41.450Z",
+    "manualPoints": 0
   }
 ]
