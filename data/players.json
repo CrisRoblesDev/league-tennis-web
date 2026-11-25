@@ -704,12 +704,13 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "hombres",
-    "country": "French",
-    "bio": "",
+    "country": "Francia",
+    "bio": null,
     "photo": null,
     "matches": 0,
     "points": 0,
-    "created": "2026-11-24T23:21:04.511Z"
+    "created": "2026-11-24T23:21:04.511Z",
+    "manualPoints": 0
   },
   {
     "id": "player-9141484c-705f-4957-97c4-a2e08739fc73",
