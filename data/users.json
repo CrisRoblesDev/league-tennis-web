@@ -602,5 +602,18 @@
     "role": "member",
     "created": "2026-11-25T15:35:40.260Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-092c8cf5-2aa3-472d-9fea-0ed1197e09c4",
+    "name": "Wolodymyr",
+    "email": "vbd111@gmail.com",
+    "password": "pbkdf2$100000$YPSZyTOpTeZEkPKkKTmzFw$TWMEQeHis93WMJbxdc9G1hKkc5uJUVweQn6NOjw762U",
+    "phone": "9546509190",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Ukraine",
+    "role": "user",
+    "created": "2026-11-25T23:03:41.542Z",
+    "membershipActive": false
   }
 ]
