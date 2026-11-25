@@ -334,12 +334,14 @@
     "name": "Kelly ruller",
     "level": "3.0",
     "zone": "Aventura / Sunny Isles",
-    "matches": 0,
+    "matches": 1,
     "points": 0,
     "manualPoints": 0,
     "category": "singles",
     "gender": "mujeres",
-    "created": "2026-11-13T03:31:39.678Z"
+    "created": "2026-11-13T03:31:39.678Z",
+    "country": "Estados Unidos",
+    "bio": null
   },
   {
     "id": "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
