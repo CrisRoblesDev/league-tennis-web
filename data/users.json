@@ -583,7 +583,7 @@
     "email": "azouzout@gmail.com",
     "password": "pbkdf2$100000$y2XrbvKPs2EwsbRMn1L24Q$6jqv-Mv-CyVeBzqh0rh3hRYL_Z4We_VNtWFK4e-7tvQ",
     "phone": "+15615463389",
-    "level": null,
+    "level": "3.5",
     "zone": "Aventura / Sunny Isles",
     "nationality": "French",
     "role": "member",
