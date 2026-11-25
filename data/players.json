@@ -593,7 +593,10 @@
     "gender": "mujeres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-23T18:16:21.963Z"
+    "created": "2026-11-23T18:16:21.963Z",
+    "country": "Argentina",
+    "bio": null,
+    "manualPoints": 0
   },
   {
     "id": "player-062e6221-f584-44fa-8ba9-ded26f60c77c",
