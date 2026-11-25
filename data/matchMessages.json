@@ -18,5 +18,15 @@
     "photo": null,
     "text": "Ffghvh",
     "created": "2026-11-22T15:32:40.587Z"
+  },
+  {
+    "id": "message-c52b7610-633b-4d68-9f8a-ee34d244f1e9",
+    "matchId": "match-e414d9ef-9c47-44c3-87c5-16bbb30b931e",
+    "userId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "playerId": "player-6dd454f9-531c-484f-996b-33e6c6f5a976",
+    "name": "Jesús Har",
+    "photo": null,
+    "text": "Hola",
+    "created": "2026-11-25T17:33:58.394Z"
   }
 ]
