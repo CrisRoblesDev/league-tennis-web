@@ -615,5 +615,18 @@
     "role": "member",
     "created": "2026-11-25T23:03:41.542Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-f785031f-e270-4f74-b053-3a60e3dc8be3",
+    "name": "Noor blazekovic",
+    "email": "irreversibleprojects@gmail.com",
+    "password": "pbkdf2$100000$usn7my8GnEsmft0YvdMDMA$yNYDwirR55L6Zdamm53MuMQOS8TBin2wl6dU4QK35fg",
+    "phone": "+17864442790",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Estados Unidos",
+    "role": "user",
+    "created": "2026-11-26T15:23:34.121Z",
+    "membershipActive": false
   }
 ]
