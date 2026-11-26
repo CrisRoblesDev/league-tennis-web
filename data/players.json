@@ -753,5 +753,20 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-25T23:07:46.533Z"
+  },
+  {
+    "id": "player-f565d0a1-2b6d-45d6-b6b0-eaa6014c4366",
+    "userId": "user-f785031f-e270-4f74-b053-3a60e3dc8be3",
+    "name": "Noor blazekovic",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "Estados Unidos",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-26T15:23:55.858Z"
   }
 ]
