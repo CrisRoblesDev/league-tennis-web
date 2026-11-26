@@ -173,13 +173,11 @@
         "player-99183ac7-a450-456a-a359-6f32efb90402"
       ]
     },
-    "status": "open",
-    "pendingRequests": [
-      "player-99183ac7-a450-456a-a359-6f32efb90402"
-    ],
+    "status": "scheduled",
+    "pendingRequests": [],
     "dateProposals": [],
     "result": null,
     "created": "2026-11-26T00:17:07.142Z",
-    "updated": "2026-11-26T00:17:07.142Z"
+    "updated": "2026-11-26T00:19:48.218Z"
   }
 ]
