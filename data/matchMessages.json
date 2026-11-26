@@ -28,5 +28,15 @@
     "photo": null,
     "text": "Hola",
     "created": "2026-11-25T17:33:58.394Z"
+  },
+  {
+    "id": "message-c4363a93-10e7-4d1c-a836-6be4a5eaa313",
+    "matchId": "match-e01638e4-6baf-4e3c-a68c-e704f2365e49",
+    "userId": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+    "playerId": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
+    "name": "Roberto Estrugo",
+    "photo": null,
+    "text": "Hi there, I am confused is this for real or just a simulation? Time looks weird!!!",
+    "created": "2026-11-26T00:08:45.699Z"
   }
 ]
