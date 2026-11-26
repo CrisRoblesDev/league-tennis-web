@@ -149,5 +149,37 @@
     "result": null,
     "created": "2026-11-20T13:05:43.637Z",
     "updated": "2026-11-20T13:05:43.637Z"
+  },
+  {
+    "id": "match-b7b75116-4769-4701-8dc4-a13a392c4c74",
+    "creatorUserId": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+    "creatorPlayerId": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
+    "sport": "tennis",
+    "format": "singles",
+    "date": "2026-11-29",
+    "startTime": "10:00",
+    "endTime": "",
+    "court": "Canas Turnberry",
+    "zone": "Aventura / Sunny Isles",
+    "level": "3.5",
+    "notes": "",
+    "bestOf": 3,
+    "cardColor": "#d8f3dc",
+    "slots": {
+      "A": [
+        "player-8bc1391d-4981-424e-8bc9-16e6a6238b78"
+      ],
+      "B": [
+        "player-99183ac7-a450-456a-a359-6f32efb90402"
+      ]
+    },
+    "status": "open",
+    "pendingRequests": [
+      "player-99183ac7-a450-456a-a359-6f32efb90402"
+    ],
+    "dateProposals": [],
+    "result": null,
+    "created": "2026-11-26T00:17:07.142Z",
+    "updated": "2026-11-26T00:17:07.142Z"
   }
 ]
