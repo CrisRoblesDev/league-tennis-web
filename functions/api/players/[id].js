@@ -15,13 +15,19 @@ export async function onRequestGet({ request, env, params }) {
   const player = players.find(item => item && item.id === params.id);
   if (!player) return jsonResponse({ error: "Player not found" }, 404);
   const ranked = buildRanking(players, results, tournaments);
-  const position = ranked.findIndex(item => item.id === player.id);
-  const entry = ranked[position] || player;
+  const modality = item => (item?.gender === "mujeres" ? "mujeres" : "hombres");
+  // El ranking público se muestra por modalidad (pestaña Hombres / Mujeres),
+  // así que la posición del perfil debe calcularse dentro de ese mismo grupo.
+  const sameModality = ranked.filter(item => modality(item) === modality(player));
+  const position = sameModality.findIndex(item => item.id === player.id);
+  const generalPosition = ranked.findIndex(item => item.id === player.id);
+  const entry = (position >= 0 ? sameModality[position] : ranked[generalPosition]) || player;
   return jsonResponse({
     ...player,
     points: entry.points,
     matches: entry.matches,
     ranking: position >= 0 ? position + 1 : null,
+    rankingGeneral: generalPosition >= 0 ? generalPosition + 1 : null,
     following: follows.some(item => item && item.followerUserId === userId && item.targetPlayerId === player.id),
     followers: follows.filter(item => item && item.targetPlayerId === player.id).length,
     followingCount: follows.filter(item => item && item.followerUserId === player.userId).length
@@ -59,10 +65,11 @@ export async function onRequestPatch({ request, env, params }) {
     }
   }
 
-  const players = await gRead(env, "players");
+  const [players, users] = await Promise.all([gRead(env, "players"), gRead(env, "users")]);
   const idx = players.findIndex(p => p.id === playerId);
   if (idx < 0) return jsonResponse({ error: "Player not found" }, 404);
-  if (players[idx].userId !== userId) return jsonResponse({ error: "You cannot edit this profile" }, 403);
+  const isAdmin = users.some(item => item && item.id === userId && item.role === "admin");
+  if (players[idx].userId !== userId && !isAdmin) return jsonResponse({ error: "You cannot edit this profile" }, 403);
 
   const player = players[idx];
   if (typeof b.name === "string" && b.name.trim()) player.name = b.name.trim().slice(0, 100);
@@ -84,6 +91,18 @@ export async function onRequestPatch({ request, env, params }) {
     const values = Array.isArray(b.courts) ? b.courts : b.courts.split(",");
     const courts = values.map(value => String(value).trim().slice(0, 40)).filter(Boolean).slice(0, 6);
     player.courts = courts.length ? courts : null;
+  }
+  // Solo el administrador puede ajustar partidos y el base de puntos del ranking.
+  if (isAdmin) {
+    if (Number.isInteger(b.matches) && b.matches >= 0 && b.matches <= 100000) player.matches = b.matches;
+    const pointsSource = b.manualPoints !== undefined ? b.manualPoints : b.points;
+    if (pointsSource !== undefined && pointsSource !== "") {
+      const points = Number(pointsSource);
+      if (!Number.isFinite(points) || points < 0 || points > 1000000) {
+        return jsonResponse({ error: "Invalid points" }, 400);
+      }
+      player.manualPoints = Math.floor(points);
+    }
   }
 
   await gWrite(env, "players", players);

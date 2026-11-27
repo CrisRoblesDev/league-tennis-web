@@ -27,16 +27,60 @@ const COUNTRIES = [
   { name: "Perú", flag: "🇵🇪" }, { name: "Puerto Rico", flag: "🇵🇷" }, { name: "República Dominicana", flag: "🇩🇴" },
   { name: "Uruguay", flag: "🇺🇾" }, { name: "Venezuela", flag: "🇻🇪" }, { name: "Alemania", flag: "🇩🇪" },
   { name: "Francia", flag: "🇫🇷" }, { name: "Italia", flag: "🇮🇹" }, { name: "Portugal", flag: "🇵🇹" },
-  { name: "Reino Unido", flag: "🇬🇧" }, { name: "Rusia", flag: "🇷🇺" }, { name: "Ucrania", flag: "🇺🇦" },
+  { name: "Israel", flag: "🇮🇱" }, { name: "Reino Unido", flag: "🇬🇧" }, { name: "Rusia", flag: "🇷🇺" }, { name: "Ucrania", flag: "🇺🇦" },
   { name: "Otro", flag: "🏳️" }
 ];
 
+const COUNTRY_ALIASES = {
+  "usa": "Estados Unidos", "eeuu": "Estados Unidos", "united states": "Estados Unidos",
+  "uk": "Reino Unido", "united kingdom": "Reino Unido", "gb": "Reino Unido",
+  "russia": "Rusia", "украина": "Ucrania", "ukraine": "Ucrania",
+  "spain": "España", "italy": "Italia", "france": "Francia", "germany": "Alemania",
+  "brazil": "Brasil", "canada": "Canadá", "mexico": "México", "peru": "Perú"
+};
+
+function normalizeCountryName(name) {
+  return String(name || "").trim().toLocaleLowerCase("es")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+function findCountry(name) {
+  const key = normalizeCountryName(name);
+  if (!key) return null;
+  const alias = COUNTRY_ALIASES[key];
+  const target = alias ? normalizeCountryName(alias) : key;
+  return COUNTRIES.find(item => normalizeCountryName(item.name) === target) || null;
+}
+
+// Única fuente de banderas para ranking, perfil de jugador y editor de estilo.
 function countryFlag(name) {
-  const country = COUNTRIES.find(item => item.name === name);
-  return country ? country.flag : "";
+  return findCountry(name)?.flag || "";
+}
+
+function countryLabel(name) {
+  return findCountry(name)?.name || String(name || "").trim() || "";
+}
+
+function countryOptions(selected) {
+  const current = normalizeCountryName(selected);
+  return `<option value="">Selecciona un país</option>` + COUNTRIES.map(country =>
+    `<option value="${escapeHtml(country.name)}"${normalizeCountryName(country.name) === current ? " selected" : ""}>${country.flag} ${escapeHtml(country.name)}</option>`
+  ).join("");
+}
+
+function countryFlagOption(country) {
+  return `${countryFlag(country.name)} ${escapeHtml(country.name)}`;
 }
 
 window.LeagueCountries = COUNTRIES;
+window.LeagueCountryUtils = {
+  normalize: normalizeCountryName,
+  find: findCountry,
+  flag: countryFlag,
+  label: countryLabel,
+  options: countryOptions
+};
+window.countryFlag = countryFlag;
 
 let currentUser = null;
 let pendingProfilePhotoFile = null;
@@ -80,8 +124,13 @@ async function checkAuth() {
     currentUser = null;
     showToast(error.message);
   } finally {
+    document.body.classList.toggle("is-admin-user", isAdminUser());
     updateAuthUI();
     promptPhoneIfNeeded();
+    promptPlayerProfileIfNeeded();
+    // La descarga pública depende de la membresía, así que se vuelve a montar
+    // el cuadro cuando ya sabemos quién está autenticado.
+    if (!isAdminPage && !isStorePage) mountPublicTournament();
   }
 }
 
@@ -147,6 +196,7 @@ async function login(e) {
     window.dispatchEvent(new CustomEvent("authchange"));
     promptPhoneIfNeeded();
     await loadPlayers();
+    promptPlayerProfileIfNeeded();
     if (window.TournamentApp && window.TournamentApp.reload) {
       await window.TournamentApp.reload();
     }
@@ -186,6 +236,7 @@ async function register(e) {
     window.dispatchEvent(new CustomEvent("authchange"));
     promptPhoneIfNeeded();
     await loadPlayers();
+    promptPlayerProfileIfNeeded();
     if (window.TournamentApp && window.TournamentApp.reload) {
       await window.TournamentApp.reload();
     }
@@ -266,6 +317,8 @@ async function saveRequiredPhone(event) {
     if (currentUser) currentUser.phone = phone;
     closeModal("phoneRequiredModal");
     updateAuthUI();
+    await loadPlayers();
+    promptPlayerProfileIfNeeded();
     showToast("Teléfono registrado correctamente.");
   } catch (error) {
     if (notice) showNotice("phoneRequiredNotice", error.message, true);
@@ -281,6 +334,85 @@ function promptPhoneIfNeeded() {
     form.dataset.bound = "1";
   }
   openModal("phoneRequiredModal");
+}
+
+function ensurePlayerProfileRequiredModal() {
+  if (document.getElementById("playerProfileRequiredModal")) return;
+  const modal = document.createElement("div");
+  modal.className = "modal";
+  modal.id = "playerProfileRequiredModal";
+  modal.innerHTML = `
+    <div class="modal-box">
+      <div class="modal-head">
+        <div><span class="eyebrow">ÚNETE A LA LIGA</span><h2>Crea tu perfil de jugador</h2></div>
+        <button class="close" type="button" onclick="closeModal('playerProfileRequiredModal')" aria-label="Cerrar">×</button>
+      </div>
+      <p class="muted">Necesitamos tu perfil para aparecer en el ranking y en Desafíos. Si un administrador ya te lo creó, puedes cerrar este aviso. También puedes hacerlo ahora.</p>
+      <form id="playerProfileRequiredForm" class="profile-form admin-form">
+        <label class="full">Nombre público<input name="name" maxlength="100" required autocomplete="name"></label>
+        <label>Nivel<select name="level" required><option value="">Selecciona</option><option>2.5</option><option>3.0</option><option>3.5</option><option>4.0</option><option>4.5</option><option>5.0</option></select></label>
+        <label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label>
+        <label>Modalidad<select name="gender" required><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label>
+        <label class="full">Zona<select name="zone" required><option value="">Selecciona</option><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label>
+        <label class="full">País / Bandera<input name="country" list="requiredCountryList" placeholder="Busca tu país" autocomplete="off"></label>
+        <datalist id="requiredCountryList"></datalist>
+        <label class="full">Sobre mí<textarea name="bio" maxlength="300" rows="2" placeholder="Cuéntales cómo juegas"></textarea></label>
+        <div class="profile-form-actions full">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('playerProfileRequiredModal')">Ahora no</button>
+          <button class="btn btn-primary" type="submit">Crear perfil de jugador</button>
+        </div>
+      </form>
+      <p id="playerProfileRequiredNotice" class="notice"></p>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+async function saveRequiredPlayerProfile(event) {
+  event.preventDefault();
+  const form = event.target;
+  const notice = document.getElementById("playerProfileRequiredNotice");
+  const value = name => form.elements.namedItem(name)?.value.trim() || "";
+  const body = {
+    name: value("name"), level: value("level"), zone: value("zone"),
+    category: value("category"), gender: value("gender"),
+    country: value("country"), bio: value("bio")
+  };
+  if (!body.name || !body.level || !body.zone) {
+    showNotice("playerProfileRequiredNotice", "Completa nombre, nivel y zona.", true);
+    return;
+  }
+  try {
+    await api("/api/players", { method: "POST", body: JSON.stringify(body) });
+    closeModal("playerProfileRequiredModal");
+    await loadPlayers();
+    if (window.MatchManager?.refresh) await window.MatchManager.refresh();
+    showToast("Perfil de jugador creado.");
+  } catch (error) {
+    if (notice) showNotice("playerProfileRequiredNotice", error.message, true);
+  }
+}
+
+function promptPlayerProfileIfNeeded() {
+  if (isAdminPage || !currentUser || isAdminUser()) return;
+  if (currentUser.phone === undefined || currentUser.phone === null || currentUser.phone === "") return;
+  if (players.some(player => player && player.userId === currentUser.id)) return;
+  ensurePlayerProfileRequiredModal();
+  const form = document.getElementById("playerProfileRequiredForm");
+  if (form) {
+    const nameInput = form.elements.namedItem("name");
+    if (nameInput && !nameInput.value) nameInput.value = currentUser.name || "";
+    const list = document.getElementById("requiredCountryList");
+    if (list && !list.options.length) {
+      list.innerHTML = COUNTRIES.map(country =>
+        `<option value="${escapeHtml(country.name)}">${countryFlagOption(country)}</option>`
+      ).join("");
+    }
+    if (!form.dataset.bound) {
+      form.addEventListener("submit", saveRequiredPlayerProfile);
+      form.dataset.bound = "1";
+    }
+  }
+  openModal("playerProfileRequiredModal");
 }
 
 // ============ PRODUCTS & STRIPE ============`
@@ -338,6 +470,10 @@ function renderProducts() {
 
 function isStoreMember() {
   return !!currentUser && (currentUser.role === "member" || currentUser.role === "admin" || currentUser.membershipActive === true);
+}
+
+function isAdminUser() {
+  return !!currentUser && currentUser.role === "admin";
 }
 function renderProductCard(p) {
   const isBook = p.category === "libros" || (!p.category && p.type === "digital");
@@ -403,6 +539,28 @@ function moveHubGlider() {
   }
 }
 
+function panelForHubTab(tab) {
+  return [...document.querySelectorAll("[data-hub-panel]")]
+    .find(panel => String(panel.dataset.hubPanel || "").split(/\s+/).includes(tab));
+}
+
+function applyChallengeService(tab) {
+  const panel = document.getElementById("desafios");
+  if (!panel) return;
+  const partner = tab === "partner";
+  panel.dataset.service = tab;
+  document.querySelectorAll("[data-hub-service-title]").forEach(element => {
+    element.textContent = partner ? "ENCUENTRA TU PARTNER" : "DESAFÍOS";
+  });
+  const kicker = document.querySelector("[data-hub-service-kicker]");
+  if (kicker) kicker.textContent = partner ? "UN RIVAL TE ESPERA" : "TUS PARTIDOS, BAJO CONTROL";
+  const sub = document.querySelector("[data-hub-service-sub]");
+  if (sub) sub.textContent = partner
+    ? "Busca jugadores, conoce su estilo y desafíalos desde aquí."
+    : "Crea desafíos, gestiona jugadores y registra resultados de tus encuentros.";
+  window.MatchManager?.setTab?.(partner ? "players" : "mine");
+}
+
 function setHubTab(tab, options = {}) {
   const tabs = [...document.querySelectorAll("[data-hub-tab]")];
   if (!tabs.length) return;
@@ -413,14 +571,16 @@ function setHubTab(tab, options = {}) {
     button.setAttribute("aria-selected", active ? "true" : "false");
   });
   document.querySelectorAll("[data-hub-panel]").forEach(panel => {
-    panel.hidden = panel.dataset.hubPanel !== target;
+    panel.hidden = !String(panel.dataset.hubPanel || "").split(/\s+/).includes(target);
   });
   if (target === "store") setHomeStoreTab(options.storeTab || "accesorios");
+  if (target === "desafio" || target === "partner") applyChallengeService(target);
   requestAnimationFrame(moveHubGlider);
 }
 
 function hubStateFromHash(hash) {
-  if (hash === "#desafios") return { tab: "partner" };
+  if (hash === "#desafios") return { tab: "desafio" };
+  if (hash === "#partner") return { tab: "partner" };
   if (hash === "#accesorios") return { tab: "store", storeTab: "accesorios" };
   if (hash === "#libros") return { tab: "store", storeTab: "libros" };
   return { tab: "ranking" };
@@ -432,7 +592,7 @@ function initHomeHub() {
     const state = hubStateFromHash(location.hash);
     setHubTab(state.tab, { storeTab: state.storeTab });
     if (state.tab === "ranking" && location.hash !== "#ranking") return;
-    const panel = document.querySelector(`[data-hub-panel="${state.tab}"]`);
+    const panel = panelForHubTab(state.tab);
     if (!panel) return;
     const behavior = first ? "auto" : "smooth";
     const go = () => panel.scrollIntoView({ behavior, block: "start" });
@@ -601,9 +761,10 @@ async function setupRanking3d() {
   if (!container || container.dataset.initialized === "true") return;
   container.dataset.initialized = "true";
   try {
-    const module = await import("./ranking3d.js");
-    window.__ranking3dUpdate = players => module.updateRanking3d(players);
-    await module.initRanking3d(container, players);
+    const module = await import("./ranking3d.js?v=4");
+    window.__ranking3dUpdate = (players, gender) => module.updateRanking3d(players, gender);
+    await module.initRanking3d(container, players, rankingGender);
+    filterPlayers();
   } catch {
     container.dataset.initialized = "";
     container.innerHTML = '<p class="muted" style="padding:20px">La vista 3D no está disponible en este navegador.</p>';
@@ -1697,7 +1858,7 @@ function filterPlayers() {
   const tbody = document.getElementById("rankingBody");
   if (!tbody) return;
   if (!rankingData.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;padding:20px">Todavía no hay jugadores para mostrar.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;padding:20px">Todavía no hay jugadores para mostrar.</td></tr>';
     window.__ranking3dUpdate?.([]);
     return;
   }
@@ -1712,7 +1873,7 @@ function filterPlayers() {
     (!q || p.name.toLowerCase().includes(q))
   ));
   if (!filtered.length) {
-    tbody.innerHTML = '<tr><td colspan="8" class="muted" style="text-align:center;padding:20px">No hay jugadores con esos filtros.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;padding:20px">No hay jugadores con esos filtros.</td></tr>';
     window.__ranking3dUpdate?.([]);
     return;
   }
@@ -1730,9 +1891,81 @@ function filterPlayers() {
       <td>${escapeHtml(p.zone)}</td>
       <td>${p.matches || 0}</td>
       <td><b>${(p.points || 0).toLocaleString()}</b></td>
+      <td class="ranking-edit-col"><button class="btn btn-sm btn-secondary" type="button" onclick="openAdminPlayerEditor('${escapeHtml(p.id)}')" aria-label="Editar ${escapeHtml(p.name)}">✎</button></td>
     </tr>`;
   }).join("");
-  window.__ranking3dUpdate?.(filtered);
+  window.__ranking3dUpdate?.(filtered, rankingGender);
+}
+
+// ============ ADMIN: EDICIÓN DE JUGADORES DESDE LA PÁGINA PÚBLICA ============
+
+async function openAdminPlayerEditor(playerId) {
+  if (!isAdminUser()) return;
+  const form = document.getElementById("adminPlayerEditForm");
+  if (!form) return;
+  let player = rankingData.find(item => item.id === playerId);
+  if (!player) {
+    try {
+      player = await api(`/api/players/${encodeURIComponent(playerId)}`);
+    } catch {
+      showToast("No se pudo cargar el jugador.");
+      return;
+    }
+  }
+  if (!player) return;
+  const set = (name, value) => {
+    const input = form.elements.namedItem(name);
+    if (input) input.value = value ?? "";
+  };
+  set("playerId", player.id);
+  set("name", player.name);
+  set("level", player.level);
+  set("category", player.category || "singles");
+  set("gender", player.gender || "hombres");
+  set("zone", player.zone);
+  set("country", player.country);
+  set("matches", Number(player.matches) || 0);
+  set("manualPoints", Number.isFinite(player.manualPoints) ? player.manualPoints : (Number(player.points) || 0));
+  set("bio", player.bio);
+  const notice = document.getElementById("adminPlayerEditNotice");
+  if (notice) notice.textContent = "";
+  const list = document.getElementById("adminCountryList");
+  if (list && !list.options.length) {
+    list.innerHTML = COUNTRIES.map(country =>
+      `<option value="${escapeHtml(country.name)}">${countryFlag(country.name)} ${escapeHtml(country.name)}</option>`
+    ).join("");
+  }
+  openModal("adminPlayerEditModal");
+}
+
+async function saveAdminPlayerEditor(event) {
+  event.preventDefault();
+  if (!isAdminUser()) return;
+  const form = event.target;
+  const playerId = form.elements.namedItem("playerId")?.value;
+  if (!playerId) return;
+  const value = name => form.elements.namedItem(name)?.value ?? "";
+  const body = {
+    name: value("name").trim(),
+    level: value("level"),
+    category: value("category"),
+    gender: value("gender"),
+    zone: value("zone"),
+    country: value("country").trim(),
+    bio: value("bio").trim(),
+    matches: Number(value("matches")) || 0,
+    manualPoints: Number(value("manualPoints")) || 0
+  };
+  const notice = document.getElementById("adminPlayerEditNotice");
+  try {
+    await api(`/api/players/${encodeURIComponent(playerId)}`, { method: "PATCH", body: JSON.stringify(body) });
+    closeModal("adminPlayerEditModal");
+    await loadRanking();
+    if (window.MatchManager?.refresh) await window.MatchManager.refresh();
+    showToast("Jugador actualizado.");
+  } catch (error) {
+    if (notice) notice.textContent = error.message;
+  }
 }
 
 // ============ CREATE / EDIT PLAYER PROFILE ============
@@ -1822,13 +2055,13 @@ function renderCountryFlagGrid() {
       onmouseover="this.style.borderColor='var(--accent)'"
       onmouseout="this.style.borderColor=this.dataset.selected==='true' ? 'var(--accent)' : 'var(--line)'"
       onclick="selectCountryFlag('${escapeHtml(c.name)}', this)">
-      <span style="font-size:28px; line-height:1;">${c.flag}</span>
+      <span style="font-size:28px; line-height:1;">${countryFlag(c.name)}</span>
       <span style="font-size:11px; font-weight:600; text-align:center; color:var(--ink);">${escapeHtml(c.name)}</span>
     </button>`
   ).join("");
 
   // Restore selection if value already set
-  const currentValue = hiddenInput.value;
+  const currentValue = countryLabel(hiddenInput.value);
   if (currentValue) {
     const btn = container.querySelector(`[data-country="${escapeHtml(currentValue)}"]`);
     if (btn) {
@@ -2108,10 +2341,9 @@ async function performAutoSave() {
 async function loadCountries() {
   const select = document.getElementById("playerCountrySelect");
   if (!select) return;
-  const options = COUNTRIES.map(function(c) {
-    return '<option value="' + escapeHtml(c.name) + '">' + escapeHtml(c.flag) + " " + escapeHtml(c.name) + "</option>";
-  }).join("");
-  select.innerHTML = '<option value="">Selecciona un país</option>' + options;
+  select.innerHTML = COUNTRIES.map(c =>
+    `<option value="${escapeHtml(c.name)}">${countryFlagOption(c)}</option>`
+  ).join("");
 }
 
 async function createPlayer(e) {
@@ -2247,7 +2479,8 @@ function mountPublicTournament() {
   window.TournamentApp.mount(root, {
     mode: "public",
     currentUserId: currentUser?.id || null,
-    showRankings: false
+    showRankings: false,
+    canExport: isStoreMember()
   });
 }
 
@@ -3012,11 +3245,11 @@ function openProfileEditModal() {
   form.elements.namedItem("email").value = currentUser.email || "";
   form.elements.namedItem("phone").value = currentUser.phone || "";
   const countrySelect = document.getElementById("profileCountrySelect");
+  const nationality = countryLabel(currentUser.nationality);
   if (countrySelect && countrySelect.options.length <= 1) {
-    countrySelect.innerHTML = '<option value="">Selecciona un país</option>' +
-      COUNTRIES.map(function(c) { return '<option value="' + escapeHtml(c.name) + '">' + c.flag + ' ' + escapeHtml(c.name) + '</option>'; }).join("");
+    countrySelect.innerHTML = countryOptions(nationality);
   }
-  form.elements.namedItem("country").value = currentUser.nationality || "";
+  form.elements.namedItem("country").value = nationality;
   form.elements.namedItem("password").value = "";
   pendingProfilePhotoFile = null;
   const photoInput = document.getElementById("profilePhotoFileInput");
@@ -3098,10 +3331,68 @@ function showProfileTab(tabName, btn) {
     b.classList.toggle("is-active", btn ? b === btn : b.dataset.tab === tabName);
   });
 
-  if (tabName === "partidos") loadProfileMatches();
+  if (tabName === "jugador") renderProfilePlayerTab();
+  else if (tabName === "partidos") loadProfileMatches();
   else if (tabName === "historial") loadProfileHistory();
   else if (tabName === "pendientes") loadProfilePendingResults();
   else if (tabName === "reportar") initProfileResultForm();
+}
+
+function playerTextureClass(player) {
+  return ["gradient", "lines", "dots", "mesh"].includes(player?.cardTexture) && player.cardTexture !== "none"
+    ? `profile-texture--${player.cardTexture}` : "";
+}
+
+function renderProfilePlayerTab() {
+  const container = document.getElementById("profilePlayerCard");
+  if (!container || !currentUser) return;
+  const player = players.find(item => item && item.userId === currentUser.id);
+  if (!player) {
+    container.innerHTML = `<p class="muted">Aún no tienes un perfil de jugador para Desafíos y Encuentra tu partner.</p>
+      <button class="btn btn-primary" type="button" onclick="closeModal('profileEditModal'); openPlayerModal()">Crear perfil de jugador</button>`;
+    return;
+  }
+  const style = [
+    `--profile-card-color:${escapeHtml(player.cardColor || "#eef4ef")}`,
+    `--profile-avatar-border:${escapeHtml(player.avatarBorder || "#ffffff")}`,
+    `--profile-name-color:${escapeHtml(player.nameColor || "#1f2933")}`
+  ].join(";");
+  const flag = countryFlag(player.country);
+  const courts = Array.isArray(player.courts) ? player.courts.join(" · ") : "";
+  const category = CATEGORY_LABELS[player.category || "singles"] || "Individual";
+  const modality = GENDER_LABELS[player.gender || "hombres"] || "Hombres";
+  container.innerHTML = `
+    <div class="profile-player-card-inner ${playerTextureClass(player)}" style="${style}">
+      <div class="match-player-head">
+        ${player.photo
+          ? `<img class="match-avatar" src="${escapeHtml(player.photo)}" alt="">`
+          : `<span class="match-avatar">${escapeHtml(String(player.name || "?").charAt(0).toUpperCase())}</span>`}
+        <div>
+          <h3>${escapeHtml(player.name)}</h3>
+          <p>${escapeHtml(category)} · ${escapeHtml(modality)} · ${escapeHtml(player.level || "-")} · ${escapeHtml(player.zone || "-")}</p>
+          <p class="profile-player-country">${flag} ${escapeHtml(countryLabel(player.country) || "Sin país")}</p>
+        </div>
+      </div>
+      ${player.tagline ? `<p class="match-player-tagline">“${escapeHtml(player.tagline)}”</p>` : ""}
+      ${player.bio ? `<p class="match-player-bio">${escapeHtml(player.bio)}</p>` : ""}
+      ${courts ? `<p class="match-player-courts">${escapeHtml(courts)}</p>` : ""}
+    </div>
+    ${isAdminUser() ? `<div class="profile-form-actions full">
+      <button class="btn btn-secondary" type="button" onclick="closeModal('profileEditModal'); openAdminPlayerEditor('${escapeHtml(player.id)}')">Editar datos</button>
+      <button class="btn btn-primary" type="button" onclick="openChallengeStyleFromAccount('${escapeHtml(player.id)}')">Editar estilo</button>
+    </div>` : ""}`;
+}
+
+async function openChallengeStyleFromAccount(playerId) {
+  closeModal("profileEditModal");
+  try {
+    if (window.MatchManager?.refresh) await window.MatchManager.refresh();
+  } catch { /* el gestor ya puede tener los datos cargados */ }
+  if (window.MatchManager?.openStyleForm) {
+    window.MatchManager.openStyleForm({ returnToAccountProfile: true, playerId });
+  } else {
+    showToast("No se pudo abrir el editor de estilo.");
+  }
 }
 
 async function loadProfileMatches() {
@@ -3418,10 +3709,23 @@ function closeAccountMenu() {
 function initNavScrollSpy() {
   const targets = [...document.querySelectorAll('#nav a[href^="#"]')]
     .filter(link => link.getAttribute("href") !== "#main-draw")
-    .map(link => ({ link, section: document.getElementById(link.getAttribute("href").slice(1)) }))
+    .map(link => {
+      const href = link.getAttribute("href");
+      // Desafíos y Encuentra tu partner comparten el panel del gestor.
+      const sectionId = href === "#partner" ? "desafios" : href.slice(1);
+      return { link, href, section: document.getElementById(sectionId) };
+    })
     .filter(item => item.section);
   if (!targets.length) return;
   let pending = false;
+  const setActive = current => {
+    let activeHref = current?.href;
+    if (current?.section?.id === "desafios") {
+      const hubTab = document.querySelector?.("[data-hub-tab].is-active")?.dataset?.hubTab;
+      activeHref = hubTab === "partner" ? "#partner" : "#desafios";
+    }
+    targets.forEach(({ link, href }) => link.classList.toggle("is-active", href === activeHref));
+  };
   const update = () => {
     pending = false;
     const hash = location.hash;
@@ -3430,7 +3734,7 @@ function initNavScrollSpy() {
         : hash === "#faq" ? "#reglamento"
         : hash === "#libros" ? "#accesorios"
         : hash;
-      targets.forEach(({ link }) => link.classList.toggle("is-active", link.getAttribute("href") === href));
+      setActive(targets.find(item => item.href === href));
       return;
     }
     const line = 200;
@@ -3445,7 +3749,7 @@ function initNavScrollSpy() {
         current = target;
       }
     }
-    targets.forEach(({ link }) => link.classList.toggle("is-active", link === current?.link));
+    setActive(current);
   };
   window.addEventListener("scroll", () => {
     if (pending) return;
@@ -3606,6 +3910,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("searchPlayer")?.addEventListener("input", filterPlayers);
   document.getElementById("adminUserForm")?.addEventListener("submit", saveAdminUser);
   document.getElementById("profileEditForm")?.addEventListener("submit", saveProfileEdit);
+  document.getElementById("adminPlayerEditForm")?.addEventListener("submit", saveAdminPlayerEditor);
   document.getElementById("profileResultForm")?.addEventListener("submit", async function(event) {
     event.preventDefault();
     const form = event.target;

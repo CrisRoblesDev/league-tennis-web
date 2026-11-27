@@ -4,11 +4,19 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("los menús público y de administración usan ENCUENTRA TU PARTNER", () => {
+test("los menús público y de administración ofrecen DESAFÍOS y ENCUENTRA TU PARTNER", () => {
   const index = read("../public/index.html");
-  assert.match(index, /<span>ENCUENTRA TU PARTNER<\/span>/);
-  assert.match(index, /<h2>ENCUENTRA TU PARTNER<\/h2>/);
-  assert.doesNotMatch(index, /<span>DESAFÍOS<\/span>/);
+  const nav = index.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.match(nav, /<span>DESAFÍOS<\/span>/);
+  assert.match(nav, /<span>ENCUENTRA TU PARTNER<\/span>/);
+  assert.match(index, /data-hub-tab="desafio"/);
+  assert.match(index, /data-hub-tab="partner"/);
+  assert.match(index, /<h2 data-hub-service-title>DESAFÍOS<\/h2>/);
+
+  const admin = read("../public/admin.html");
+  const adminNav = admin.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.match(adminNav, /<span>DESAFÍOS<\/span>/);
+  assert.match(adminNav, /<span>ENCUENTRA TU PARTNER<\/span>/);
 
   const main = read("../public/main.js");
   assert.match(main, /<option value="challenges">ENCUENTRA TU PARTNER<\/option>/);
@@ -124,7 +132,8 @@ function loadDrawMarkupHarness() {
     "esc",
     "btn",
     "injuryBubble",
-    `${source.slice(start, end)}
+    `const drawOrientation = "horizontal";
+     ${source.slice(start, end)}
      return { drawMarkup };`
   );
 }
@@ -291,12 +300,15 @@ test("precarga del resultado real en el editor del partido", () => {
 function loadDrawSvgHarness() {
   const source = read("../public/tournament.js");
   const start = source.indexOf("function svgClip(");
-  const end = source.indexOf("\n    async function exportDrawImage()", start);
+  const end = source.indexOf("\n    function openDrawExportModal()", start);
   assert.notEqual(start, -1, "No se encontró svgClip en public/tournament.js");
   assert.notEqual(end, -1, "No se encontró el final de buildDrawSvg en public/tournament.js");
+  const designsStart = source.indexOf("const DRAW_EXPORT_DESIGNS = {");
+  const designsEnd = source.indexOf("\n  const FORMATS", designsStart);
+  assert.notEqual(designsStart, -1, "No se encontraron los diseños de exportación");
   return new Function(
     "drawZoom", "esc", "date", "FORMATS",
-    `${source.slice(start, end)}\n return { buildDrawSvg };`
+    `${source.slice(designsStart, designsEnd)}\n${source.slice(start, end)}\n return { buildDrawSvg };`
   );
 }
 
@@ -378,4 +390,96 @@ test("admin draw exports a branded PNG-ready SVG with stage cards and connectors
   assert.match(svg, /Beto Ruiz/);
   assert.match(svg, /class="slot-bg winner"/);
   assert.match(svg, /class="draw-connector"/);
+});
+
+test("la imagen del draw ofrece diseños, resolución y formato vertical", () => {
+  const source = read("../public/tournament.js");
+  ["clasico", "claro", "oscuro", "imprimible"].forEach(design => {
+    assert.match(source, new RegExp(`${design}: \\{`));
+  });
+  assert.match(source, /data-role="export-design"/);
+  assert.match(source, /data-role="export-scale"/);
+  assert.match(source, /data-role="export-orientation"/);
+  assert.match(source, /const ratio = Math\.min\(4, Math\.max\(2, scaleOption\)\)/);
+  assert.match(source, /-main-draw-\$\{suffix\}\.png/);
+  assert.match(source, /draw-orientation-vertical/);
+
+  const main = read("../public/main.js");
+  assert.match(main, /canExport: isStoreMember\(\)/);
+  assert.match(main, /if \(!isAdminPage && !isStorePage\) mountPublicTournament\(\)/);
+
+  const css = read("../public/tournament.css");
+  assert.match(css, /\.tournament-app \.round-title \* \{ color: #f7f8f2; \}/);
+  assert.match(css, /\.bracket\.is-vertical \{ display: block/);
+});
+
+test("la imagen exportada incluye los grupos y sus participantes", () => {
+  const source = read("../public/tournament.js");
+  assert.match(source, /groupMatches\(tournament, group\.id\)\.forEach/);
+  assert.match(source, /querySelectorAll\("\.group-card"\)/);
+  assert.match(source, /class="group-card-svg"/);
+
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
+  const buildDrawSvg = loadDrawSvgHarness()(1, esc, () => "10 Oct 2026", { knockout: { label: "Single elimination" } }).buildDrawSvg;
+  const groupName = fakeDrawNode({ text: "GROUP A" });
+  const player = fakeDrawNode({ text: "Ana Torres" });
+  const groupCard = fakeDrawNode({
+    rect: fakeRect(0, 50, 215, 90),
+    querySelector: selector => selector === "strong" ? groupName : null,
+    querySelectorAll: selector => selector === ".group-players .slot" ? [player] : []
+  });
+  const head = fakeDrawNode({ text: "Grupos", rect: fakeRect(0, 0, 215, 46) });
+  const round = fakeDrawNode({
+    querySelector: selector => selector === ".round-title" ? head : null,
+    querySelectorAll: selector => selector === ".group-card" ? [groupCard] : []
+  });
+  const bracket = {
+    getBoundingClientRect: () => fakeRect(0, 0, 215, 200),
+    scrollWidth: 215, scrollHeight: 200, scrollLeft: 0, scrollTop: 0,
+    querySelectorAll: selector => selector === ".round" ? [round] : []
+  };
+  const svg = buildDrawSvg(bracket, null, { name: "Copa", mode: "groups", date: "2026-10-10", end: "2026-10-12" });
+  assert.match(svg, /class="group-card-svg"/);
+  assert.match(svg, /GROUP A/);
+  assert.match(svg, /Ana Torres/);
+});
+
+test("las opciones de descarga viven en un modal y los grupos se ven en ambos modos", () => {
+  const source = read("../public/tournament.js");
+  assert.match(source, /function openDrawExportModal\(\)/);
+  assert.match(source, /modal\("Descargar imagen del main draw"/);
+  assert.match(source, /if \(action === "export-draw"\) \{\s*openDrawExportModal\(\);/);
+  assert.match(source, /name="design" data-role="export-design"/);
+  assert.match(source, /name="scale" data-role="export-scale"/);
+  assert.match(source, /name="orientation" data-role="export-orientation"/);
+  assert.match(source, /class="round is-groups"/);
+  assert.match(source, /const vertical = drawOrientation === "vertical";\s*bracket\.style\.transform = vertical \? "none"/);
+
+  const css = read("../public/tournament.css");
+  assert.match(css, /\.round\.is-groups \{ width: 300px; \}/);
+  assert.match(css, /\.bracket\.is-vertical \{[^}]*transform: none !important/);
+  assert.match(css, /\.bracket\.is-vertical \.round-body \{ display: flex; flex-wrap: wrap/);
+});
+
+test("el SVG del draw respeta el diseño elegido y el formato vertical", () => {
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[character]));
+  const buildDrawSvg = loadDrawSvgHarness()(1, esc, () => "10 Oct 2026", { knockout: { label: "Single elimination" } }).buildDrawSvg;
+  const bracket = {
+    getBoundingClientRect: () => fakeRect(0, 0, 215, 200),
+    scrollWidth: 215, scrollHeight: 200, scrollLeft: 0, scrollTop: 0,
+    querySelectorAll: () => []
+  };
+  const tournament = { name: "Copa", mode: "knockout", date: "2026-10-10", end: "2026-10-12" };
+
+  const dark = buildDrawSvg(bracket, null, tournament, { design: "oscuro" });
+  assert.match(dark, /fill="#0f1c18"/, "el diseño oscuro cambia el fondo de la imagen");
+  assert.match(dark, /\.stage-head\{fill:#1c3b30\}/);
+
+  const vertical = buildDrawSvg(bracket, null, tournament, { design: "claro", orientation: "vertical" });
+  assert.match(vertical, /fill="#ffffff"/);
+  assert.doesNotMatch(vertical, /class="draw-connector"/, "el formato vertical no dibuja conectores");
 });

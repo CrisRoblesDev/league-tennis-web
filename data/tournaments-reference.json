@@ -181,7 +181,8 @@
     "groups": [],
     "participants": [],
     "requests": [
-      "user-f08feace-5626-4a93-bc35-3c49498090e9"
+      "user-f08feace-5626-4a93-bc35-3c49498090e9",
+      "user-d6d3fbc3-d7bc-4beb-b120-5e75e9999ca6"
     ],
     "matches": [],
     "groupAssignments": {},
@@ -476,9 +477,9 @@
         "a": "user-b6fa3c18-dff4-458b-947d-a86cc9dba534",
         "b": "user-c8b785f6-e933-4736-b352-e3c5132afe61",
         "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
+        "sa": 0,
+        "sb": 2,
+        "score": "6-3, 6-4",
         "slot": 5,
         "cardNo": 16
       },
@@ -722,7 +723,8 @@
     "injured": [
       "user-a0105a54-6253-46b6-a266-43b17d35dde5",
       "user-28f7f695-a6d0-47fd-8a16-9d4fcd8b6d1e"
-    ]
+    ],
+    "updated": "2026-11-22T19:39:10.230Z"
   },
   {
     "id": "tournament-womens-35-2026",

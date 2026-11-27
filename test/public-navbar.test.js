@@ -61,6 +61,13 @@ test("el resaltado del navbar sigue la sección visible, incluido Main Draw", ()
   assert.deepEqual(links.map(link => link.isActive), [false, false, false, true]);
 });
 
+test("el resaltado del nav distingue Desafíos de Encuentra tu partner", () => {
+  assert.match(main, /const sectionId = href === "#partner" \? "desafios" : href\.slice\(1\)/);
+  assert.match(main, /activeHref = hubTab === "partner" \? "#partner" : "#desafios"/);
+  assert.match(main, /if \(hash === "#desafios"\) return \{ tab: "desafio" \}/);
+  assert.match(main, /if \(hash === "#partner"\) return \{ tab: "partner" \}/);
+});
+
 test("el navbar de escritorio muestra solo los iconos y despliega la etiqueta al pasar el cursor", () => {
   assert.doesNotMatch(
     css,

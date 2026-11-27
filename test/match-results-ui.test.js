@@ -44,7 +44,7 @@ function setup({ players = [], matches = [], results = [], profile = null } = {}
   playersTab.dataset.matchTab = "players";
   const calls = [];
 
-  globalThis.currentUser = { id: "u1" };
+  globalThis.currentUser = { id: "u1", role: "admin" };
   globalThis.setInterval = () => 0;
   globalThis.clearInterval = () => {};
   globalThis.window = {
@@ -304,7 +304,7 @@ test("el editor de estilo está junto a Filtros y guarda la personalización del
   assert.equal(call.body.country, "Argentina");
 
   const html = fs.readFileSync(path.join(process.cwd(), "public/index.html"), "utf8");
-  assert.match(html, /id="matchFilterBar"[\s\S]{0,1200}MatchManager\.openStyleForm\(\)/);
+  assert.match(html, /id="matchFilterBar"[\s\S]{0,1200}MatchManager\.openMyProfile\(\)/);
 });
 
 test("el editor de estilo ofrece paletas, texturas, frase y vista previa", async () => {
@@ -360,11 +360,152 @@ test("una frase en blanco no se previsualiza ni se envía al guardar", async () 
   assert.equal(call.body.tagline, "");
 });
 
+test("el estilo se edita desde el perfil y la bandera vive en Información", async () => {
+  const own = {
+    id: "p1", userId: "u1", name: "Yo", country: "Argentina",
+    bio: "Juego al fondo", courts: ["Cancha 1"]
+  };
+  const { get } = setup({ players: [own], profile: own });
+  await flush();
+
+  window.MatchManager.openMyProfile();
+  await flush();
+  const detail = get("matchDetailView").innerHTML;
+  assert.match(detail, /data-match-action="editStyle"/);
+  assert.match(detail, /Editar estilo/);
+
+  window.MatchManager.openStyleForm();
+  const form = get("playerStyleForm").innerHTML;
+  assert.match(form, /data-style-tab="style"/);
+  assert.match(form, /data-style-tab="info"/);
+  assert.match(form, /data-style-panel="info" hidden/);
+  ["stylePreviewFlag", "stylePreviewCountry", "stylePreviewBio", "stylePreviewCourts"].forEach(id => {
+    assert.match(form, new RegExp(`id="${id}"`), `Falta ${id} en la vista previa`);
+  });
+  assert.ok(form.indexOf('name="country"') > form.indexOf('data-style-panel="info"'),
+    "La bandera debe estar en la sección de información");
+});
+
+test("la vista previa del estilo refleja bandera, frase, biografía y canchas", async () => {
+  const own = { id: "p1", userId: "u1", name: "Yo", cardColor: "#111111" };
+  const { get } = setup({ players: [own], profile: own });
+  await flush();
+  window.MatchManager.openStyleForm();
+
+  const values = {
+    cardColor: "#123456", avatarBorder: "#ffffff", nameColor: "#1f2933",
+    cardTexture: "dots", tagline: "Sirve con clase.", bio: "Juego al fondo",
+    courts: "Cancha 1, Cancha 2", country: "Argentina"
+  };
+  const form = get("playerStyleForm");
+  form.elements = { namedItem: name => ({ value: values[name] || "" }) };
+  form.listeners.input.forEach(handler => handler());
+
+  assert.equal(get("stylePreviewCountry").textContent, "Argentina");
+  assert.equal(get("stylePreviewBio").textContent, "Juego al fondo");
+  assert.equal(get("stylePreviewCourts").textContent, "Cancha 1, Cancha 2");
+  assert.equal(get("stylePreviewBio").hidden, false);
+  assert.equal(get("stylePreviewCourts").hidden, false);
+
+  const js = fs.readFileSync(path.join(process.cwd(), "public/matches.js"), "utf8");
+  assert.match(js, /function setStyleTab\(tab\) \{/);
+  assert.match(js, /setStyleTab,/);
+  assert.match(js, /openMyProfile,/);
+});
+
+test("Editar estilo cierra el perfil y lo reabre al guardar", async () => {
+  const own = { id: "p1", userId: "u1", name: "Yo", cardColor: "#111111" };
+  const { get } = setup({ players: [own], profile: own });
+  await flush();
+
+  window.MatchManager.openMyProfile();
+  await flush();
+  const detail = get("matchDetailView");
+  assert.equal(detail.hidden, false);
+
+  detail.listeners.click.forEach(handler => handler({
+    target: { closest: () => ({ dataset: { matchAction: "editStyle" } }) }
+  }));
+  await flush();
+
+  assert.equal(detail.hidden, true, "El perfil debe cerrarse para ver el editor");
+  const form = get("playerStyleForm");
+  assert.equal(form.dataset.returnProfile, "p1");
+
+  const values = {
+    cardColor: "#123456", avatarBorder: "#ffffff", nameColor: "#1f2933",
+    cardTexture: "mesh", tagline: "", bio: "", courts: "", country: ""
+  };
+  form.elements = { namedItem: name => ({ value: values[name] || "" }) };
+  form.listeners.submit.forEach(handler => handler({ preventDefault() {}, target: form }));
+  await flush();
+
+  assert.equal(detail.hidden, false, "El perfil debe reaparecer con los cambios guardados");
+});
+
+test("los diseños se muestran en las opciones y en la vista previa", async () => {
+  const own = { id: "p1", userId: "u1", name: "Yo", cardColor: "#111111" };
+  const { get } = setup({ players: [own], profile: own });
+  await flush();
+  window.MatchManager.openStyleForm();
+
+  const form = get("playerStyleForm").innerHTML;
+  ["none", "gradient", "lines", "dots", "mesh"].forEach(value => {
+    assert.match(form, new RegExp(`class="style-texture-swatch profile-texture--${value}"`));
+  });
+  assert.match(form, /id="stylePreviewTexture"/);
+
+  const values = {
+    cardColor: "#123456", avatarBorder: "#ffffff", nameColor: "#1f2933",
+    cardTexture: "dots", tagline: "", bio: "", courts: "", country: ""
+  };
+  const editor = get("playerStyleForm");
+  editor.elements = { namedItem: name => ({ value: values[name] || "" }) };
+  editor.listeners.input.forEach(handler => handler());
+  assert.equal(get("stylePreviewTexture").textContent, "Puntos");
+  assert.match(get("stylePreviewCard").className, /profile-texture--dots/);
+
+  const css = fs.readFileSync(path.join(process.cwd(), "public/styles.css"), "utf8");
+  assert.match(css, /\.style-texture-grid \{ display: flex;[^\n]*overflow-x: auto/);
+  assert.match(css, /\.style-texture-swatch\.profile-texture--dots/);
+});
+
+test("sin ser administrador no aparecen controles de edición en el perfil", async () => {
+  const own = { id: "p1", userId: "u1", name: "Yo" };
+  const { get } = setup({ players: [own], profile: own });
+  globalThis.currentUser = { id: "u1" };
+  await flush();
+
+  window.MatchManager.openMyProfile();
+  await flush();
+  const detail = get("matchDetailView").innerHTML;
+  assert.doesNotMatch(detail, /data-match-action="editStyle"/);
+  assert.doesNotMatch(detail, /data-match-action="editPlayer"/);
+});
+
 test("el encabezado del perfil usa el color de la tarjeta como fondo", () => {
   const css = fs.readFileSync(path.join(process.cwd(), "public/styles.css"), "utf8");
   const rule = css.split("\n").find(line => line.startsWith(".match-detail-head {"));
   assert.ok(rule, "Debe existir la regla .match-detail-head");
   assert.match(rule, /background-color:\s*var\(--profile-card-color,\s*#[0-9a-f]{6}\)/i);
+});
+
+test("el modal de resultado del desafío es responsive en móvil", () => {
+  const css = fs.readFileSync(path.join(process.cwd(), "public/styles.css"), "utf8");
+  const html = fs.readFileSync(path.join(process.cwd(), "public/index.html"), "utf8");
+  assert.match(html, /id="challengeResultModal"[\s\S]*?class="modal-box challenge-result-box"/);
+  assert.match(html, /class="challenge-result-form"[^>]*id="challengeResultForm"|id="challengeResultForm"[^>]*class="challenge-result-form"/);
+
+  const mobile = css.slice(css.indexOf("/* ===== RESULTADO DEL DESAFÍO EN MÓVIL =====\n   "));
+  assert.match(mobile, /@media \(max-width: 700px\)/);
+  assert.match(mobile, /\.modal:has\(\.challenge-result-box\)[\s\S]*?align-items:\s*flex-end/);
+  assert.match(mobile, /\.challenge-result-box \{[\s\S]*?height:\s*auto[\s\S]*?max-height:\s*92dvh[\s\S]*?overflow-y:\s*auto/);
+  assert.match(mobile, /\.challenge-result-form select \{[\s\S]*?width:\s*100%/);
+  assert.match(mobile, /\.challenge-result-form > \.btn \{[\s\S]*?position:\s*sticky/);
+
+  const editorMobile = css.slice(css.indexOf("@media (max-width: 640px)"), css.indexOf(".saved-indicator"));
+  assert.match(editorMobile, /\.score-editor-rows \.se-set \{[\s\S]*?grid-template-areas:\s*"label label" "a b" "winner winner"/);
+  assert.match(editorMobile, /input\.se-games \{ width:\s*100%; max-width:\s*none; min-height:\s*44px; \}/);
 });
 
 test("el perfil de jugador muestra su estilo y bandera", async () => {

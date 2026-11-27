@@ -11,12 +11,14 @@
     "manualPoints": 4,
     "category": "singles",
     "gender": "hombres",
-    "country": "México",
+    "country": "Italia",
     "bio": null,
-    "cardColor": "#00ffff",
+    "cardColor": "#d8f3dc",
     "avatarBorder": "#ffffff",
-    "nameColor": "#1f2933",
-    "courts": null
+    "nameColor": "#000000",
+    "courts": null,
+    "tagline": null,
+    "cardTexture": "dots"
   },
   {
     "id": "player-e6f56afa-2d57-41e2-a158-6c5c8cf52664",
@@ -28,7 +30,10 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-03T01:02:30.492Z"
+    "created": "2026-11-03T01:02:30.492Z",
+    "country": "Estados Unidos",
+    "bio": null,
+    "manualPoints": 0
   },
   {
     "id": "player-2097de7a-ce8e-4ba3-8645-5f7e8f52cbc0",
@@ -59,10 +64,12 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "mujeres",
-    "matches": 0,
+    "matches": 2,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 0
+    "manualPoints": 0,
+    "country": "Estados Unidos",
+    "bio": null
   },
   {
     "id": "player-fc961c15-60f3-4cfc-b891-61a8054682d7",
@@ -75,19 +82,24 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 12
+    "manualPoints": 12,
+    "country": "Perú",
+    "bio": null
   },
   {
     "id": "player-32c50521-9127-4805-855e-ad15a8d0eb8e",
     "userId": "user-a0105a54-6253-46b6-a266-43b17d35dde5",
     "name": "Diego Grove",
-    "level": "4.0",
+    "level": "4.5",
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-03T02:50:34.510Z"
+    "created": "2026-11-03T02:50:34.510Z",
+    "country": "Chile",
+    "bio": null,
+    "manualPoints": 0
   },
   {
     "id": "player-5882f81e-68d7-4047-a4e2-24ef8e247e12",
@@ -100,7 +112,9 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 15
+    "manualPoints": 15,
+    "country": "Argentina",
+    "bio": null
   },
   {
     "id": "player-f1070b0a-5b06-42a1-a677-2ff27405c7c3",
@@ -113,7 +127,9 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 6
+    "manualPoints": 6,
+    "country": "Argentina",
+    "bio": null
   },
   {
     "id": "player-27e46df1-084c-4861-9257-7d90d4cc5eda",
@@ -125,7 +141,10 @@
     "gender": "hombres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-03T02:50:34.510Z"
+    "created": "2026-11-03T02:50:34.510Z",
+    "country": "Chile",
+    "bio": null,
+    "manualPoints": 0
   },
   {
     "id": "player-92700dae-122b-4a9e-a4bf-532798d4d138",
@@ -191,10 +210,12 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "hombres",
-    "matches": 0,
+    "matches": 1,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 3
+    "manualPoints": 3,
+    "country": "Estados Unidos",
+    "bio": null
   },
   {
     "id": "player-171c8501-6929-494b-917d-f25368ad7e17",
@@ -207,7 +228,9 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-03T02:50:34.510Z",
-    "manualPoints": 3
+    "manualPoints": 3,
+    "country": "Brasil",
+    "bio": null
   },
   {
     "id": "player-d7ed665d-17d1-4349-8899-0522fcf95113",
@@ -220,7 +243,9 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-06T21:58:15.317Z",
-    "manualPoints": 13
+    "manualPoints": 13,
+    "country": "Estados Unidos",
+    "bio": null
   },
   {
     "id": "player-cc06f448-6d9a-4cfa-bd2e-8e968255cb16",
@@ -233,7 +258,9 @@
     "matches": 0,
     "points": 0,
     "created": "2026-11-06T22:01:24.007Z",
-    "manualPoints": 4
+    "manualPoints": 4,
+    "country": "Israel",
+    "bio": null
   },
   {
     "id": "player-1554f1e0-7d32-4950-b127-efe3b3018b4a",
@@ -243,9 +270,12 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "hombres",
-    "matches": 0,
+    "matches": 1,
     "points": 0,
-    "created": "2026-11-08T04:52:57.286Z"
+    "created": "2026-11-08T04:52:57.286Z",
+    "country": "Estados Unidos",
+    "bio": null,
+    "manualPoints": 0
   },
   {
     "id": "player-5c2f42df-d427-482f-9921-b05016c77af9",
@@ -269,15 +299,17 @@
   {
     "id": "player-4361b4ac-9912-4ad7-a404-c80839d29d20",
     "userId": "user-c214871c-3e87-483c-864c-d7042443fbbc",
-    "name": "Artemmi",
+    "name": "Artemmi Aukhmil",
     "level": "4.0",
     "zone": "Aventura / Sunny Isles",
-    "matches": 0,
+    "matches": 2,
     "points": 0,
     "manualPoints": 13,
     "category": "singles",
     "gender": "hombres",
-    "created": "2026-11-11T20:51:22.744Z"
+    "created": "2026-11-11T20:51:22.744Z",
+    "country": "Rusia",
+    "bio": null
   },
   {
     "id": "player-59a3a389-c10c-4157-9d35-71d507974212",
@@ -304,12 +336,14 @@
     "name": "Kelly ruller",
     "level": "3.0",
     "zone": "Aventura / Sunny Isles",
-    "matches": 0,
+    "matches": 1,
     "points": 0,
     "manualPoints": 0,
     "category": "singles",
     "gender": "mujeres",
-    "created": "2026-11-13T03:31:39.678Z"
+    "created": "2026-11-13T03:31:39.678Z",
+    "country": "Estados Unidos",
+    "bio": null
   },
   {
     "id": "player-ce03213f-4c11-44ad-bf02-d13ccac959d0",
@@ -338,10 +372,12 @@
     "zone": "Aventura / Sunny Isles",
     "matches": 0,
     "points": 0,
-    "manualPoints": 2,
+    "manualPoints": 0,
     "category": "singles",
     "gender": "mujeres",
-    "created": "2026-11-13T19:22:58.469Z"
+    "created": "2026-11-13T19:22:58.469Z",
+    "country": "Estados Unidos",
+    "bio": null
   },
   {
     "id": "player-17abe526-2ec4-4bf1-ae85-54b13e682911",
@@ -373,7 +409,9 @@
     "manualPoints": 0,
     "category": "singles",
     "gender": "hombres",
-    "created": "2026-11-16T18:07:25.247Z"
+    "created": "2026-11-16T18:07:25.247Z",
+    "country": "Israel",
+    "bio": null
   },
   {
     "id": "player-8bc1391d-4981-424e-8bc9-16e6a6238b78",
@@ -404,7 +442,10 @@
     "gender": "mujeres",
     "matches": 0,
     "points": 0,
-    "created": "2026-11-18T19:36:12.570Z"
+    "created": "2026-11-18T19:36:12.570Z",
+    "country": "Rusia",
+    "bio": null,
+    "manualPoints": 0
   },
   {
     "id": "player-bac7b039-5c06-4bbd-98da-344b47abd82d",
@@ -436,12 +477,13 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "mujeres",
-    "country": "",
-    "bio": "",
+    "country": "Argentina",
+    "bio": null,
     "photo": null,
     "matches": 0,
     "points": 0,
-    "created": "2026-11-18T22:33:15.117Z"
+    "created": "2026-11-18T22:33:15.117Z",
+    "manualPoints": 0
   },
   {
     "id": "player-23bafe61-c6a8-4eb2-a9ce-e6ad2ca6fe9f",
@@ -451,11 +493,280 @@
     "zone": "Aventura / Sunny Isles",
     "category": "singles",
     "gender": "mujeres",
-    "country": "",
+    "country": "Estados Unidos",
+    "bio": null,
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-18T23:20:31.031Z",
+    "manualPoints": 0
+  },
+  {
+    "id": "player-9fbbfe64-dae8-42c2-9e73-796bb4b924b0",
+    "userId": "user-11ea143f-788b-4ed8-bd8c-f97b5a2fc16b",
+    "name": "Tatiana Jimenez",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "Estados Unidos",
+    "bio": null,
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-22T21:44:21.393Z",
+    "manualPoints": 0
+  },
+  {
+    "id": "player-8d12d3f8-a99e-448c-8f50-fdd4826131dc",
+    "userId": "user-b2ed35be-64ca-42e7-860a-cbfb5095bdef",
+    "name": "Anghelmar Perez",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "Estados Unidos",
+    "bio": null,
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-22T22:12:12.970Z",
+    "tagline": null,
+    "cardColor": "#d8f3dc",
+    "avatarBorder": "#ffffff",
+    "nameColor": "#1f2933",
+    "cardTexture": "none",
+    "courts": [
+      "Founder park"
+    ]
+  },
+  {
+    "id": "player-833cbd32-7f29-4efc-aca4-23627d556dc1",
+    "userId": "user-50599a64-50de-488e-9552-4d293f011376",
+    "name": "Korin Castro",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "Estados Unidos",
+    "bio": null,
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T02:23:05.124Z",
+    "manualPoints": 0
+  },
+  {
+    "id": "player-c531cafd-178c-4038-9ec8-0bc35457da95",
+    "userId": "user-3a82f3b1-6028-413a-aa09-0f43c35a4987",
+    "name": "Marc Zimmerman",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "Estados Unidos",
+    "bio": null,
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T02:31:07.284Z",
+    "manualPoints": 0
+  },
+  {
+    "id": "player-6b819ee7-4896-46bd-83d8-7a96b81e9471",
+    "userId": "user-fea722c7-2558-40d3-bcc2-be0d6f0e6f1f",
+    "name": "Issac Benzaquen",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:14:57.395Z",
+    "country": "España",
+    "bio": null,
+    "manualPoints": 0
+  },
+  {
+    "id": "player-1edfcee8-e743-4494-a463-160e5da2e41a",
+    "userId": "user-4eca25e0-e133-4589-aed2-4cb19bc7b3bd",
+    "name": "Sthephanie Cascallar",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:16:21.963Z",
+    "country": "Argentina",
+    "bio": null,
+    "manualPoints": 0
+  },
+  {
+    "id": "player-062e6221-f584-44fa-8ba9-ded26f60c77c",
+    "userId": "user-a3002558-7133-4cf2-a246-aec97fc783e0",
+    "name": "Rodrigo Pérez",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:16:56.209Z",
+    "country": "Canadá",
+    "bio": null,
+    "manualPoints": 0
+  },
+  {
+    "id": "player-05422cd2-afe6-41ff-9919-46767a8d1f81",
+    "userId": "user-f9c9b689-5ed8-4018-b928-ae795f1fdf0c",
+    "name": "Erik Gordon",
+    "level": "4.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:17:22.626Z",
+    "country": "Estados Unidos",
+    "bio": null,
+    "manualPoints": 0
+  },
+  {
+    "id": "player-87a7d4b9-14bb-4b63-927f-41dc12b9537d",
+    "userId": "user-11549a34-ef61-47de-ba87-bb63924deeb1",
+    "name": "Diego weisvein",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:17:47.261Z",
+    "country": "Argentina",
+    "bio": null,
+    "manualPoints": 0
+  },
+  {
+    "id": "player-27de298d-66d3-47a0-97a3-af59a855c969",
+    "userId": "user-be1b251f-f2bc-4fc3-9b08-dcb16eb5788a",
+    "name": "Max Cuevas",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-23T18:18:06.398Z",
+    "country": "Italia",
+    "bio": null,
+    "manualPoints": 0
+  },
+  {
+    "id": "player-abda6f52-950c-42ac-94eb-bc62dfaa0b9b",
+    "userId": "user-f5d8dc1b-e71d-490b-9968-b547f354ed03",
+    "name": "Giselle Halwani",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "Estados Unidos",
     "bio": "",
     "photo": null,
     "matches": 0,
     "points": 0,
-    "created": "2026-11-18T23:20:31.031Z"
+    "created": "2026-11-23T19:54:27.475Z"
+  },
+  {
+    "id": "player-2427e3e2-060c-48a9-ac8a-0e43f1e6673e",
+    "userId": "user-1c0e1d8c-14fa-49b1-9294-44144331fbfb",
+    "name": "Julian Santana",
+    "level": "4.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-24T03:03:04.149Z",
+    "country": "Colombia",
+    "bio": null,
+    "manualPoints": 0
+  },
+  {
+    "id": "player-8184a114-f494-4ebf-ba08-099be33e7426",
+    "userId": "user-4bb46908-0b17-41bc-b405-c61de98c09d5",
+    "name": "Adrian tello",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "Perú",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-24T03:13:45.984Z"
+  },
+  {
+    "id": "player-a0bb7ff2-78a9-4208-a404-450e77e7fa20",
+    "userId": "user-6ade2164-a178-4acb-a280-7cc2e664f776",
+    "name": "Antony ZOUZOUT",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "Francia",
+    "bio": null,
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-24T23:21:04.511Z",
+    "manualPoints": 0
+  },
+  {
+    "id": "player-9141484c-705f-4957-97c4-a2e08739fc73",
+    "userId": "user-4a8e3856-ec71-4f0b-af9f-a7d18a6b935a",
+    "name": "Mike Baruh",
+    "level": "4.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "Francia",
+    "bio": "One-handed backhand",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-25T15:36:41.450Z",
+    "manualPoints": 6
+  },
+  {
+    "id": "player-33e7d014-0fe0-463b-9259-162f794063ff",
+    "userId": "user-092c8cf5-2aa3-472d-9fea-0ed1197e09c4",
+    "name": "Wolodymyr D",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "category": "dobles_mixtos",
+    "gender": "hombres",
+    "country": "Ucrania",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-25T23:07:46.533Z"
+  },
+  {
+    "id": "player-f565d0a1-2b6d-45d6-b6b0-eaa6014c4366",
+    "userId": "user-f785031f-e270-4f74-b053-3a60e3dc8be3",
+    "name": "Noor blazekovic",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "Estados Unidos",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-11-26T15:23:55.858Z"
   }
 ]

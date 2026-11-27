@@ -34,6 +34,28 @@ test("el menú muestra Accesorios y ya no Ropa", () => {
   assert.match(nav, /<span>ACCESORIOS<\/span>/, "el menú debe ofrecer Accesorios");
 });
 
+test("el hero enlaza sutilmente al Instagram de la liga", () => {
+  const hero = html.slice(html.indexOf('<section class="hero">'), html.indexOf("</section>"));
+  assert.match(hero, /class="hero-social"/);
+  assert.match(hero, /href="https:\/\/www\.instagram\.com\/league_aventura\?bqrl=MWd6OG16OW1xd200Mg=="/);
+  assert.match(hero, /@league_aventura/);
+  assert.match(hero, /rel="noopener noreferrer"/);
+  const css = readFileSync(new URL("../public/styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.hero-social \{[^}]*color: rgba\(216,224,231,\.72\)/);
+});
+
+test("Desafíos y Encuentra tu partner son servicios separados en nav y pestañas", () => {
+  const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.match(nav, /href="#desafios"[^>]*>[\s\S]*?<span>DESAFÍOS<\/span>/);
+  assert.match(nav, /href="#partner"[^>]*>[\s\S]*?<span>ENCUENTRA TU PARTNER<\/span>/);
+
+  const hub = html.match(/<nav class="hub-nav"[\s\S]*?<\/nav>/)?.[0] || "";
+  assert.match(hub, /data-hub-tab="desafio"[\s\S]*?<span>DESAFÍOS<\/span>/);
+  assert.match(hub, /data-hub-tab="partner"[\s\S]*?<span>ENCUENTRA TU PARTNER<\/span>/);
+  assert.match(html, /id="partner" class="hub-anchor"/);
+  assert.match(html, /id="desafios" data-hub-panel="desafio partner"/);
+});
+
 test("el enlace Tienda del pie apunta a la tienda, no a un ancla inexistente", () => {
   assert.doesNotMatch(html, /href="#tienda"/);
   assert.match(html, /<a href="\/tienda">Tienda<\/a>/);
