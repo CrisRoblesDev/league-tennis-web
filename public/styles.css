@@ -226,9 +226,9 @@ main { max-width: 1200px; margin: auto; padding: 0 5%; }
 .points-table td:last-child { text-align: right; }
 
 /* FILTERS */
-.ranking-gender-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-.ranking-gender-tabs button { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.15)); background: transparent; color: inherit; cursor: pointer; font-weight: 600; }
-.ranking-gender-tabs button.active { background: var(--green, #2ecc71); color: #fff; border-color: var(--green, #2ecc71); }
+.ranking-gender-tabs, .ranking-category-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.ranking-gender-tabs button, .ranking-category-tabs button { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.15)); background: transparent; color: inherit; cursor: pointer; font-weight: 600; }
+.ranking-gender-tabs button.active, .ranking-category-tabs button.active { background: var(--green, #2ecc71); color: #fff; border-color: var(--green, #2ecc71); }
 .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 18px 0; align-items: stretch; }
 .filters select, .filters input { border: 1px solid #d8dee4; background: var(--white); border-radius: var(--radius); padding: 11px 14px; color: var(--navy); font: inherit; min-width: 0; width: 100%; font-size: 14px; }
 .filters select:focus, .filters input:focus { outline: 2px solid var(--green); outline-offset: -1px; }

@@ -11,10 +11,12 @@ function text(value, max) {
 export async function onRequestGet({ request, env }) {
   const userId = await requireAuth(request, env);
   if (!userId) return jsonResponse({ error: "Not authenticated" }, 401);
-  const matches = await gRead(env, "matches");
+  const [matches, players] = await Promise.all([gRead(env, "matches"), gRead(env, "players")]);
+  const myPlayerIds = players.filter(player => player.userId === userId).map(player => player.id);
   const visible = matches.filter(match =>
     match && (match.creatorUserId === userId ||
-      Object.values(match.slots || {}).some(slot => slot.includes(userId)) ||
+      Object.values(match.slots || {}).some(slot =>
+        slot.includes(userId) || slot.some(playerId => myPlayerIds.includes(playerId))) ||
       ["open", "scheduled"].includes(match.status))
   );
   return jsonResponse(visible.sort((a, b) => String(a.date).localeCompare(String(b.date))));

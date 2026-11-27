@@ -636,6 +636,29 @@ test("el creador puede mover jugadores entre equipos", async () => {
   });
 });
 
+test("listar partidos devuelve un partido finalizado al participante que no es creador", async () => {
+  const { files, githubFetch } = createStore();
+  const cookie = await cookieFor("u2");
+  await seedMatch(files, {
+    id: "m-completed",
+    creatorUserId: "u1",
+    creatorPlayerId: "p1",
+    slots: { A: ["p1"], B: ["p2"] },
+    status: "completed",
+    pendingRequests: [],
+    date: "2026-11-20"
+  });
+  const { onRequestGet } = await import("../functions/api/matches/index.js");
+  await withFetch(githubFetch, async () => {
+    const response = await onRequestGet({
+      request: request("https://league.example/api/matches", "GET", cookie),
+      env
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).map(item => item.id), ["m-completed"]);
+  });
+});
+
 test("el creador puede borrar su desafío y se borran sus mensajes", async () => {
   const { files, githubFetch } = createStore();
   const cookieU1 = await cookieFor("u1");

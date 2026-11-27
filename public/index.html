@@ -138,16 +138,16 @@
       <button type="button" class="active" data-ranking-gender="hombres" onclick="setRankingGender('hombres')">Hombres</button>
       <button type="button" data-ranking-gender="mujeres" onclick="setRankingGender('mujeres')">Mujeres</button>
     </div>
+    <div class="ranking-category-tabs" role="tablist" aria-label="Categoría del ranking">
+      <button type="button" data-ranking-category="" onclick="setRankingCategory('')">General</button>
+      <button type="button" data-ranking-category="singles" onclick="setRankingCategory('singles')">Singles</button>
+      <button type="button" class="active" data-ranking-category="dobles" onclick="setRankingCategory('dobles')">Dobles</button>
+      <button type="button" data-ranking-category="dobles_mixtos" onclick="setRankingCategory('dobles_mixtos')">Dobles Mixtos</button>
+    </div>
     <div class="filters">
       <select id="levelFilter">
         <option value="">Todos los niveles</option>
         <option>2.5</option><option>3.0</option><option>3.5</option><option>4.0</option><option>4.5</option><option>5.0</option>
-      </select>
-      <select id="categoryFilter">
-        <option value="">Todas las categorías</option>
-        <option value="singles">Singles</option>
-        <option value="dobles">Dobles</option>
-        <option value="dobles_mixtos">Dobles Mixtos</option>
       </select>
       <select id="zoneFilter">
         <option value="">Todas las zonas</option>

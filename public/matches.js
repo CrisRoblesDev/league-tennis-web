@@ -96,6 +96,7 @@
   function isMine(match) {
     const id = user()?.id;
     return match.creatorUserId === id ||
+      (match.pendingRequests || []).some(playerId => playerById(playerId)?.userId === id) ||
       Object.values(match.slots || {}).some(slot => slot.some(playerId =>
         playerById(playerId)?.userId === id));
   }

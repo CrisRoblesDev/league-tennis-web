@@ -804,28 +804,52 @@ async function renderAdminRanking(scope = adminRankingScope) {
       : `/api/players?ranking=${encodeURIComponent(wanted)}`;
     adminRanking = await api(url);
   } catch (error) {
-    body.innerHTML = `<tr><td colspan="6" class="muted">No se pudo cargar el ranking: ${escapeHtml(error.message)}</td></tr>`;
+    body.innerHTML = `<tr><td colspan="7" class="muted">No se pudo cargar el ranking: ${escapeHtml(error.message)}</td></tr>`;
     return;
   }
   if (adminRankingScope !== wanted) return;
   fillAdminRankingScope(document.getElementById("adminRankingScope"));
   const genderFilter = document.getElementById("adminRankingGender")?.value || "";
-  const visibleRanking = genderFilter ? adminRanking.filter(player => (player.gender || "hombres") === genderFilter) : adminRanking;
+  const categoryFilter = document.getElementById("adminRankingCategory")?.value || "";
+  const visibleRanking = adminRanking.filter(player =>
+    (!genderFilter || (player.gender || "hombres") === genderFilter) &&
+    (!categoryFilter || (player.category || "singles") === categoryFilter)
+  );
   let lastPoints = null;
   let lastPos = 0;
   body.innerHTML = visibleRanking.map((player, index) => {
     const pos = player.points === lastPoints ? lastPos : index + 1;
     lastPoints = player.points;
     lastPos = pos;
+    const categoryOptions = Object.entries(CATEGORY_LABELS).map(([value, label]) =>
+      `<option value="${value}"${(player.category || "singles") === value ? " selected" : ""}>${escapeHtml(label)}</option>`
+    ).join("");
     return `<tr>
       <td><b>${pos}</b></td>
       <td>${escapeHtml(player.name)}</td>
       <td>${escapeHtml(player.level || "-")}</td>
+      <td><select data-player-id="${escapeHtml(player.id)}" onchange="saveRankingCategory(this)" aria-label="Categoría de ${escapeHtml(player.name)}">${categoryOptions}</select></td>
       <td>${player.matches || 0}</td>
       <td class="ranking-manual-control"><input id="manual-points-${escapeHtml(player.id)}" type="number" min="0" max="1000000" step="1" value="${Number.isFinite(player.manualPoints) ? player.manualPoints : (Number(player.points) || 0)}" aria-label="Puntos manuales para ${escapeHtml(player.name)}"><button class="btn btn-sm btn-secondary" type="button" onclick="saveManualRankingPoints('${escapeHtml(player.id)}')">Guardar</button></td>
       <td><b>${player.points || 0}</b></td>
     </tr>`;
-  }).join("") || '<tr><td colspan="6" class="muted">Todavía no hay jugadores registrados.</td></tr>';
+  }).join("") || '<tr><td colspan="7" class="muted">Todavía no hay jugadores registrados.</td></tr>';
+}
+
+async function saveRankingCategory(select) {
+  const playerId = select?.dataset.playerId;
+  const category = select?.value;
+  if (!playerId || !category) return;
+  try {
+    await api("/api/admin/players", {
+      method: "PATCH",
+      body: JSON.stringify({ playerId, updates: { category } })
+    });
+    await renderAdminRanking();
+    showToast("Categoría actualizada.");
+  } catch (error) {
+    showToast(`No se pudo actualizar la categoría: ${error.message}`);
+  }
 }
 
 async function saveManualRankingPoints(playerId) {
@@ -1611,6 +1635,7 @@ function sortByRanking(list) {
 let rankingScope = "all";
 let rankingData = [];
 let rankingGender = "hombres";
+let rankingCategory = "dobles";
 
 async function loadRanking(scope = rankingScope) {
   const wanted = scope || "all";
@@ -1660,6 +1685,14 @@ function setRankingGender(value) {
   filterPlayers();
 }
 
+function setRankingCategory(value) {
+  rankingCategory = value;
+  document.querySelectorAll("[data-ranking-category]").forEach(button => {
+    button.classList.toggle("active", button.dataset.rankingCategory === value);
+  });
+  filterPlayers();
+}
+
 function filterPlayers() {
   const tbody = document.getElementById("rankingBody");
   if (!tbody) return;
@@ -1670,12 +1703,11 @@ function filterPlayers() {
   }
   const level = document.getElementById("levelFilter")?.value;
   const zone = document.getElementById("zoneFilter")?.value;
-  const category = document.getElementById("categoryFilter")?.value;
   const q = document.getElementById("searchPlayer")?.value.toLowerCase();
   const filtered = sortByRanking(rankingData.filter(p =>
     (!level || p.level === level) &&
     (!zone || p.zone === zone) &&
-    (!category || (p.category || "singles") === category) &&
+    (!rankingCategory || (p.category || "singles") === rankingCategory) &&
     (p.gender || "hombres") === rankingGender &&
     (!q || p.name.toLowerCase().includes(q))
   ));
@@ -2484,7 +2516,7 @@ html += '<button type="button" data-module-btn="members" onclick="setAdminModule
 
   html += '<section class="admin-section admin-module" data-module="members" hidden><h3>Gestión de miembros</h3><p class="admin-section-help">Convierte usuarios a miembro y quita la membresía de los miembros actuales cuando sea necesario.</p><div class="admin-stats" style="margin-bottom:16px"><div class="stat-card"><div class="stat-number">' + membersList.length + '</div><div class="stat-label">Miembros</div></div><div class="stat-card"><div class="stat-number">' + nonMembersList.length + '</div><div class="stat-label">Usuarios no miembros</div></div></div><div class="grid grid-2"><div><h4>Convertir a miembro</h4><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Email</th><th>Rol actual</th><th>Acción</th></tr></thead><tbody>' + nonMembersList.map(function(u) { return '<tr><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(u.email) + '</td><td>' + (u.role === "member" ? "Miembro" : u.role === "admin" ? "Administrador" : "Usuario") + '</td><td>' + (u.role === "user" ? '<button class="btn btn-sm btn-primary" style="padding:4px 8px;font-size:12px" onclick="setUserMember(\'' + escapeHtml(u.id) + '\')">Miembro</button>' : '<span class="muted">-</span>') + '</td></tr>'; }).join("") + '</tbody></table></div></div><div><h4>Miembros actuales</h4><div class="table-wrap"><table><thead><tr><th>Nombre</th><th>Email</th><th>Nivel</th><th>Zona</th><th>Acción</th></tr></thead><tbody>' + membersList.map(function(u) { return '<tr><td>' + escapeHtml(u.name) + '</td><td>' + escapeHtml(u.email) + '</td><td>' + escapeHtml(u.level || '-') + '</td><td>' + escapeHtml(u.zone || '-') + '</td><td><button class="btn btn-sm btn-danger" style="padding:4px 8px;font-size:12px" onclick="setUserNonMember(\'' + escapeHtml(u.id) + '\')">Quitar membresía</button></td></tr>'; }).join("") + '</tbody></table></div></div></div></section>';
 
-  html += '<section class="admin-section admin-module" data-module="ranking" hidden><h3>Ranking</h3><p class="admin-section-help">Ajusta la base manual de puntos por jugador. El total suma esa base y los puntos automáticos de victorias confirmadas. Filtra por torneo o general.</p><div class="admin-form" style="margin-bottom:10px"><label>Vista del ranking<select id="adminRankingScope" onchange="renderAdminRanking(this.value)"></select></label><label>Modalidad<select id="adminRankingGender" onchange="renderAdminRanking()"><option value="">Todas</option><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label></div><div class="table-wrap"><table><thead><tr><th>Pos.</th><th>Jugador</th><th>Nivel</th><th>Partidos</th><th>Puntos manuales</th><th>Total</th></tr></thead><tbody id="adminRankingBody"></tbody></table></div></section>';
+  html += '<section class="admin-section admin-module" data-module="ranking" hidden><h3>Ranking</h3><p class="admin-section-help">Ajusta la base manual de puntos por jugador. El total suma esa base y los puntos automáticos de victorias confirmadas. Filtra por torneo o general.</p><div class="admin-form" style="margin-bottom:10px"><label>Vista del ranking<select id="adminRankingScope" onchange="renderAdminRanking(this.value)"></select></label><label>Modalidad<select id="adminRankingGender" onchange="renderAdminRanking()"><option value="">Todas</option><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label><label>Categoría<select id="adminRankingCategory" onchange="renderAdminRanking()"><option value="">Todas las categorías</option><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label></div><div class="table-wrap"><table><thead><tr><th>Pos.</th><th>Jugador</th><th>Nivel</th><th>Categoría</th><th>Partidos</th><th>Puntos manuales</th><th>Total</th></tr></thead><tbody id="adminRankingBody"></tbody></table></div></section>';
 
   html += '<section class="admin-section admin-module" data-module="settings" hidden><h3>Ajustes del sitio</h3><p class="admin-section-help">Configura el botón de WhatsApp de la página pública. Ingresa solo el número y el mensaje; el enlace se crea automáticamente.</p><form id="adminSettingsForm" class="admin-form"><label>Número de WhatsApp<input name="whatsappPhone" type="tel" placeholder="Ej. +1 305 555 0123"></label><label class="full">Mensaje predeterminado<textarea name="whatsappMessage" rows="2" maxlength="500" placeholder="Hola, quiero información sobre la liga"></textarea></label><label class="full">Enlace generado (opcional, solo lectura)<input name="whatsappUrl" type="url" readonly placeholder="Se genera automáticamente"></label><p class="full muted">Déjalo vacío para ocultar el botón flotante. También puedes pegar un enlace completo de WhatsApp si lo prefieres.</p><div class="admin-form-actions full"><button class="btn btn-primary" type="submit">Guardar ajustes</button></div></form></section>';
   html += '</div>';
@@ -3571,7 +3603,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("playerForm")?.addEventListener("submit", createPlayer);
   document.getElementById("levelFilter")?.addEventListener("change", filterPlayers);
   document.getElementById("zoneFilter")?.addEventListener("change", filterPlayers);
-  document.getElementById("categoryFilter")?.addEventListener("change", filterPlayers);
   document.getElementById("searchPlayer")?.addEventListener("input", filterPlayers);
   document.getElementById("adminUserForm")?.addEventListener("submit", saveAdminUser);
   document.getElementById("profileEditForm")?.addEventListener("submit", saveProfileEdit);

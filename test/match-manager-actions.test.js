@@ -88,6 +88,24 @@ const openMatch = {
   notes: "Lleva pelotas nuevas"
 };
 
+test("un partido con solicitud pendiente aparece en Mis partidos", async () => {
+  const requested = { ...openMatch, id: "m3", pendingRequests: ["p1"] };
+  const { get } = setup(async (endpoint) => {
+    if (endpoint === "/api/matches") return [requested];
+    if (endpoint === "/api/players") return [
+      { id: "p1", userId: "u1", name: "Yo", category: "singles", level: "4.0" },
+      { id: "p2", userId: "u2", name: "Rival", category: "singles", level: "4.0" }
+    ];
+    return [];
+  });
+  load();
+  await flush();
+
+  const listView = get("matchListView");
+  assert.match(listView.innerHTML, /data-match-action="detail" data-id="m3"/);
+  assert.doesNotMatch(listView.innerHTML, /data-match-action="join" data-id="m3"/);
+});
+
 test("solicitar plaza desde la tarjeta envía el PATCH con el id de la tarjeta", async () => {
   const calls = [];
   const { get, tab } = setup(async (endpoint, options = {}) => {
