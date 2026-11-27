@@ -496,7 +496,7 @@ test("el modal de resultado del desafío es responsive en móvil", () => {
   assert.match(html, /id="challengeResultModal"[\s\S]*?class="modal-box challenge-result-box"/);
   assert.match(html, /class="challenge-result-form"[^>]*id="challengeResultForm"|id="challengeResultForm"[^>]*class="challenge-result-form"/);
 
-  const mobile = css.slice(css.indexOf("/* ===== RESULTADO DEL DESAFÍO EN MÓVIL =====\n   "));
+  const mobile = css.slice(css.indexOf("/* ===== RESULTADO DEL DESAFÍO EN MÓVIL ====="));
   assert.match(mobile, /@media \(max-width: 700px\)/);
   assert.match(mobile, /\.modal:has\(\.challenge-result-box\)[\s\S]*?align-items:\s*flex-end/);
   assert.match(mobile, /\.challenge-result-box \{[\s\S]*?height:\s*auto[\s\S]*?max-height:\s*92dvh[\s\S]*?overflow-y:\s*auto/);
