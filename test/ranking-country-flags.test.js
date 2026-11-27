@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const main = readFileSync(new URL("../public/main.js", import.meta.url), "utf8");
 const matches = readFileSync(new URL("../public/matches.js", import.meta.url), "utf8");
+const styles = readFileSync(new URL("../public/styles.css", import.meta.url), "utf8");
 
 test("Rusia, Ucrania e Israel están disponibles como nacionalidad", () => {
   assert.match(main, /name: "Rusia", flag: "🇷🇺"/);
@@ -39,4 +40,11 @@ test("el ranking muestra la bandera del país en lugar de las iniciales", () => 
     /const initials/,
     "la fila del ranking ya no debe calcular iniciales"
   );
+});
+
+test("las tarjetas de Jugadores muestran la bandera cuando no hay foto", () => {
+  const avatarBody = matches.match(/function avatar\(player\) \{[\s\S]*?\n  \}/)?.[0] || "";
+  assert.match(avatarBody, /countryFlag\(player\.country\)/, "el avatar debe usar la bandera compartida");
+  assert.match(avatarBody, /match-avatar is-flag/, "la bandera necesita su propia variante visual");
+  assert.match(styles, /\.match-avatar\.is-flag/, "falta el estilo de la bandera en las tarjetas");
 });

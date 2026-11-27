@@ -63,6 +63,10 @@
     if (player.photo) {
       return `<img class="match-avatar" src="${esc(player.photo)}" alt="" loading="lazy">`;
     }
+    const flag = countryFlag(player.country);
+    if (flag) {
+      return `<span class="match-avatar is-flag" title="${esc(player.country)}" aria-label="${esc(player.country)}">${flag}</span>`;
+    }
     return `<span class="match-avatar">${esc(String(player.name || "?").charAt(0).toUpperCase())}</span>`;
   }
 
