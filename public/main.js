@@ -972,9 +972,8 @@ async function renderAdminRanking(scope = adminRankingScope) {
   fillAdminRankingScope(document.getElementById("adminRankingScope"));
   const genderFilter = document.getElementById("adminRankingGender")?.value || "";
   const categoryFilter = document.getElementById("adminRankingCategory")?.value || "";
-  const visibleRanking = adminRanking.filter(player =>
-    (!genderFilter || (player.gender || "hombres") === genderFilter) &&
-    (!categoryFilter || (player.category || "singles") === categoryFilter)
+  const visibleRanking = rankingViewForCategory(adminRanking, categoryFilter).filter(player =>
+    !genderFilter || (player.gender || "hombres") === genderFilter
   );
   let lastPoints = null;
   let lastPos = 0;
@@ -1781,6 +1780,22 @@ async function submitChallenge(event) {
   }
 }
 
+// Doubles and mixed rankings come from the category of the matches played,
+// not from the category assigned to the player profile.
+function rankingViewForCategory(list, category) {
+  if (category === "dobles" || category === "dobles_mixtos") {
+    return list
+      .filter(player => (player.categoryMatches?.[category] || 0) > 0)
+      .map(player => ({
+        ...player,
+        category,
+        points: player.categoryPoints?.[category] || 0,
+        matches: player.categoryMatches?.[category] || 0
+      }));
+  }
+  return list.filter(player => !category || (player.category || "singles") === category);
+}
+
 // Actual ranking: sort by points (descending) so the table and 3D podium
 // reflect the same standings as the ranking.
 function sortByRanking(list) {
@@ -1865,10 +1880,9 @@ function filterPlayers() {
   const level = document.getElementById("levelFilter")?.value;
   const zone = document.getElementById("zoneFilter")?.value;
   const q = document.getElementById("searchPlayer")?.value.toLowerCase();
-  const filtered = sortByRanking(rankingData.filter(p =>
+  const filtered = sortByRanking(rankingViewForCategory(rankingData, rankingCategory).filter(p =>
     (!level || p.level === level) &&
     (!zone || p.zone === zone) &&
-    (!rankingCategory || (p.category || "singles") === rankingCategory) &&
     (p.gender || "hombres") === rankingGender &&
     (!q || p.name.toLowerCase().includes(q))
   ));

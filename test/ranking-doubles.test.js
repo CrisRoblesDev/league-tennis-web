@@ -16,7 +16,7 @@ test("el ranking público abre en Dobles y ofrece pestañas de categoría", () =
   assert.doesNotMatch(html, /id="categoryFilter"/, "el selector duplicaba las pestañas");
   assert.match(main, /let rankingCategory = "dobles";/);
   assert.match(main, /function setRankingCategory\(value\) \{[\s\S]*?rankingCategory = value;/);
-  assert.match(main, /\(p\.category \|\| "singles"\) === rankingCategory/);
+  assert.match(main, /rankingViewForCategory\(rankingData, rankingCategory\)/);
 });
 
 test("el ranking admin filtra por categoría y permite asignar Dobles desde la tabla", () => {

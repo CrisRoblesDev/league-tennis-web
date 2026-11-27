@@ -326,6 +326,34 @@ function resultIds(result, side) {
   return [...new Set(ids)];
 }
 
+// Per-category stats come from the category recorded on each confirmed result,
+// so a player can appear in Doubles without having Doubles as their profile category.
+function addCategoryStats(ranked, results) {
+  const stats = new Map(ranked.map(player => [player.id, {
+    points: Object.fromEntries(MATCH_CATEGORIES.map(category => [category, 0])),
+    matches: Object.fromEntries(MATCH_CATEGORIES.map(category => [category, 0]))
+  }]));
+  for (const result of Array.isArray(results) ? results : []) {
+    if (result?.status !== "confirmed") continue;
+    const category = MATCH_CATEGORIES.includes(result.category) ? result.category : "singles";
+    const winners = resultIds(result, "winner");
+    const losers = resultIds(result, "loser");
+    [...new Set([...winners, ...losers])].forEach(id => {
+      const entry = stats.get(id);
+      if (entry) entry.matches[category] += 1;
+    });
+    winners.forEach(id => {
+      const entry = stats.get(id);
+      if (entry) entry.points[category] += 1;
+    });
+  }
+  ranked.forEach(player => {
+    const entry = stats.get(player.id);
+    player.categoryPoints = { ...entry.points };
+    player.categoryMatches = { ...entry.matches };
+  });
+}
+
 export function rankPlayers(players, results) {
   const ranked = players.map(player => ({
     ...player,
@@ -333,6 +361,7 @@ export function rankPlayers(players, results) {
     points: Number.isFinite(player.manualPoints) ? player.manualPoints : (Number.isFinite(player.points) ? player.points : 0)
   }));
   const byId = new Map(ranked.map(player => [player.id, player]));
+  addCategoryStats(ranked, results);
 
   for (const result of results) {
     if (result.status !== "confirmed") continue;
@@ -389,6 +418,7 @@ export function buildRanking(playersList, results, tournaments = [], tournamentI
     points: Number.isFinite(player.manualPoints) ? player.manualPoints : (Number.isFinite(player.points) ? player.points : 0)
   }));
   const byId = new Map(ranked.map(player => [player.id, player]));
+  addCategoryStats(ranked, results);
   const tally = (winnerIds, loserIds) => {
     winnerIds.forEach(id => {
       const winner = byId.get(id);
