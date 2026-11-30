@@ -34,7 +34,9 @@
     ],
     "groups": [],
     "participants": [],
-    "requests": [],
+    "requests": [
+      "user-6ade2164-a178-4acb-a280-7cc2e664f776"
+    ],
     "matches": [],
     "groupAssignments": {},
     "connections": [],
