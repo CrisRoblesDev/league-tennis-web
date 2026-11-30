@@ -1,5 +1,46 @@
 [
   {
+    "id": "xmx3oq2gia",
+    "name": "Christmas Tournament",
+    "mode": "knockout",
+    "capacity": 16,
+    "date": "2026-12-07",
+    "end": "2027-01-07",
+    "venue": "Aventura",
+    "category": "Singles",
+    "description": "Come and participate in our singles tournament Level 3.5 to 4.0 about",
+    "status": "abierto",
+    "stages": [
+      {
+        "id": "xmx3opog06",
+        "name": "Octavos de final",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmx3opog07",
+        "name": "Cuartos de final",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmx3opog08",
+        "name": "Semifinal",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmx3opog09",
+        "name": "Final",
+        "kind": "bracket"
+      }
+    ],
+    "groups": [],
+    "participants": [],
+    "requests": [],
+    "matches": [],
+    "groupAssignments": {},
+    "connections": [],
+    "injured": []
+  },
+  {
     "id": "xmwl6lg2ca",
     "name": "Express Halloween Tournament",
     "mode": "knockout",
