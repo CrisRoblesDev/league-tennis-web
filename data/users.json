@@ -629,5 +629,18 @@
     "role": "member",
     "created": "2026-11-26T15:23:34.121Z",
     "membershipActive": true
+  },
+  {
+    "id": "user-0c129d63-e4c7-4d8b-8274-10aa835342bc",
+    "name": "JULIETA ATTONATY",
+    "email": "julietamiami2024@gmail.com",
+    "password": "pbkdf2$100000$hH5rmGjexzrkCNcDtiNm-Q$mbkw33q6lTOlCpO-99sDRfnY4hZGjJd6BwoeYan12pA",
+    "phone": "17869138928",
+    "level": "3.5",
+    "zone": "Aventura / Islas Soleadas",
+    "nationality": "Argentina",
+    "role": "user",
+    "created": "2026-12-01T21:43:51.942Z",
+    "membershipActive": false
   }
 ]
