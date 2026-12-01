@@ -227,11 +227,10 @@
     ],
     "groups": [],
     "participants": [
-      "user-f08feace-5626-4a93-bc35-3c49498090e9"
-    ],
-    "requests": [
+      "user-f08feace-5626-4a93-bc35-3c49498090e9",
       "user-d6d3fbc3-d7bc-4beb-b120-5e75e9999ca6"
     ],
+    "requests": [],
     "matches": [],
     "groupAssignments": {},
     "connections": [],
