@@ -642,5 +642,18 @@
     "role": "user",
     "created": "2026-12-01T21:43:51.942Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-b23452ce-8b44-4c9f-81fc-db3abf67ffb5",
+    "name": "Ian Baron",
+    "email": "ianbaron@hotmail.com",
+    "password": "pbkdf2$100000$TGkW_XVIZ_bapgajkT3TWA$zNMKZTCGKrmKoGDLbkjaUjMrZBVz7M5EQaTzC_BK_OY",
+    "phone": "+17866303452",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "British",
+    "role": "user",
+    "created": "2026-12-03T18:32:29.992Z",
+    "membershipActive": false
   }
 ]
