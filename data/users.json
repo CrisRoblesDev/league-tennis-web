@@ -681,5 +681,18 @@
     "role": "user",
     "created": "2026-12-04T14:53:48.858Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-985e813a-6618-4c06-8bf2-94f0f50d29e5",
+    "name": "Test Player",
+    "email": "test-1796396119909@example.com",
+    "password": "pbkdf2$100000$wmoQ-Masm2mqD5Zus9nSgg$u8fE96GhVMNJwwXZewfCWKefZ_p8xNrJRdKp0TOQUCk",
+    "phone": "+1 305 555 0123",
+    "level": "3.0",
+    "zone": "Aventura / Sunny Isles",
+    "nationality": "Test Country",
+    "role": "user",
+    "created": "2026-12-04T14:55:25.696Z",
+    "membershipActive": false
   }
 ]
