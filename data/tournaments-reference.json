@@ -682,6 +682,19 @@
         "score": "",
         "slot": 8,
         "cardNo": 27
+      },
+      {
+        "id": "xmx9djrsm1",
+        "stageId": "xmwmfr2e617",
+        "groupId": null,
+        "a": "user-c214871c-3e87-483c-864c-d7042443fbbc",
+        "b": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+        "date": "2026-12-04T08:26",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": null,
+        "cardNo": 28
       }
     ],
     "groupAssignments": {
@@ -780,8 +793,7 @@
     "injured": [
       "user-a0105a54-6253-46b6-a266-43b17d35dde5",
       "user-28f7f695-a6d0-47fd-8a16-9d4fcd8b6d1e"
-    ],
-    "updated": "2026-11-22T19:39:10.230Z"
+    ]
   },
   {
     "id": "tournament-womens-35-2026",
