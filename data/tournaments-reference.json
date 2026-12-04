@@ -695,6 +695,19 @@
         "score": "",
         "slot": null,
         "cardNo": 28
+      },
+      {
+        "id": "xmx9dk4p02",
+        "stageId": "xmwmfrgtf18",
+        "groupId": null,
+        "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
+        "b": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+        "date": "2026-12-04T09:26",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": null,
+        "cardNo": 29
       }
     ],
     "groupAssignments": {
