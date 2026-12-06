@@ -644,7 +644,7 @@
     "nationality": "Argentina",
     "role": "member",
     "created": "2026-12-01T21:43:51.942Z",
-    "membershipActive": false
+    "membershipActive": true
   },
   {
     "id": "user-b23452ce-8b44-4c9f-81fc-db3abf67ffb5",
