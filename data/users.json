@@ -254,14 +254,15 @@
     "id": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
     "name": "Andrii Melnyk",
     "email": "am160284@gmail.com",
-    "password": "pbkdf2$100000$sjl5QR5dbDD8u0D4HwvWyw$9NZ5Ek3gNMEqOUEk_w1ZB1ZVXFVstL26aBD-xb7C5qk",
+    "password": "pbkdf2$100000$JYZ7OoBpL4LBWxTiEe7-Tw$MZKMgDxgc-Ecoy3dInsgmujsOOaNKC3FznglCWSRSeM",
     "level": "4.0",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
     "created": "2026-11-04T16:28:24.345Z",
     "membershipActive": true,
     "nationality": "Ucrania",
-    "phone": "+13055024232"
+    "phone": "+13055024232",
+    "passwordRecoveredAt": "2026-12-06T21:54:53.802Z"
   },
   {
     "id": "user-a3002558-7133-4cf2-a246-aec97fc783e0",
