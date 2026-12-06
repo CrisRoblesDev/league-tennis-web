@@ -640,9 +640,9 @@
     "password": "pbkdf2$100000$hH5rmGjexzrkCNcDtiNm-Q$mbkw33q6lTOlCpO-99sDRfnY4hZGjJd6BwoeYan12pA",
     "phone": "17869138928",
     "level": "3.5",
-    "zone": "Aventura / Islas Soleadas",
+    "zone": null,
     "nationality": "Argentina",
-    "role": "user",
+    "role": "member",
     "created": "2026-12-01T21:43:51.942Z",
     "membershipActive": false
   },
