@@ -214,14 +214,15 @@
     "id": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
     "name": "Joao figiwara",
     "email": "joaofugiwara@me.com",
-    "password": "pbkdf2$100000$W2AuvRkapekyw_gKp1FbNQ$Rk-QoeirZORcOG8v7vPdnfV49zWuCHljzRjbNEe1NpQ",
+    "password": "pbkdf2$100000$MR-wHfre5ecn4BkeBO1btg$qI7xILhcLgjegYEB3AqW5gSOXugjtTjofkyNCYSXT7w",
     "level": "4.0",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
     "created": "2026-11-04T16:28:24.271Z",
     "membershipActive": true,
     "nationality": "Brasil",
-    "phone": "7862821789"
+    "phone": "7862821789",
+    "passwordRecoveredAt": "2026-12-06T20:33:39.682Z"
   },
   {
     "id": "user-11549a34-ef61-47de-ba87-bb63924deeb1",
