@@ -798,5 +798,20 @@
     "matches": 0,
     "points": 0,
     "created": "2026-12-03T18:33:03.328Z"
+  },
+  {
+    "id": "player-d3d4f664-0233-45c3-b247-87bdbc55e3fd",
+    "userId": "user-5728df12-b921-40dd-9058-0f0adb97d718",
+    "name": "David",
+    "level": "3.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "hombres",
+    "country": "España",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-12-06T22:31:37.116Z"
   }
 ]
