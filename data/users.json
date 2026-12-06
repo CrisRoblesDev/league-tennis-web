@@ -658,5 +658,14 @@
     "role": "user",
     "created": "2026-12-03T18:32:29.992Z",
     "membershipActive": false
+  },
+  {
+    "id": "user-5728df12-b921-40dd-9058-0f0adb97d718",
+    "name": "David",
+    "email": "davidjosefisrael@gmail.com",
+    "password": "pbkdf2$100000$748sy4E210P8OTe0WClsvQ$Mu2Di2CzLAPzFZeNd8pL8fI3Lg0VFOrgc_hPF2XXQEI",
+    "role": "member",
+    "nationality": "España",
+    "created": "2026-12-06T22:30:28.809Z"
   }
 ]
