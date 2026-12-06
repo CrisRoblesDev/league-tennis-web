@@ -344,14 +344,15 @@
     "id": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
     "name": "Hezi Saaty",
     "email": "hezisaty@gmail.com",
-    "password": "pbkdf2$100000$wgu_GFpYcYnfTTV2qLlotA$E2dRAVMhBxRW-a3qkzz_Y-ErZIA1FYMhTTDelMKtTs4",
+    "password": "pbkdf2$100000$kO0eNI_T7e2Q3h4IkoKV6A$phACtwLSiorIsM7UjFab4Q9erS_xJaK_RhMjJeszTh4",
     "level": "3.5",
     "zone": "Aventura / Sunny Isles",
     "role": "member",
     "created": "2026-11-04T18:41:10.206Z",
     "membershipActive": true,
     "nationality": "Israel",
-    "phone": "+17865251904"
+    "phone": "+17865251904",
+    "passwordRecoveredAt": "2026-12-06T20:05:15.217Z"
   },
   {
     "id": "user-f2c616c5-cb34-417a-9696-e131af91c372",
