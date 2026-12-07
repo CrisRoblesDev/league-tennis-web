@@ -141,6 +141,19 @@
         "score": "",
         "slot": 6,
         "cardNo": 7
+      },
+      {
+        "id": "xmxdmyvt68",
+        "stageId": "xmx3opog06",
+        "groupId": null,
+        "a": "user-c214871c-3e87-483c-864c-d7042443fbbc",
+        "b": "user-d7206caf-b37e-4cee-9a26-1af2d7a52f9f",
+        "date": "",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": 7,
+        "cardNo": 8
       }
     ],
     "groupAssignments": {},
