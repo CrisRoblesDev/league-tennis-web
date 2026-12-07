@@ -128,6 +128,19 @@
         "score": "",
         "slot": 5,
         "cardNo": 6
+      },
+      {
+        "id": "xmxdmyjs57",
+        "stageId": "xmx3opog06",
+        "groupId": null,
+        "a": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+        "b": "user-f2c616c5-cb34-417a-9696-e131af91c372",
+        "date": "",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": 6,
+        "cardNo": 7
       }
     ],
     "groupAssignments": {},
