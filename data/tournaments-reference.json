@@ -89,6 +89,19 @@
         "score": "",
         "slot": 2,
         "cardNo": 3
+      },
+      {
+        "id": "xmxdmxyfp4",
+        "stageId": "xmx3opog06",
+        "groupId": null,
+        "a": "user-d1f35a4a-b9c6-4b1c-a9d9-3de3b06fe82d",
+        "b": "user-18574db8-0b20-451f-9693-ed7eb24e8a97",
+        "date": "",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": 3,
+        "cardNo": 4
       }
     ],
     "groupAssignments": {},
