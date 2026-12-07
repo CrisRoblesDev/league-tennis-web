@@ -41,11 +41,10 @@
       "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
       "user-f9c9b689-5ed8-4018-b928-ae795f1fdf0c",
       "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
-      "user-b23452ce-8b44-4c9f-81fc-db3abf67ffb5"
-    ],
-    "requests": [
+      "user-b23452ce-8b44-4c9f-81fc-db3abf67ffb5",
       "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac"
     ],
+    "requests": [],
     "matches": [],
     "groupAssignments": {},
     "connections": [],
