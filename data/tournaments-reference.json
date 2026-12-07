@@ -348,149 +348,6 @@
         "cardNo": 1
       },
       {
-        "id": "xmwmfcu78c",
-        "stageId": "xmwmf9i448",
-        "groupId": null,
-        "a": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
-        "b": "user-a0105a54-6253-46b6-a266-43b17d35dde5",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 1,
-        "cardNo": 2
-      },
-      {
-        "id": "xmwmfd5zmd",
-        "stageId": "xmwmfa16m9",
-        "groupId": null,
-        "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
-        "b": "user-a0105a54-6253-46b6-a266-43b17d35dde5",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 0,
-        "cardNo": 3
-      },
-      {
-        "id": "xmwmfdgige",
-        "stageId": "xmwmfa16m9",
-        "groupId": null,
-        "a": "user-c214871c-3e87-483c-864c-d7042443fbbc",
-        "b": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 1,
-        "cardNo": 4
-      },
-      {
-        "id": "xmwmfds3mf",
-        "stageId": "xmwmfa9z0a",
-        "groupId": null,
-        "a": "user-e9b6d508-100b-4a74-810a-ed08b966b83c",
-        "b": "user-75152e59-4308-46f7-a73e-ae78a415bd67",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 0,
-        "cardNo": 5
-      },
-      {
-        "id": "xmwmfe1oag",
-        "stageId": "xmwmfa9z0a",
-        "groupId": null,
-        "a": "user-a0105a54-6253-46b6-a266-43b17d35dde5",
-        "b": "user-c214871c-3e87-483c-864c-d7042443fbbc",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 1,
-        "cardNo": 6
-      },
-      {
-        "id": "xmwmfektkh",
-        "stageId": "xmwmf9i448",
-        "groupId": null,
-        "a": "user-11549a34-ef61-47de-ba87-bb63924deeb1",
-        "b": "user-28f7f695-a6d0-47fd-8a16-9d4fcd8b6d1e",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 2,
-        "cardNo": 7
-      },
-      {
-        "id": "xmwmfevwvi",
-        "stageId": "xmwmf9i448",
-        "groupId": null,
-        "a": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
-        "b": "user-a98b85b1-552e-45d2-9353-07a3d648109a",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 3,
-        "cardNo": 8
-      },
-      {
-        "id": "xmwmff76vj",
-        "stageId": "xmwmfa16m9",
-        "groupId": null,
-        "a": "user-11549a34-ef61-47de-ba87-bb63924deeb1",
-        "b": "user-a98b85b1-552e-45d2-9353-07a3d648109a",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 2,
-        "cardNo": 9
-      },
-      {
-        "id": "xmwmfgtoel",
-        "stageId": "xmwmfa16m9",
-        "groupId": null,
-        "a": "user-28f7f695-a6d0-47fd-8a16-9d4fcd8b6d1e",
-        "b": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 3,
-        "cardNo": 10
-      },
-      {
-        "id": "xmwmfh88zm",
-        "stageId": "xmwmfa9z0a",
-        "groupId": null,
-        "a": "user-11549a34-ef61-47de-ba87-bb63924deeb1",
-        "b": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 2,
-        "cardNo": 11
-      },
-      {
-        "id": "xmwmfhqpho",
-        "stageId": "xmwmfa9z0a",
-        "groupId": null,
-        "a": "user-a98b85b1-552e-45d2-9353-07a3d648109a",
-        "b": "user-28f7f695-a6d0-47fd-8a16-9d4fcd8b6d1e",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 3,
-        "cardNo": 12
-      },
-      {
         "id": "xmwmficwsp",
         "stageId": "xmwmf9i448",
         "groupId": null,
@@ -502,32 +359,6 @@
         "score": "3-6, 6-3, 11-9",
         "slot": 4,
         "cardNo": 13
-      },
-      {
-        "id": "xmwmfiv8kq",
-        "stageId": "xmwmf9i448",
-        "groupId": null,
-        "a": "user-c8b785f6-e933-4736-b352-e3c5132afe61",
-        "b": "user-d1f35a4a-b9c6-4b1c-a9d9-3de3b06fe82d",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 5,
-        "cardNo": 14
-      },
-      {
-        "id": "xmwmfjaorr",
-        "stageId": "xmwmfa16m9",
-        "groupId": null,
-        "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
-        "b": "user-d1f35a4a-b9c6-4b1c-a9d9-3de3b06fe82d",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 4,
-        "cardNo": 15
       },
       {
         "id": "xmwmfjngbs",
@@ -582,58 +413,6 @@
         "cardNo": 19
       },
       {
-        "id": "xmwmflim9w",
-        "stageId": "xmwmf9i448",
-        "groupId": null,
-        "a": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
-        "b": "user-2f60c373-73b3-43d9-a3ff-fa923487c313",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 7,
-        "cardNo": 20
-      },
-      {
-        "id": "xmwmfluwox",
-        "stageId": "xmwmf9i448",
-        "groupId": null,
-        "a": "user-f2c616c5-cb34-417a-9696-e131af91c372",
-        "b": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 8,
-        "cardNo": 21
-      },
-      {
-        "id": "xmwmfm7tqy",
-        "stageId": "xmwmfa16m9",
-        "groupId": null,
-        "a": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
-        "b": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 6,
-        "cardNo": 22
-      },
-      {
-        "id": "xmwmfmgxbz",
-        "stageId": "xmwmfa16m9",
-        "groupId": null,
-        "a": "user-2f60c373-73b3-43d9-a3ff-fa923487c313",
-        "b": "user-f2c616c5-cb34-417a-9696-e131af91c372",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 7,
-        "cardNo": 23
-      },
-      {
         "id": "xmwmfmqps10",
         "stageId": "xmwmfa16m9",
         "groupId": null,
@@ -647,32 +426,6 @@
         "cardNo": 24
       },
       {
-        "id": "xmwmfn0c011",
-        "stageId": "xmwmfa9z0a",
-        "groupId": null,
-        "a": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
-        "b": "user-2f60c373-73b3-43d9-a3ff-fa923487c313",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 6,
-        "cardNo": 25
-      },
-      {
-        "id": "xmwmfnvkn14",
-        "stageId": "xmwmfa9z0a",
-        "groupId": null,
-        "a": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
-        "b": "user-f7d37d06-a9b5-4d05-8634-f7029bd6c7ac",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 7,
-        "cardNo": 26
-      },
-      {
         "id": "xmwmfo5nb15",
         "stageId": "xmwmfa9z0a",
         "groupId": null,
@@ -684,6 +437,45 @@
         "score": "",
         "slot": 8,
         "cardNo": 27
+      },
+      {
+        "id": "xmx9djrsm1",
+        "stageId": "xmwmfr2e617",
+        "groupId": null,
+        "a": "user-c214871c-3e87-483c-864c-d7042443fbbc",
+        "b": "user-292dc535-3d97-4ca0-ad8a-356cc668c40b",
+        "date": "2026-12-04T08:26",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": null,
+        "cardNo": 28
+      },
+      {
+        "id": "xmx9dk4p02",
+        "stageId": "xmwmfr2e617",
+        "groupId": null,
+        "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
+        "b": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+        "date": "2026-12-04T09:26",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": 0,
+        "cardNo": 29
+      },
+      {
+        "id": "xmxckjgbz1",
+        "stageId": "xmwmfrgtf18",
+        "groupId": null,
+        "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
+        "b": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+        "date": "2026-12-07T20:05",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": null,
+        "cardNo": 30
       }
     ],
     "groupAssignments": {
@@ -707,48 +499,8 @@
     },
     "connections": [
       {
-        "from": "xmwmfbyh0b",
-        "to": "xmwmfdgige"
-      },
-      {
-        "from": "xmwmfcu78c",
-        "to": "xmwmfd5zmd"
-      },
-      {
-        "from": "xmwmfd5zmd",
-        "to": "xmwmfe1oag"
-      },
-      {
-        "from": "xmwmfdgige",
-        "to": "xmwmfds3mf"
-      },
-      {
-        "from": "xmwmfektkh",
-        "to": "xmwmfgtoel"
-      },
-      {
-        "from": "xmwmfevwvi",
-        "to": "xmwmff76vj"
-      },
-      {
-        "from": "xmwmff76vj",
-        "to": "xmwmfhqpho"
-      },
-      {
-        "from": "xmwmfgtoel",
-        "to": "xmwmfh88zm"
-      },
-      {
         "from": "xmwmficwsp",
         "to": "xmwmfjngbs"
-      },
-      {
-        "from": "xmwmfiv8kq",
-        "to": "xmwmfjaorr"
-      },
-      {
-        "from": "xmwmfjaorr",
-        "to": "xmwmfk99nu"
       },
       {
         "from": "xmwmfjngbs",
@@ -757,26 +509,6 @@
       {
         "from": "xmwmfl5fzv",
         "to": "xmwmfmqps10"
-      },
-      {
-        "from": "xmwmfluwox",
-        "to": "xmwmfm7tqy"
-      },
-      {
-        "from": "xmwmflim9w",
-        "to": "xmwmfmgxbz"
-      },
-      {
-        "from": "xmwmfm7tqy",
-        "to": "xmwmfo5nb15"
-      },
-      {
-        "from": "xmwmfmqps10",
-        "to": "xmwmfn0c011"
-      },
-      {
-        "from": "xmwmfmgxbz",
-        "to": "xmwmfnvkn14"
       }
     ],
     "injured": [
