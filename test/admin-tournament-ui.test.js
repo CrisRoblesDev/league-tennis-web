@@ -123,6 +123,12 @@ function loadDrawMarkupHarness() {
   const end = source.indexOf("\n    function applyDrawZoom()", start);
   assert.notEqual(start, -1, "No se encontró drawMarkup en public/tournament.js");
   assert.notEqual(end, -1, "No se encontró el final de drawMarkup en public/tournament.js");
+  // El draw usa los helpers de cupos (stageMatchList, nextFreeSlot,
+  // ensureBracketSlots) para que ninguna tarjeta quede oculta.
+  const helpersStart = source.indexOf("function stageMatchList(");
+  const helpersEnd = source.indexOf("function reconcile(", helpersStart);
+  assert.notEqual(helpersStart, -1, "No se encontraron los helpers de cupos");
+  assert.notEqual(helpersEnd, -1, "No se encontró el final de los helpers de cupos");
   return new Function(
     "rounds",
     "groupPlayers",
@@ -133,6 +139,7 @@ function loadDrawMarkupHarness() {
     "btn",
     "injuryBubble",
     `const drawOrientation = "horizontal";
+     ${source.slice(helpersStart, helpersEnd)}
      ${source.slice(start, end)}
      return { drawMarkup };`
   );
