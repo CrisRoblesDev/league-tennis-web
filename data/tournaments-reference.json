@@ -456,12 +456,12 @@
         "stageId": "xmwmfrgtf18",
         "groupId": null,
         "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
-        "b": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+        "b": "user-c214871c-3e87-483c-864c-d7042443fbbc",
         "date": "2026-12-07T20:05",
         "sa": null,
         "sb": null,
         "score": "",
-        "slot": null,
+        "slot": 0,
         "cardNo": 30
       }
     ],
