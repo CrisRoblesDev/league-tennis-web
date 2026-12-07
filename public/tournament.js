@@ -366,7 +366,13 @@
           updatePlayerOptions();
         });
         if (groupSel) groupSel.addEventListener("change", updatePlayerOptions);
-        // Initial
+        // Initial: el grupo solo aplica a las etapas de fase de grupos.
+        if (stageSel && groupSel) {
+          const firstStage = tournament.stages.find(stage => stage.id === stageSel.value);
+          const needsGroup = Boolean(firstStage && firstStage.kind === "groups" && tournament.groups.length);
+          groupSel.style.display = needsGroup ? "" : "none";
+          groupSel.required = needsGroup;
+        }
         updatePlayerOptions();
       }
 
@@ -447,6 +453,44 @@
       return nums.length ? Math.max(...nums) + 1 : 1;
     }
 
+    function stageMatchList(tournament, stageId) {
+      return (tournament.matches || []).filter(match => match.stageId === stageId);
+    }
+
+    // Primer cupo libre de una etapa del cuadro. Las tarjetas se dibujan por
+    // "slot", así que todo partido necesita uno para aparecer en el MAIN DRAW.
+    function nextFreeSlot(tournament, stageId) {
+      const used = new Set(stageMatchList(tournament, stageId)
+        .map(match => match.slot)
+        .filter(slot => Number.isInteger(slot)));
+      let slot = 0;
+      while (used.has(slot)) slot += 1;
+      return slot;
+    }
+
+    // Los partidos creados desde la pestaña "Partidos" se guardaban sin cupo
+    // (slot null) y por eso nunca aparecían en el MAIN DRAW ni se podían editar
+    // desde ahí. Aquí se completa ese cupo con el primer hueco libre de la etapa
+    // y se corrigen cupos repetidos.
+    function ensureBracketSlots(tournament) {
+      if (!tournament || !Array.isArray(tournament.stages)) return tournament;
+      tournament.stages.filter(stage => stage.kind === "bracket").forEach(stage => {
+        const used = new Set();
+        const pending = [];
+        stageMatchList(tournament, stage.id).forEach(match => {
+          if (Number.isInteger(match.slot) && !used.has(match.slot)) used.add(match.slot);
+          else pending.push(match);
+        });
+        pending.forEach(match => {
+          let slot = 0;
+          while (used.has(slot)) slot += 1;
+          match.slot = slot;
+          used.add(slot);
+        });
+      });
+      return tournament;
+    }
+
     function entrants(tournament, roundIndex, slot) {
       const allRounds = rounds(tournament);
       if (roundIndex === 0) return [tournament.participants[slot * 2] || null, tournament.participants[slot * 2 + 1] || null];
@@ -508,6 +552,7 @@
         }
         return "no definida";
       };
+      ensureBracketSlots(tournament);
       const allRounds = rounds(tournament);
       const groupStage = tournament.stages.find(stage => stage.kind === "groups");
       const groups = groupStage
@@ -544,8 +589,14 @@
       // Bracket stages: only show REAL matches, no empty slots between them.
       const columns = allRounds.map((round, roundIndex) => {
         const stageId = round.stage.id;
-        const realMatches = tournament.matches.filter(m => m.stageId === stageId && m.slot !== null);
+        const realMatches = tournament.matches
+          .filter(m => m.stageId === stageId && m.slot !== null)
+          .sort((left, right) => left.slot - right.slot);
         const last = roundIndex === allRounds.length - 1;
+        // Etapa sin tarjetas: el admin puede crear el primer partido desde aquí.
+        const emptyStageAction = admin && !realMatches.length
+          ? `<button type="button" class="button light small" data-action="add-bracket-match" data-stage="${esc(stageId)}" data-slot="0" draggable="false">+ Añadir partido</button>`
+          : "";
 
         return `<div class="round" ${admin ? `draggable="true" data-drag="stage" data-drop="stage" data-id="${esc(stageId)}"` : ""}><div class="round-title">${
           admin
@@ -559,7 +610,7 @@
               [a, b].map(id => `<div class="slot ${win === id && id ? "winner" : ""}" ${admin && roundIndex === 0 && id ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${id ? esc(name(id)) : "— Por definir"}${injuryBubble(tournament, id)}</div>`).join("")
             }${admin ? '<span class="muted text-[10px]">Clic para editar · arrastra para mover</span>' : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;" data-action="unir-linea" data-match-id="${esc(match.id)}" draggable="false" title="unir linea">Unir linea</button>` : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;margin-left:4px;" data-action="desunir-linea" data-match-id="${esc(match.id)}" draggable="false" title="desunir linea">Desunir linea</button>` : ""}</div>`;
           }).join("")
-        }</div></div>`;
+        }${emptyStageAction}</div></div>`;
       }).join("");
 
       const vertical = drawOrientation === "vertical";
@@ -848,6 +899,9 @@
           ids.has(connection.from) && ids.has(connection.to) && connection.from !== connection.to
         );
       }
+      // Recupera partidos guardados sin cupo para que sean visibles y editables
+      // en el MAIN DRAW.
+      ensureBracketSlots(tournament);
     }
 
     function reorder(list, from, to) {
@@ -993,7 +1047,6 @@
       const tournament = tNow();
       const match = tournament.matches.find(item => item.id === id);
       const stage = tournament.stages.find(item => item.id === (match?.stageId || stageId));
-      const isBracket = stage?.kind === "bracket";
       const roundIndex = rounds(tournament).findIndex(item => item.stage.id === stage?.id);
       // Manual assignment: never pre-fill players automatically.
       const a = match?.a || "";
@@ -1017,7 +1070,10 @@
       // Initial players based on existing group or match
       const initialPlayers = getPlayersForGroup(existingGroupId);
 
-      const select = (key, value, label) => `<div><label class="label" for="modal-${key}">${label}</label><select class="field" id="modal-${key}" name="${key}" ${isBracket && !match ? "disabled" : ""}><option value="">Por asignar</option>${initialPlayers.map(playerId => `<option value="${esc(playerId)}" ${playerId === value ? "selected" : ""}>${esc(name(playerId))}</option>`).join("")}</select></div>`;
+      // Los jugadores se eligen a mano también en las etapas de cuadro: antes los
+      // selectores quedaban deshabilitados al crear una tarjeta desde el MAIN
+      // DRAW, así que la semifinal o la final no se podían anotar.
+      const select = (key, value, label) => `<div><label class="label" for="modal-${key}">${label}</label><select class="field" id="modal-${key}" name="${key}"><option value="">Por asignar</option>${initialPlayers.map(playerId => `<option value="${esc(playerId)}" ${playerId === value ? "selected" : ""}>${esc(name(playerId))}</option>`).join("")}</select></div>`;
 
       // Group container - show for group stages
       const showGroupSelector = stage && stage.kind === "groups" && tournament.groups.length;
@@ -1047,8 +1103,14 @@
         let groupId = form.get("group") || null;
         if (newIsBracket) groupId = null; // Bracket matches don't have groups
 
-        const x = (newIsBracket && !match && slot !== null) ? a : form.get("a");
-        const y = (newIsBracket && !match && slot !== null) ? b : form.get("b");
+        // Los selectores del modal siempre son la fuente de verdad, incluso al
+        // crear una tarjeta nueva en una etapa de cuadro.
+        const x = form.get("a");
+        const y = form.get("b");
+        if (x && y && x === y) {
+          notify("Elige dos participantes distintos.");
+          return false;
+        }
         // For group matches, require group and players from that group
         if (!newIsBracket && !groupId) {
           notify("Los partidos de fase de grupos requieren seleccionar un grupo.");
@@ -1061,8 +1123,16 @@
             return false;
           }
         }
+        const targetStageId = newStageId || stage?.id || match?.stageId;
+        const stageChanged = Boolean(match) && match.stageId !== targetStageId;
+        let slotValue = null;
+        if (newIsBracket) {
+          if (!stageChanged && Number.isInteger(slot)) slotValue = slot;
+          else if (!stageChanged && Number.isInteger(match?.slot)) slotValue = match.slot;
+          else slotValue = nextFreeSlot(tournament, targetStageId);
+        }
         const data = {
-          stageId: newStageId || stage?.id || match?.stageId,
+          stageId: targetStageId,
           groupId,
           a: x || null,
           b: y || null,
@@ -1070,13 +1140,7 @@
           sa,
           sb,
           score,
-          slot: newIsBracket
-            ? (slot !== null && slot !== undefined
-                ? slot
-                : (tournament.matches || [])
-                    .filter(m => m.stageId === (newStageId || stage?.id))
-                    .reduce((mx, m) => Math.max(mx, Number.isInteger(m.slot) ? m.slot : -1), -1) + 1)
-            : null
+          slot: slotValue
         };
         if (match) Object.assign(match, data);
         else tournament.matches.push({ id: uid(), cardNo: nextCardNo(tournament), ...data });
@@ -1329,17 +1393,20 @@
         notify("Elige dos participantes distintos.");
         return;
       }
+      const stageId = $id("match-stage").value;
+      const stage = tournament.stages.find(item => item.id === stageId);
       tournament.matches.push({
         id: uid(),
         cardNo: nextCardNo(tournament),
-        stageId: $id("match-stage").value,
-        groupId: $id("match-group").value || null,
+        stageId,
+        groupId: stage?.kind === "groups" ? ($id("match-group").value || null) : null,
         a,
         b,
         date: $id("match-date").value,
         sa: null,
         sb: null,
-        slot: null
+        // Un partido de cuadro necesita cupo para aparecer en el MAIN DRAW.
+        slot: stage?.kind === "bracket" ? nextFreeSlot(tournament, stageId) : null
       });
       refresh("Partido asignado.");
     });

@@ -684,6 +684,32 @@
         "score": "",
         "slot": 8,
         "cardNo": 27
+      },
+      {
+        "id": "match-semi-final-2026",
+        "stageId": "xmwmfr2e617",
+        "groupId": null,
+        "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
+        "b": "user-ba3a35ba-2378-4d36-b4c9-8a06acbf0aa5",
+        "date": "",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": 0,
+        "cardNo": 28
+      },
+      {
+        "id": "match-final-2026",
+        "stageId": "xmwmfrgtf18",
+        "groupId": null,
+        "a": "user-c214871c-3e87-483c-864c-d7042443fbbc",
+        "b": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
+        "date": "",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": 0,
+        "cardNo": 29
       }
     ],
     "groupAssignments": {

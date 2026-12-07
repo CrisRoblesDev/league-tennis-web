@@ -173,6 +173,25 @@ function normalizeTournament(raw, userById) {
     nextCardNo += 1;
   }
 
+  // Las tarjetas del cuadro se muestran por "slot". Si un partido llega sin
+  // cupo (o con un cupo repetido), se le asigna el primer hueco libre de su
+  // etapa para que aparezca en el MAIN DRAW y se pueda editar desde ahí.
+  const bracketStageIds = new Set(stages.filter(stage => stage.kind === "bracket").map(stage => stage.id));
+  bracketStageIds.forEach(stageId => {
+    const usedSlots = new Set();
+    const pending = [];
+    matches.filter(match => match.stageId === stageId).forEach(match => {
+      if (Number.isInteger(match.slot) && !usedSlots.has(match.slot)) usedSlots.add(match.slot);
+      else pending.push(match);
+    });
+    pending.forEach(match => {
+      let slot = 0;
+      while (usedSlots.has(slot)) slot += 1;
+      match.slot = slot;
+      usedSlots.add(slot);
+    });
+  });
+
   // Parse connections between cards.
   const matchIds = new Set(matches.map(match => match.id));
   const connections = [];
