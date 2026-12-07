@@ -413,19 +413,6 @@
         "cardNo": 19
       },
       {
-        "id": "xmwmfluwox",
-        "stageId": "xmwmf9i448",
-        "groupId": null,
-        "a": "user-f2c616c5-cb34-417a-9696-e131af91c372",
-        "b": "user-7929e9a9-e4df-4ed9-8a47-189bcb2d3daf",
-        "date": "",
-        "sa": null,
-        "sb": null,
-        "score": "",
-        "slot": 8,
-        "cardNo": 21
-      },
-      {
         "id": "xmwmfm7tqy",
         "stageId": "xmwmfa16m9",
         "groupId": null,
@@ -561,10 +548,6 @@
       {
         "from": "xmwmfl5fzv",
         "to": "xmwmfmqps10"
-      },
-      {
-        "from": "xmwmfluwox",
-        "to": "xmwmfm7tqy"
       },
       {
         "from": "xmwmfm7tqy",
