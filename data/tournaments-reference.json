@@ -390,6 +390,19 @@
         "score": "",
         "slot": 2,
         "cardNo": 3
+      },
+      {
+        "id": "xmxe5shdc4",
+        "stageId": "xmwgxxgca6",
+        "groupId": null,
+        "a": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
+        "b": "user-0c129d63-e4c7-4d8b-8274-10aa835342bc",
+        "date": "2026-12-09T22:47",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": 3,
+        "cardNo": 4
       }
     ],
     "groupAssignments": {},
