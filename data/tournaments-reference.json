@@ -351,7 +351,21 @@
       "user-7cfcae98-6a75-48d8-ae41-7846da06ca38"
     ],
     "requests": [],
-    "matches": [],
+    "matches": [
+      {
+        "id": "xmxe5qq0i1",
+        "stageId": "xmwgxxgca6",
+        "groupId": null,
+        "a": "user-a8a4122b-dc85-46aa-bfe8-831c61b62b4d",
+        "b": "user-d6d3fbc3-d7bc-4beb-b120-5e75e9999ca6",
+        "date": "2026-12-07T22:46",
+        "sa": null,
+        "sb": null,
+        "score": "",
+        "slot": 0,
+        "cardNo": 1
+      }
+    ],
     "groupAssignments": {},
     "connections": [],
     "injured": []
