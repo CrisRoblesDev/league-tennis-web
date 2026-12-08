@@ -323,7 +323,7 @@
         const groupStageIds = tournament.stages.filter(s => s.kind === "groups").map(s => s.id);
         el.innerHTML = `<div class="grid ${admin ? "lg:grid-cols-[1fr_1.4fr]" : ""} gap-5">${
           admin
-            ? `<form id="match-form" class="card p-6"><h3 class="display text-2xl font-bold mb-4">Asignar partido</h3><div class="space-y-3"><div><label class="label" for="match-stage">Etapa</label><select id="match-stage" class="field">${tournament.stages.map(stage => `<option value="${esc(stage.id)}">${esc(stage.name)} (${stage.kind})</option>`).join("")}</select></div><div><label class="label" for="match-group">Grupo (requerido para fase de grupos)</label><select id="match-group" class="field"><option value="">Sin grupo</option>${tournament.groups.map(group => `<option value="${esc(group.id)}">${esc(group.name)}</option>`).join("")}</select></div><div class="grid grid-cols-2 gap-2"><div><label class="label" for="match-a">Jugador A</label><select id="match-a" class="field"><option value="">Elegir</option>${tournament.participants.map(id => `<option value="${esc(id)}">${esc(name(id))}</option>`).join("")}</select></div><div><label class="label" for="match-b">Jugador B</label><select id="match-b" class="field"><option value="">Elegir</option>${tournament.participants.map(id => `<option value="${esc(id)}">${esc(name(id))}</option>`).join("")}</select></div></div><div><label class="label" for="match-date">Fecha y hora</label><input id="match-date" type="datetime-local" class="field"></div><p class="muted text-xs" id="match-form-hint"></p><button type="submit" class="button w-full">Agregar partido</button></div></form>`
+            ? `<form id="match-form" class="card p-6"><h3 class="display text-2xl font-bold mb-4">Asignar partido</h3><div class="space-y-3"><div><div class="flex justify-between items-center gap-2"><label class="label" for="match-stage">Etapa</label><button type="button" class="button light small" data-action="add-stage" draggable="false">+ Nueva etapa</button></div><select id="match-stage" class="field">${tournament.stages.map(stage => `<option value="${esc(stage.id)}">${esc(stage.name)} (${stage.kind})</option>`).join("")}</select></div><div><label class="label" for="match-group">Grupo (requerido para fase de grupos)</label><select id="match-group" class="field"><option value="">Sin grupo</option>${tournament.groups.map(group => `<option value="${esc(group.id)}">${esc(group.name)}</option>`).join("")}</select></div><div class="grid grid-cols-2 gap-2"><div><label class="label" for="match-a">Jugador A</label><select id="match-a" class="field"><option value="">Elegir</option>${tournament.participants.map(id => `<option value="${esc(id)}">${esc(name(id))}</option>`).join("")}</select></div><div><label class="label" for="match-b">Jugador B</label><select id="match-b" class="field"><option value="">Elegir</option>${tournament.participants.map(id => `<option value="${esc(id)}">${esc(name(id))}</option>`).join("")}</select></div></div><div><label class="label" for="match-date">Fecha y hora</label><input id="match-date" type="datetime-local" class="field"></div><p class="muted text-xs" id="match-form-hint"></p><button type="submit" class="button w-full">Agregar partido</button></div></form>`
             : ""
         }<div class="card p-6"><div class="flex justify-between flex-wrap gap-2"><h3 class="display text-2xl font-bold">Calendario y resultados</h3><span class="pill">${tournament.matches.length} partidos</span></div><div class="space-y-3 mt-5 scroll-list">${
           tournament.matches.map(match => `<div class="fixture"><div class="flex justify-between gap-2"><span class="eyebrow text-[#69845b]">${esc(stageName(tournament, match.stageId))}${match.groupId ? ` · ${esc(tournament.groups.find(group => group.id === match.groupId)?.name || "")}` : ""}</span><span class="muted text-xs">${match.date ? new Date(match.date).toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short" }) : "Por programar"}</span></div><p class="font-bold mt-2">${esc(name(match.a))} <span class="muted">vs.</span> ${esc(name(match.b))}</p><p class="muted text-sm mt-1">${winner(match) ? `${esc(fullScore(match))} · Ganador: ${esc(name(winner(match)))}` : "Resultado pendiente"}</p>${injuryNote(tournament, match)}${admin ? `<div class="flex gap-2 mt-3">${btn("Editar / resultado", "edit-match", match.id)}${btn("Eliminar", "delete-match", match.id, "danger")}</div>` : ""}</div>`).join("") || '<p class="muted text-sm">Todavía no hay partidos asignados.</p>'
@@ -593,9 +593,10 @@
           .filter(m => m.stageId === stageId && m.slot !== null)
           .sort((left, right) => left.slot - right.slot);
         const last = roundIndex === allRounds.length - 1;
-        // Etapa sin tarjetas: el admin puede crear el primer partido desde aquí.
-        const emptyStageAction = admin && !realMatches.length
-          ? `<button type="button" class="button light small" data-action="add-bracket-match" data-stage="${esc(stageId)}" data-slot="0" draggable="false">+ Añadir partido</button>`
+        // El admin puede añadir una tarjeta en cualquier etapa, incluso en una
+        // ronda nueva que todavía está vacía (semifinal, final...).
+        const addCardAction = admin
+          ? `<button type="button" class="button light small" data-action="add-bracket-match" data-stage="${esc(stageId)}" data-slot="${nextFreeSlot(tournament, stageId)}" draggable="false">+ Añadir partido</button>`
           : "";
 
         return `<div class="round" ${admin ? `draggable="true" data-drag="stage" data-drop="stage" data-id="${esc(stageId)}"` : ""}><div class="round-title">${
@@ -610,7 +611,7 @@
               [a, b].map(id => `<div class="slot ${win === id && id ? "winner" : ""}" ${admin && roundIndex === 0 && id ? `draggable="true" data-drag="player" data-drop="player" data-id="${esc(id)}"` : ""}>${id ? esc(name(id)) : "— Por definir"}${injuryBubble(tournament, id)}</div>`).join("")
             }${admin ? '<span class="muted text-[10px]">Clic para editar · arrastra para mover</span>' : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;" data-action="unir-linea" data-match-id="${esc(match.id)}" draggable="false" title="unir linea">Unir linea</button>` : ""}${admin ? `<button type="button" class="button light small" style="margin-top:6px;margin-left:4px;" data-action="desunir-linea" data-match-id="${esc(match.id)}" draggable="false" title="desunir linea">Desunir linea</button>` : ""}</div>`;
           }).join("")
-        }${emptyStageAction}</div></div>`;
+        }${addCardAction}</div></div>`;
       }).join("");
 
       const vertical = drawOrientation === "vertical";
@@ -1543,10 +1544,17 @@
       if (action === "add-stage" || action === "add-group") {
         const kind = action === "add-stage" ? "stage" : "group";
         modal(kind === "stage" ? "Crear etapa" : "Crear grupo", `${field("Nombre", "name", kind === "stage" ? "Nueva etapa" : "Nuevo grupo", "text", 'required maxlength="60"')}${kind === "stage" ? '<div class="mt-3"><label class="label" for="modal-kind">Tipo</label><select class="field" id="modal-kind" name="kind"><option value="bracket">Cuadro eliminatorio</option><option value="groups">Fase de grupos / liga</option></select></div>' : ""}`, form => {
+          const newStageId = uid();
+          const newStageKind = kind === "stage" ? form.get("kind") : null;
           (kind === "stage" ? tournament.stages : tournament.groups).push(kind === "stage"
-            ? { id: uid(), name: String(form.get("name")).trim(), kind: form.get("kind") }
-            : { id: uid(), name: String(form.get("name")).trim() });
+            ? { id: newStageId, name: String(form.get("name")).trim(), kind: newStageKind }
+            : { id: newStageId, name: String(form.get("name")).trim() });
           refresh("Estructura ampliada.");
+          // Desde "Partidos", encadena directo con la tarjeta de la etapa nueva
+          // para poder cargar los jugadores sin buscar la ronda en el cuadro.
+          if (kind === "stage" && newStageKind === "bracket" && tab === "matches") {
+            setTimeout(() => { if (tNow()) editMatch(null, newStageId, 0); }, 0);
+          }
         }, "Crear");
         return;
       }

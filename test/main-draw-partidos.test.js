@@ -168,3 +168,25 @@ test("el servidor persiste un partido de cuadro sin cupo con un cupo visible", a
     globalThis.fetch = originalFetch;
   }
 });
+
+test("cada etapa de cuadro permite añadir una tarjeta, incluso la siguiente ronda vacía", () => {
+  const source = read("../public/tournament.js");
+  const draw = source.slice(source.indexOf("function drawMarkup("), source.indexOf("function applyDrawZoom("));
+
+  assert.match(draw, /data-action="add-bracket-match"/);
+  assert.match(draw, /data-slot="\$\{nextFreeSlot\(tournament, stageId\)\}"/);
+  assert.doesNotMatch(draw, /admin && !realMatches\.length/);
+});
+
+test('la pestaña "Partidos" ofrece crear la etapa de la siguiente ronda', () => {
+  const source = read("../public/tournament.js");
+  const matchesTab = source.slice(source.indexOf('if (tab === "matches") {'), source.indexOf('if (tab === "draw") {'));
+  assert.match(matchesTab, /data-action="add-stage"[^>]*>\+ Nueva etapa</);
+
+  // Al crear una etapa de cuadro desde "Partidos" se abre de inmediato la
+  // tarjeta para cargar los jugadores.
+  const handler = source.slice(source.indexOf('if (action === "add-stage" || action === "add-group") {'));
+  const branch = handler.slice(0, handler.indexOf("return;"));
+  assert.match(branch, /newStageKind === "bracket" && tab === "matches"/);
+  assert.match(branch, /editMatch\(null, newStageId, 0\)/);
+});
