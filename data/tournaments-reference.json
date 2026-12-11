@@ -419,7 +419,7 @@
     "venue": "Aventura Tennis League",
     "category": "Men's Singles",
     "description": "Round Robin: 4 groups of 4 players. Top 2 from each group advance to quarterfinals.",
-    "status": "en proceso",
+    "status": "abierto",
     "stages": [
       {
         "id": "xmwmf9i448",
@@ -663,8 +663,7 @@
     "injured": [
       "user-a0105a54-6253-46b6-a266-43b17d35dde5",
       "user-28f7f695-a6d0-47fd-8a16-9d4fcd8b6d1e"
-    ],
-    "updated": "2026-12-07T02:21:17.433Z"
+    ]
   },
   {
     "id": "tournament-womens-35-2026",
