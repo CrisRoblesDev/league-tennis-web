@@ -620,9 +620,9 @@
         "a": "user-29bb2990-ee1e-46a0-a498-f4ae67549d3d",
         "b": "user-c214871c-3e87-483c-864c-d7042443fbbc",
         "date": "2026-12-07T20:05",
-        "sa": null,
-        "sb": null,
-        "score": "",
+        "sa": 2,
+        "sb": 1,
+        "score": "7-6, 0-6, 10-8",
         "slot": 0,
         "cardNo": 30
       }
