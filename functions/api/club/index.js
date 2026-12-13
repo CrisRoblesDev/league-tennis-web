@@ -4,6 +4,8 @@ const MAX_TEXT = 1200;
 const MAX_COMMENT = 400;
 const MAX_POSTS = 400;
 const MAX_COMMENTS = 200;
+const MAX_LINK = 500;
+const MAX_LINK_LABEL = 40;
 
 function cleanText(value, max) {
   if (typeof value !== "string") return "";
@@ -15,6 +17,21 @@ function cleanImage(value) {
   const url = value.trim();
   // Solamente imágenes subidas al propio sitio (no enlaces externos).
   return /^\/api\/uploads\/[A-Za-z0-9._-]+$/.test(url) ? url : null;
+}
+
+// Enlaces permitidos: http(s) o rutas internas del propio sitio.
+function cleanLink(value) {
+  if (typeof value !== "string") return null;
+  const url = value.trim();
+  if (!url || url.length > MAX_LINK) return null;
+  if (/^https?:\/\/[^\s]+$/i.test(url)) return url;
+  if (/^\/[^\s/][^\s]*$/.test(url)) return url;
+  return null;
+}
+
+function cleanLinkLabel(value) {
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, MAX_LINK_LABEL);
 }
 
 async function currentAccount(request, env) {
@@ -103,6 +120,16 @@ export async function onRequestPost({ request, env }) {
     const text = cleanText(body.text, MAX_TEXT);
     const image = cleanImage(body.image);
     if (!text && !image) return jsonResponse({ error: "Agrega un texto o una imagen" }, 400);
+    // Solo la administración puede adjuntar un enlace a una publicación.
+    let linkUrl = null;
+    let linkLabel = "";
+    if (isAdmin && typeof body.linkUrl === "string" && body.linkUrl.trim()) {
+      linkUrl = cleanLink(body.linkUrl);
+      if (!linkUrl) {
+        return jsonResponse({ error: "El enlace no es válido: usa https://… o una ruta del sitio (/#torneo)" }, 400);
+      }
+      linkLabel = cleanLinkLabel(body.linkLabel);
+    }
     const post = {
       id: `post-${crypto.randomUUID()}`,
       kind: action === "news" ? "news" : "post",
@@ -111,6 +138,8 @@ export async function onRequestPost({ request, env }) {
       authorPhoto: account.photo || "",
       text,
       image,
+      linkUrl,
+      linkLabel,
       pinned: action === "news" ? Boolean(body.pinned) : false,
       likes: [],
       comments: [],

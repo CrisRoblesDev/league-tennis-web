@@ -1,0 +1,62 @@
+[
+  {
+    "id": "post-flyer-pink",
+    "kind": "news",
+    "authorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "authorName": "Administración",
+    "authorPhoto": "/api/uploads/1794481660716-profile-user-7cfcae98-6a75-48d8-ae41-7846da06ca38.jpg",
+    "text": "🎀 Aventura Pink · Women's Tennis Tournament — Miami Edition.\nDomingo 7 de diciembre, Miami FL. Categorías 2.5, 3.0, 3.5 y 4.0: singles y dobles con una sola inscripción ($25 USD).",
+    "image": "/images/club/torneo-pink-mujeres.jpg",
+    "linkUrl": "/#torneo",
+    "linkLabel": "Inscribirme al Pink",
+    "pinned": true,
+    "likes": [],
+    "comments": [],
+    "created": "2026-12-07T15:10:00.000Z"
+  },
+  {
+    "id": "post-flyer-mens",
+    "kind": "news",
+    "authorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "authorName": "Administración",
+    "authorPhoto": "/api/uploads/1794481660716-profile-user-7cfcae98-6a75-48d8-ae41-7846da06ca38.jpg",
+    "text": "🎾 Men's Tournament — Singles & Doubles.\n$25 USD por inscripción e incluye ambos eventos. Divisiones 2.5, 3.0, 3.5, 4.0 y 4.5.",
+    "image": "/images/club/torneo-mens.jpg",
+    "linkUrl": "/#torneo",
+    "linkLabel": "Inscribirme ahora",
+    "pinned": true,
+    "likes": [],
+    "comments": [],
+    "created": "2026-12-07T15:05:00.000Z"
+  },
+  {
+    "id": "post-flyer-campeones",
+    "kind": "news",
+    "authorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "authorName": "Administración",
+    "authorPhoto": "/api/uploads/1794481660716-profile-user-7cfcae98-6a75-48d8-ae41-7846da06ca38.jpg",
+    "text": "🏆 ¡Felicitaciones a los campeones y finalistas del Torneo Masculino!\nGracias por el nivel, el respeto y el fair play dentro y fuera de la cancha.",
+    "image": "/images/club/campeones-mens.jpg",
+    "linkUrl": "/#ranking",
+    "linkLabel": "Ver ranking general",
+    "pinned": true,
+    "likes": [],
+    "comments": [],
+    "created": "2026-12-07T15:00:00.000Z"
+  },
+  {
+    "id": "post-flyer-niveles",
+    "kind": "news",
+    "authorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "authorName": "Administración",
+    "authorPhoto": "/api/uploads/1794481660716-profile-user-7cfcae98-6a75-48d8-ae41-7846da06ca38.jpg",
+    "text": "📊 Niveles de jugador de la liga.\n2.5 inicial · 3.0 intermedio · 3.5 intermedio alto · 4.0 avanzado · 4.5 avanzado alto · 5.0 open. ¿No sabes el tuyo? Escríbenos y te orientamos.",
+    "image": "/images/club/niveles-jugador.jpg",
+    "linkUrl": "/#ranking",
+    "linkLabel": "Ver niveles y ranking",
+    "pinned": true,
+    "likes": [],
+    "comments": [],
+    "created": "2026-12-07T14:55:00.000Z"
+  }
+]
