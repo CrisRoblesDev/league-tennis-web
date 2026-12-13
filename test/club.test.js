@@ -191,6 +191,44 @@ test("Club: noticias y fijado solo para administración", async () => {
   });
 });
 
+test("Club: editar publicaciones propias o desde administración", async () => {
+  const posts = [
+    { id: "mine", kind: "post", authorUserId: "u1", authorName: "Ana", authorPhoto: "", text: "Texto viejo", image: null, likes: [], comments: [], pinned: false, created: "2026-12-02T10:00:00.000Z" },
+    { id: "other", kind: "post", authorUserId: "u2", authorName: "Bruno", authorPhoto: "", text: "Otra", image: null, likes: [], comments: [], pinned: false, created: "2026-12-02T11:00:00.000Z" }
+  ];
+  const store = await setup({ "clubPosts.json": posts });
+  await withStore(store, async () => {
+    const memberCookie = await cookieFor("u1");
+    const adminCookie = await cookieFor("u3");
+
+    const own = await postClub({ request: req("https://league.example/api/club", "POST", memberCookie, { action: "edit", postId: "mine", text: "Texto nuevo" }), env });
+    assert.equal(own.status, 200);
+    const edited = (await own.json()).post;
+    assert.equal(edited.text, "Texto nuevo");
+    assert.equal(edited.canEdit, true);
+    assert.ok(edited.edited);
+
+    const foreign = await postClub({ request: req("https://league.example/api/club", "POST", memberCookie, { action: "edit", postId: "other", text: "hack" }), env });
+    assert.equal(foreign.status, 403);
+
+    const adminEdit = await postClub({ request: req("https://league.example/api/club", "POST", adminCookie, { action: "edit", postId: "other", text: "Ajustada por admin", linkUrl: "/#ranking", linkLabel: "Ranking" }), env });
+    assert.equal(adminEdit.status, 200);
+    const adminPost = (await adminEdit.json()).post;
+    assert.equal(adminPost.text, "Ajustada por admin");
+    assert.equal(adminPost.linkUrl, "/#ranking");
+    assert.equal(adminPost.linkLabel, "Ranking");
+
+    const badLink = await postClub({ request: req("https://league.example/api/club", "POST", adminCookie, { action: "edit", postId: "other", text: "x", linkUrl: "javascript:alert(1)" }), env });
+    assert.equal(badLink.status, 400);
+
+    const empty = await postClub({ request: req("https://league.example/api/club", "POST", memberCookie, { action: "edit", postId: "mine", text: "", image: null }), env });
+    assert.equal(empty.status, 400);
+
+    const missing = await postClub({ request: req("https://league.example/api/club", "POST", adminCookie, { action: "edit", postId: "nope", text: "x" }), env });
+    assert.equal(missing.status, 404);
+  });
+});
+
 test("Club: enlaces en publicaciones solo desde administración", async () => {
   const store = await setup();
   await withStore(store, async () => {

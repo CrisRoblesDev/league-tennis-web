@@ -61,6 +61,7 @@ function decoratePost(post, account, isAdmin) {
     likedByMe: Boolean(account && likes.includes(account.id)),
     comments: Array.isArray(post.comments) ? post.comments : [],
     canDelete: Boolean(isAdmin || (account && post.authorUserId === account.id)),
+    canEdit: Boolean(isAdmin || (account && post.authorUserId === account.id)),
     canPin: Boolean(isAdmin)
   };
 }
@@ -148,6 +149,53 @@ export async function onRequestPost({ request, env }) {
     list.push(post);
     await gWrite(env, "clubPosts", list);
     return jsonResponse({ post: decoratePost(post, account, isAdmin) }, 201);
+  }
+
+  if (action === "edit") {
+    const post = list.find(item => item && item.id === body.postId);
+    if (!post) return jsonResponse({ error: "Publicación no encontrada" }, 404);
+    const isAuthor = post.authorUserId === account.id;
+    if (!isAdmin && !isAuthor) {
+      return jsonResponse({ error: "Solo puedes editar tus publicaciones" }, 403);
+    }
+
+    const text = cleanText(body.text, MAX_TEXT);
+    let image = post.image || null;
+    if (body.image !== undefined) {
+      if (!body.image) {
+        image = null;
+      } else {
+        image = cleanImage(body.image);
+        if (!image) return jsonResponse({ error: "Imagen no válida" }, 400);
+      }
+    }
+    if (!text && !image) return jsonResponse({ error: "Agrega un texto o una foto" }, 400);
+
+    // El enlace sigue siendo exclusivo de la administración.
+    let linkUrl = post.linkUrl || null;
+    let linkLabel = post.linkLabel || "";
+    if (isAdmin && body.linkUrl !== undefined) {
+      const raw = typeof body.linkUrl === "string" ? body.linkUrl.trim() : "";
+      if (!raw) {
+        linkUrl = null;
+        linkLabel = "";
+      } else {
+        const clean = cleanLink(raw);
+        if (!clean) {
+          return jsonResponse({ error: "El enlace no es válido: usa https://… o una ruta del sitio (/#torneo)" }, 400);
+        }
+        linkUrl = clean;
+        linkLabel = cleanLinkLabel(body.linkLabel);
+      }
+    }
+
+    post.text = text;
+    post.image = image;
+    post.linkUrl = linkUrl;
+    post.linkLabel = linkLabel;
+    post.edited = new Date().toISOString();
+    await gWrite(env, "clubPosts", list);
+    return jsonResponse({ post: decoratePost(post, account, isAdmin) });
   }
 
   if (action === "like") {

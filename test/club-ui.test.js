@@ -49,8 +49,8 @@ function usedClasses(source) {
 test("Club: página independiente con navegación propia", () => {
   assert.match(clubHtml, /<body class="club-page" data-page="club">/);
   assert.match(clubHtml, /id="clubApp"/);
-  assert.match(clubHtml, /club\.css\?v=5/);
-  assert.match(clubHtml, /club\.js\?v=5/);
+  assert.match(clubHtml, /club\.css\?v=6/);
+  assert.match(clubHtml, /club\.js\?v=7/);
   assert.match(clubHtml, /main\.js\?v=/);
   assert.match(clubHtml, /href="\/club\.html" aria-label="CLUB"[^>]*aria-current="page"/);
   // El inicio ya no embebe la sección del Club.
@@ -91,6 +91,20 @@ test("Club: las X cierran las ventanas y el buscador de chats filtra", () => {
   assert.match(clubJs, /club-lightbox-close/);
   assert.match(clubJs, /clubChatSearch/);
   assert.match(clubCss, /html\.club-modal-open/);
+});
+
+test("Club: se pueden editar publicaciones desde el feed y el perfil", () => {
+  assert.match(clubJs, /data-club-edit="\$\{esc\(post\.id\)\}"/);
+  assert.match(clubJs, /function openPostEditor\(postId\)/);
+  assert.match(clubJs, /id="clubEditForm"/);
+  assert.match(clubJs, /action: "edit"/);
+  assert.match(clubJs, /club-profile-posts/);
+  assert.match(clubJs, /canEdit/);
+  assert.match(clubCss, /\.club-editor-box \{/);
+  assert.match(clubCss, /\.club-edit-form textarea \{/);
+  assert.match(clubCss, /\.club-profile-post \{/);
+  assert.match(clubJs, /retriedImages/);
+  assert.match(clubJs, /retry=\$\{Date\.now\(\)\}/);
 });
 
 test("Club: cada clase usada tiene estilos base (nada de iconos gigantes)", () => {

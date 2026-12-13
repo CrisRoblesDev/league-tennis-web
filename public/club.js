@@ -82,7 +82,8 @@
     image: '<rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.6"/><circle cx="8.7" cy="9.6" r="1.6"/><path d="M4.4 16.4 9.8 11l4 4 2.4-2.3 3.4 3.3"/>',
     info: '<circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2M12 8.1h.01"/>',
     expand: '<path d="M9.2 4.2H4.2v5M14.8 4.2h5v5M14.8 19.8h5v-5M9.2 19.8h-5v-5"/>',
-    link: '<path d="M10.4 13.6a4.1 4.1 0 0 0 5.8 0l2.6-2.6a4.1 4.1 0 1 0-5.8-5.8L11.6 6.6"/><path d="M13.6 10.4a4.1 4.1 0 0 0-5.8 0l-2.6 2.6a4.1 4.1 0 1 0 5.8 5.8l1.4-1.4"/>'
+    link: '<path d="M10.4 13.6a4.1 4.1 0 0 0 5.8 0l2.6-2.6a4.1 4.1 0 1 0-5.8-5.8L11.6 6.6"/><path d="M13.6 10.4a4.1 4.1 0 0 0-5.8 0l-2.6 2.6a4.1 4.1 0 1 0 5.8 5.8l1.4-1.4"/>',
+    edit: '<path d="M4.6 19.4h4L19 9a2.1 2.1 0 0 0-3-3L5.6 16.4l-1 3Z"/><path d="M14.6 6.6l2.8 2.8"/>'
   };
 
   function icon(name, extra = "") {
@@ -427,7 +428,8 @@
     const draft = state.commentDrafts[post.id] || "";
     const badges = [
       post.pinned ? chip("Fijado", "pinned", "pin") : "",
-      post.kind === "news" ? chip("Noticia", "news", "news") : ""
+      post.kind === "news" ? chip("Noticia", "news", "news") : "",
+      post.edited ? chip("Editado", "edited", "edit") : ""
     ].join("");
     return `<article class="club-post" data-post="${esc(post.id)}">
       <header class="club-post-head">
@@ -437,6 +439,8 @@
           <div class="club-post-meta">${badges}<span>${esc(timeAgo(post.created))}</span></div>
         </div>
         <div class="club-post-tools">
+          ${post.canEdit ? `<button type="button" class="c-icon-btn" data-club-edit="${esc(post.id)}"
+            aria-label="Editar publicación" title="Editar publicación">${icon("edit")}</button>` : ""}
           ${post.canPin ? `<button type="button" class="c-icon-btn" data-club-pin="${esc(post.id)}" data-pinned="${post.pinned ? "1" : "0"}"
             aria-label="${post.pinned ? "Quitar fijado" : "Fijar arriba"}" title="${post.pinned ? "Quitar fijado" : "Fijar arriba"}">${icon("pin")}</button>` : ""}
           ${post.canDelete ? `<button type="button" class="c-icon-btn is-danger" data-club-delete="${esc(post.id)}"
@@ -1001,10 +1005,22 @@
             : `<button type="button" class="c-btn is-sm" data-club-start-chat="${esc(userId)}">${icon("send")}Enviar mensaje</button>`}
           <button type="button" class="c-btn is-light is-sm" data-club-close-modal>Cerrar</button>
         </div>
-        <h3 class="club-panel-title">Fotos y publicaciones</h3>
-        ${photos.length
-          ? `<div class="club-grid-photos">${photos.map(post => `<img src="${esc(post.image)}" alt="Publicación de ${esc(name)}" loading="lazy" data-club-photo="${esc(post.image)}">`).join("")}</div>`
-          : emptyState("Sin fotos", "Todavía no ha compartido fotos.", "image")}
+        <h3 class="club-panel-title">Publicaciones</h3>
+        ${posts.length
+          ? `<div class="club-profile-posts">${posts.map(post => `<article class="club-profile-post">
+            ${post.image
+              ? `<img class="club-profile-post-thumb" src="${esc(post.image)}" alt="" loading="lazy" data-club-photo="${esc(post.image)}">`
+              : `<span class="club-profile-post-icon">${icon(post.kind === "news" ? "news" : "comment")}</span>`}
+            <div class="club-profile-post-main">
+              <p>${esc(post.text || "Foto compartida")}</p>
+              <small>${esc(post.kind === "news" ? "Noticia" : "Publicación")} · ${esc(timeAgo(post.created))}${post.pinned ? " · Fijada" : ""}</small>
+            </div>
+            ${post.canEdit ? `<button type="button" class="c-icon-btn" data-club-edit="${esc(post.id)}"
+              aria-label="Editar publicación" title="Editar publicación">${icon("edit")}</button>` : ""}
+          </article>`).join("")}</div>`
+          : emptyState("Sin publicaciones", "Todavía no ha publicado nada.", "chat")}
+        ${photos.length ? `<h3 class="club-panel-title">Fotos</h3>
+        <div class="club-grid-photos">${photos.map(post => `<img src="${esc(post.image)}" alt="Publicación de ${esc(name)}" loading="lazy" data-club-photo="${esc(post.image)}">`).join("")}</div>` : ""}
       </div>
     </div>`;
   }
@@ -1016,6 +1032,108 @@
       if (state.me) state.me.photo = data.photo || state.me.photo;
       await load();
       toast("Foto de perfil actualizada.");
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  function openPostEditor(postId) {
+    const post = state.posts.find(item => item.id === postId);
+    if (!post) return;
+    if (!post.canEdit) {
+      toast("No puedes editar esta publicación.");
+      return;
+    }
+    const modal = document.getElementById("clubModal");
+    if (!modal) return;
+    modal.hidden = false;
+    lockScroll(true);
+    modal.innerHTML = `<div class="club-modal-box club-editor-box" role="dialog" aria-modal="true" aria-label="Editar publicación">
+      <button type="button" class="club-modal-close" data-club-close-modal aria-label="Cerrar">${icon("x")}</button>
+      <h3 class="club-editor-title">Editar publicación</h3>
+      <p class="club-editor-hint">Cambia el texto, la foto o el enlace. Los cambios se ven al instante en el feed.</p>
+      <form class="club-edit-form" id="clubEditForm" data-club-edit-form="${esc(post.id)}">
+        <label class="sr-only" for="clubEditText">Texto de la publicación</label>
+        <textarea id="clubEditText" name="text" maxlength="${LIMITS.post}" rows="4" placeholder="Escribe el texto…">${esc(post.text)}</textarea>
+        <input type="hidden" name="image" value="${esc(post.image || "")}">
+        <div class="club-edit-media">
+          <div class="club-edit-media-preview" ${post.image ? "" : "hidden"}>
+            <img src="${esc(post.image || "")}" alt="Foto de la publicación">
+          </div>
+          <div class="club-edit-media-actions">
+            <button type="button" class="club-tool" data-club-edit-pick>${icon("camera")}<span>${post.image ? "Cambiar foto" : "Agregar foto"}</span></button>
+            <button type="button" class="club-tool" data-club-edit-remove ${post.image ? "" : "hidden"}>${icon("trash")}<span>Quitar foto</span></button>
+            <input type="file" id="clubEditFile" accept="image/png,image/jpeg,image/webp" hidden>
+            <span class="club-edit-uploading" hidden>Subiendo…</span>
+          </div>
+        </div>
+        ${state.isAdmin ? `<div class="club-composer-link">
+          <label class="club-link-field" for="clubEditLink">
+            ${icon("link")}
+            <input type="text" id="clubEditLink" name="linkUrl" maxlength="${LINK_MAX}" inputmode="url" autocomplete="off"
+              placeholder="Enlace (https://… o /#torneo)" value="${esc(post.linkUrl || "")}">
+          </label>
+          <input type="text" id="clubEditLinkLabel" name="linkLabel" maxlength="${LINK_LABEL_MAX}" autocomplete="off"
+            placeholder="Texto del botón (opcional)" value="${esc(post.linkLabel || "")}">
+        </div>` : ""}
+        <div class="club-edit-actions">
+          <button type="button" class="c-btn is-light is-sm" data-club-close-modal>Cancelar</button>
+          <button type="submit" class="c-btn is-accent is-sm">${icon("check")}Guardar cambios</button>
+        </div>
+      </form>
+    </div>`;
+  }
+
+  async function replaceEditImage(file) {
+    const input = document.querySelector('#clubEditForm input[name="image"]');
+    const preview = document.querySelector(".club-edit-media-preview");
+    const image = preview?.querySelector("img");
+    const note = document.querySelector(".club-edit-uploading");
+    const remove = document.querySelector("[data-club-edit-remove]");
+    if (note) note.hidden = false;
+    try {
+      const url = await uploadImage(file);
+      if (input) input.value = url;
+      if (image) image.src = url;
+      if (preview) preview.hidden = false;
+      if (remove) remove.hidden = false;
+      toast("Foto lista. Guarda los cambios.");
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      if (note) note.hidden = true;
+    }
+  }
+
+  function removeEditImage() {
+    const input = document.querySelector('#clubEditForm input[name="image"]');
+    const preview = document.querySelector(".club-edit-media-preview");
+    const remove = document.querySelector("[data-club-edit-remove]");
+    if (input) input.value = "";
+    if (preview) preview.hidden = true;
+    if (remove) remove.hidden = true;
+  }
+
+  async function savePostEdit(form) {
+    const postId = form.dataset.clubEditForm;
+    const data = new FormData(form);
+    const text = String(data.get("text") || "").trim();
+    const image = String(data.get("image") || "").trim();
+    if (!text && !image) {
+      toast("Agrega un texto o una foto.");
+      return;
+    }
+    const payload = { action: "edit", postId, text, image: image || null };
+    if (state.isAdmin) {
+      payload.linkUrl = String(data.get("linkUrl") || "").trim();
+      payload.linkLabel = String(data.get("linkLabel") || "").trim();
+    }
+    try {
+      const response = await request("/api/club", { method: "POST", body: JSON.stringify(payload) });
+      updatePost(response.post);
+      closeModals();
+      render();
+      toast("Publicación actualizada.");
     } catch (error) {
       toast(error.message);
     }
@@ -1165,6 +1283,47 @@
 
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") closeModals();
+    });
+
+    // Si una foto falla (404 cacheado, red lenta), se reintenta una vez con caché nueva.
+    const retriedImages = new WeakSet();
+    document.addEventListener("error", event => {
+      const image = event.target;
+      if (!(image instanceof HTMLImageElement)) return;
+      if (!image.matches(".club-post-media, .club-profile-post-thumb, .club-edit-media-preview img, .club-grid-photos img")) return;
+      if (retriedImages.has(image)) return;
+      const src = image.getAttribute("src") || "";
+      if (!src || src.startsWith("data:")) return;
+      retriedImages.add(image);
+      image.src = `${src}${src.includes("?") ? "&" : "?"}retry=${Date.now()}`;
+    }, true);
+
+    // Editor de publicaciones dentro del modal (fuera de #clubApp).
+    document.addEventListener("click", event => {
+      const edit = event.target.closest("[data-club-edit]");
+      if (edit) {
+        openPostEditor(edit.dataset.clubEdit);
+        return;
+      }
+      if (event.target.closest("[data-club-edit-pick]")) {
+        document.getElementById("clubEditFile")?.click();
+        return;
+      }
+      if (event.target.closest("[data-club-edit-remove]")) {
+        removeEditImage();
+      }
+    });
+
+    document.addEventListener("submit", event => {
+      if (event.target.id !== "clubEditForm") return;
+      event.preventDefault();
+      savePostEdit(event.target);
+    });
+
+    document.addEventListener("change", event => {
+      if (event.target.id !== "clubEditFile") return;
+      const file = event.target.files?.[0];
+      if (file) replaceEditImage(file);
     });
 
     // La X y el fondo funcionan aunque el modal viva fuera de #clubApp.
