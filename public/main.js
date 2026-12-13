@@ -3720,15 +3720,6 @@ function buildProfileHistory(results, reference, who) {
     String(right.playedAt || "").localeCompare(String(left.playedAt || "")));
 }
 
-function scrollProfileHistory(direction) {
-  const track = document.getElementById("profileHistoryList");
-  if (!track) return;
-  const current = Number(track.scrollLeft || 0);
-  const step = Math.max(track.clientWidth || 300, 240) * 0.8;
-  const target = current + direction * step;
-  track.scrollLeft = direction < 0 && target < step ? 0 : Math.max(0, target);
-}
-
 async function respondProfilePending(resultId, action) {
   if (!confirm(action === "confirm" ? "¿Confirmar este resultado?" : "¿Disputar este resultado?")) return;
   try {

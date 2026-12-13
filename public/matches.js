@@ -716,13 +716,6 @@
     return result.tournamentId ? tr("Torneo") : tr("Partido desafío");
   }
 
-  function scrollProfileHistory(direction) {
-    const track = document.getElementById("matchHistoryTrack");
-    if (!track) return;
-    const step = Math.max(track.clientWidth || 300, 240) * 0.8;
-    track.scrollLeft = Math.max(0, Number(track.scrollLeft || 0) + direction * step);
-  }
-
   // Historial: resultados confirmados + tarjetas de torneo ya jugadas por el participante.
   function profileHistoryMarkup(results, profile, reference) {
     const userId = profile?.userId || "";
@@ -794,18 +787,14 @@
     return `<section class="match-profile-history">
       <div class="match-history-head">
         <h4>${tr("Historial")}</h4>
-        <div class="match-history-controls">
-          <button class="btn btn-sm btn-secondary" type="button" data-match-action="historyPrev" aria-label="${tr("Anterior")}">‹</button>
-          <button class="btn btn-sm btn-secondary" type="button" data-match-action="historyNext" aria-label="${tr("Siguiente")}">›</button>
-        </div>
       </div>
-      <div id="matchHistoryTrack" class="match-history-track" tabindex="0" aria-label="${tr("Historial")}">
+      <div id="matchHistoryTrack" class="match-history-track" role="list" aria-label="${tr("Historial")}">
         ${entries.map(entry => {
           const won = (userId && entry.winners.includes(userId)) ||
             (Boolean(name) && entry.winnerNames.includes(name));
           const rivals = won ? entry.loserNames : entry.winnerNames;
           const date = entry.playedAt || "";
-          return `<article class="match-history-card">
+          return `<article class="match-history-card" role="listitem">
             <span class="match-history-type">${esc(entry.label)}</span>
             <b>${tr(won ? "Victoria" : "Derrota")}</b>
             <span>${esc(rivals.join(" / ") || tr("Jugador"))}</span>
@@ -1089,8 +1078,6 @@
       state.dragPlayerId = null;
       return patch("movePlayer", payload);
     }
-    if (action === "historyPrev") return scrollProfileHistory(-1);
-    if (action === "historyNext") return scrollProfileHistory(1);
     if (action === "acceptDate") return patch("acceptDate", { proposalId: button.dataset.proposal });
     if (action === "openResultForm") return openResultForm(id || state.detailId);
     if (action === "delete") {

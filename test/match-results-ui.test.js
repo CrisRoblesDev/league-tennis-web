@@ -171,7 +171,7 @@ test("el creador mueve un jugador al tocar una fila del equipo destino", async (
   assert.equal(move.body.slot, "A");
 });
 
-test("el perfil de jugador muestra el Historial de desafíos con control deslizante", async () => {
+test("el perfil de jugador muestra el Historial en una lista vertical", async () => {
   const profile = {
     id: "p2", userId: "u2", name: "Ana", category: "singles", level: "4.0"
   };
@@ -190,14 +190,9 @@ test("el perfil de jugador muestra el Historial de desafíos con control desliza
   const detailView = get("matchDetailView");
   assert.match(detailView.innerHTML, /Historial/);
   assert.match(detailView.innerHTML, /Partido desafío/);
-  assert.match(detailView.innerHTML, /matchHistoryTrack/);
-  assert.match(detailView.innerHTML, /data-match-action="historyNext"/);
-
-  const track = get("matchHistoryTrack");
-  detailView.listeners.click.forEach(handler => handler({
-    target: { closest: () => ({ dataset: { matchAction: "historyNext" } }) }
-  }));
-  assert.ok(track.scrollLeft > 0);
+  assert.match(detailView.innerHTML, /class="match-history-track" role="list"/);
+  assert.match(detailView.innerHTML, /class="match-history-card" role="listitem"/);
+  assert.doesNotMatch(detailView.innerHTML, /historyNext|historyPrev|match-history-controls/);
 });
 
 test("el creador elimina su desafío con confirmación", async () => {
