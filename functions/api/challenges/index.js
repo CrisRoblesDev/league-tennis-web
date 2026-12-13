@@ -1,4 +1,4 @@
-import { gRead, gWrite, requireAuth, jsonResponse } from "../../_helpers.js";
+import { gRead, gWrite, requireAuth, jsonResponse, ensureChallengeChat } from "../../_helpers.js";
 
 export async function onRequestGet(context) {
   const { env } = context;
@@ -121,5 +121,12 @@ export async function onRequestPatch(context) {
   challenge.acceptedPlayerId = acceptingPlayer.id;
   challenge.acceptedAt = new Date().toISOString();
   await gWrite(env, "leagueChallenges", challenges);
-  return jsonResponse({ ok: true, status: challenge.status });
+  // Al aceptar el desafío se abre su chat en el Club.
+  let chat = null;
+  try {
+    chat = await ensureChallengeChat(env, challenge);
+  } catch (error) {
+    console.error("Could not create the challenge chat:", error.message);
+  }
+  return jsonResponse({ ok: true, status: challenge.status, chatId: chat?.id || null });
 }

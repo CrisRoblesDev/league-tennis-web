@@ -1699,10 +1699,35 @@ function renderChallenges() {
       </div>
       <div class="challenge-availability"><span aria-hidden="true">◷</span><div><small>DISPONIBILIDAD</small><p>${escapeHtml(challenge.availability)}</p></div></div>
       ${canAccept ? `<button class="btn btn-dark challenge-accept" onclick="acceptChallenge('${escapeHtml(challenge.id)}')">Aceptar desafío <span aria-hidden="true">→</span></button>` :
-        challenge.status === "accepted" ? '<p class="challenge-coordinating">Los jugadores están coordinando el partido.</p>' : ""}
+        challenge.status === "accepted" ? `<p class="challenge-coordinating">Los jugadores están coordinando el partido.</p>${challengeChatButton(challenge)}` : ""}
       ${canDeleteOwn ? '<button class="btn btn-secondary challenge-own-delete" onclick="deleteOwnChallenge(\'' + escapeHtml(challenge.id) + '\')">Eliminar mi desafío</button>' : ""}
     </article>`;
   }).join("");
+}
+
+function challengeChatButton(challenge) {
+  if (!currentUser) return "";
+  const participants = [challenge.creatorUserId, challenge.acceptedBy].filter(Boolean);
+  if (!participants.includes(currentUser.id)) return "";
+  return `<button class="btn btn-secondary challenge-chat-link" type="button" onclick="openChallengeChat('${escapeHtml(challenge.id)}')">Ir al chat del desafío</button>`;
+}
+
+async function openChallengeChat(challengeId) {
+  try {
+    const data = await api("/api/club", {
+      method: "POST",
+      body: JSON.stringify({ action: "challenge-chat", challengeId })
+    });
+    scrollToSection("#club");
+    if (!window.LeagueClub?.openChat) {
+      showToast("Abre la sección Club para continuar la conversación.");
+      return;
+    }
+    await window.LeagueClub.reload();
+    await window.LeagueClub.openChat(data.chatId);
+  } catch (error) {
+    showToast(error.message);
+  }
 }
 
 function challengeStatusLabel(status) {
@@ -1732,11 +1757,16 @@ function orderStatusLabel(status) {
 
 async function acceptChallenge(challengeId) {
   try {
-    await api("/api/challenges", {
+    const data = await api("/api/challenges", {
       method: "PATCH",
       body: JSON.stringify({ challengeId })
     });
     await loadChallenges();
+    if (data?.chatId) {
+      showToast("Desafío aceptado. Coordinen el partido en el chat.");
+      await openChallengeChat(challengeId);
+      return;
+    }
     showToast("Desafío aceptado. Coordina fecha y cancha con el rival.");
   } catch (error) {
     showToast(error.message);
