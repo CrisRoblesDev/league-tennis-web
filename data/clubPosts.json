@@ -6,13 +6,14 @@
     "authorName": "Administración",
     "authorPhoto": "/api/uploads/1794481660716-profile-user-7cfcae98-6a75-48d8-ae41-7846da06ca38.jpg",
     "text": "👑 Jugador del momento: Phillippe Burleigh.\n#1 del ranking de la liga con 19 puntos. ¡Felicitaciones por el nivel y la constancia dentro de la cancha!",
-    "image": "/images/club/jugador-del-momento.jpg",
+    "image": "/api/uploads/1797183368965-club-06ca38-03aded4f.jpg",
     "linkUrl": "/#ranking",
     "linkLabel": "Ver ranking general",
     "pinned": true,
     "likes": [],
     "comments": [],
-    "created": "2026-12-07T15:20:00.000Z"
+    "created": "2026-12-07T15:20:00.000Z",
+    "edited": "2026-12-13T17:36:13.168Z"
   },
   {
     "id": "post-flyer-pink",
