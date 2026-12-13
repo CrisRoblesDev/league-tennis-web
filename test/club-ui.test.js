@@ -12,11 +12,45 @@ const clubCss = read("public/club.css");
 const i18n = read("public/i18n.js");
 const seedPosts = JSON.parse(read("data/clubPosts.json"));
 
+// Devuelve el CSS fuera de los @media, para comprobar que cada clase tiene estilos base.
+function baseCss(css) {
+  let index = 0;
+  let base = "";
+  while (index < css.length) {
+    if (css.startsWith("@media", index)) {
+      const open = css.indexOf("{", index);
+      let depth = 1;
+      let cursor = open + 1;
+      while (depth && cursor < css.length) {
+        if (css[cursor] === "{") depth += 1;
+        else if (css[cursor] === "}") depth -= 1;
+        cursor += 1;
+      }
+      index = cursor;
+      continue;
+    }
+    base += css[index];
+    index += 1;
+  }
+  return base;
+}
+
+function usedClasses(source) {
+  const names = new Set();
+  for (const match of source.matchAll(/class="([^"]*)"/g)) {
+    for (const token of match[1].replace(/\$\{[^}]*\}/g, " ").split(/\s+/)) {
+      if (/^club-[a-z0-9-]+$/.test(token)) names.add(token);
+    }
+  }
+  return names;
+}
+
+
 test("Club: página independiente con navegación propia", () => {
   assert.match(clubHtml, /<body class="club-page" data-page="club">/);
   assert.match(clubHtml, /id="clubApp"/);
-  assert.match(clubHtml, /club\.css\?v=4/);
-  assert.match(clubHtml, /club\.js\?v=4/);
+  assert.match(clubHtml, /club\.css\?v=5/);
+  assert.match(clubHtml, /club\.js\?v=5/);
   assert.match(clubHtml, /main\.js\?v=/);
   assert.match(clubHtml, /href="\/club\.html" aria-label="CLUB"[^>]*aria-current="page"/);
   // El inicio ya no embebe la sección del Club.
@@ -57,6 +91,19 @@ test("Club: las X cierran las ventanas y el buscador de chats filtra", () => {
   assert.match(clubJs, /club-lightbox-close/);
   assert.match(clubJs, /clubChatSearch/);
   assert.match(clubCss, /html\.club-modal-open/);
+});
+
+test("Club: cada clase usada tiene estilos base (nada de iconos gigantes)", () => {
+  const base = baseCss(clubCss);
+  const missing = [...usedClasses(clubJs + clubHtml)].filter(name => !base.includes(`.${name}`));
+  assert.deepEqual(missing, []);
+  for (const extra of ["club-post-link-icon", "club-post-link-text", "club-post-link-arrow", "c-side-arrow"]) {
+    assert.ok(base.includes(`.${extra}`), `falta el estilo base de ${extra}`);
+  }
+  assert.match(base, /\.club-post-link-icon svg \{ width: 14px; height: 14px; display: block; \}/);
+  assert.match(base, /\.club-post-link \{[^}]*text-decoration: none;/);
+  assert.match(base, /\.club-toast-note \{[^}]*position: fixed;/);
+  assert.match(base, /\.club-toast-note\[hidden\] \{ display: none !important; \}/);
 });
 
 test("Club: la administración puede adjuntar enlaces a las publicaciones", () => {

@@ -87,7 +87,8 @@
 
   function icon(name, extra = "") {
     const paths = ICON_PATHS[name] || "";
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${extra}">${paths}</svg>`;
+    // width/height por defecto: si algún CSS faltara, el icono nunca se sale de escala.
+    return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="${extra}">${paths}</svg>`;
   }
 
   function toast(message) {
