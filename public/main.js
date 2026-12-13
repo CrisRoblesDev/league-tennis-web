@@ -3619,31 +3619,105 @@ async function loadProfileHistory() {
   if (!container || !currentUser) return;
   container.innerHTML = '<p class="empty-note">Cargando historial…</p>';
   try {
-    const results = await api("/api/results");
-    const history = (Array.isArray(results) ? results : []).filter(result =>
-      isProfileConfirmedResult(result) &&
-      [...resultSideIds(result, "winner"), ...resultSideIds(result, "loser")].includes(currentUser.id));
+    const [results, reference] = await Promise.all([
+      api("/api/results"),
+      api("/api/tournaments").catch(() => ({ tournaments: [], users: [] }))
+    ]);
+    const roster = typeof players !== "undefined" && Array.isArray(players) ? players : [];
+    const myPlayer = roster.find(player => player && player.userId === currentUser.id);
+    const myName = myPlayer?.name || "";
+    const history = buildProfileHistory(results, reference, {
+      userId: currentUser.id,
+      name: myName
+    });
     if (!history.length) {
       container.innerHTML = '<p class="empty-note">No hay resultados registrados.</p>';
       return;
     }
-    container.innerHTML = history.map(result => {
-      const won = resultSideIds(result, "winner").includes(currentUser.id);
-      const rivals = resultSideNames(result, won ? "loser" : "winner",
-        resultSideIds(result, won ? "loser" : "winner"));
-      const date = result.playedAt || result.created || "";
+    container.innerHTML = history.map(entry => {
+      const won = entry.winnerUserIds.includes(currentUser.id) ||
+        Boolean(myName && entry.winnerNames.includes(myName));
+      const rivals = won ? entry.loserNames : entry.winnerNames;
+      const date = entry.playedAt || entry.created || "";
       return `<article class="profile-history-card" role="listitem">
         <div class="profile-history-card-head">
-          <b>${escapeHtml(resultTypeLabel(result))}</b>
+          <b>${escapeHtml(entry.label)}</b>
           <span class="tag ${won ? "" : "tag-red"}">${won ? "Victoria" : "Derrota"}</span>
         </div>
         <p class="muted">${escapeHtml(rivals.join(" / ") || "Jugador")}</p>
-        <p><b>${escapeHtml(result.score || "-")}</b>${date ? ` · ${escapeHtml(formatLocalDate(date))}` : ""}</p>
+        <p><b>${escapeHtml(entry.score || "-")}</b>${date ? ` · ${escapeHtml(formatLocalDate(date))}` : ""}</p>
       </article>`;
     }).join("");
   } catch (error) {
     container.innerHTML = `<p class="empty-note">No se pudo cargar el historial: ${escapeHtml(error.message)}</p>`;
   }
+}
+
+// Une los resultados guardados con las tarjetas de torneo ya jugadas del participante,
+// para que el Historial muestre todos sus partidos de torneo (no solo los desafíos).
+function buildProfileHistory(results, reference, who) {
+  const roster = typeof players !== "undefined" && Array.isArray(players) ? players : [];
+  const userId = who?.userId || "";
+  const name = who?.name || "";
+  const entries = [];
+  const seen = new Set();
+
+  for (const result of Array.isArray(results) ? results : []) {
+    if (!isProfileConfirmedResult(result)) continue;
+    const winnerUserIds = resultSideIds(result, "winner");
+    const loserUserIds = resultSideIds(result, "loser");
+    const winnerNames = resultSideNames(result, "winner", []);
+    const loserNames = resultSideNames(result, "loser", []);
+    const involved = (userId && [...winnerUserIds, ...loserUserIds].includes(userId)) ||
+      (name && [...winnerNames, ...loserNames].includes(name));
+    if (!involved) continue;
+    if (result.tournamentId && result.matchId) seen.add(`${result.tournamentId}:${result.matchId}`);
+    entries.push({
+      label: resultTypeLabel(result),
+      winnerUserIds,
+      loserUserIds,
+      winnerNames,
+      loserNames,
+      score: result.score || "-",
+      playedAt: result.playedAt || result.created || ""
+    });
+  }
+
+  const tournaments = Array.isArray(reference?.tournaments) ? reference.tournaments : [];
+  const usersById = new Map((Array.isArray(reference?.users) ? reference.users : []).map(user => [user.id, user.name]));
+  for (const tournament of tournaments) {
+    for (const match of Array.isArray(tournament.matches) ? tournament.matches : []) {
+      const key = `${tournament.id}:${match.id}`;
+      if (seen.has(key)) continue;
+      const sideA = match.a || match.playerAId;
+      const sideB = match.b || match.playerBId;
+      if (!sideA || !sideB) continue;
+      const hasSets = Number.isInteger(match.sa) && Number.isInteger(match.sb) && match.sa !== match.sb;
+      const score = typeof match.score === "string" && match.score.trim()
+        ? match.score.trim()
+        : hasSets ? `${match.sa}-${match.sb}` : "";
+      if (!hasSets && !score) continue;
+      let winnerId = hasSets ? (match.sa > match.sb ? sideA : sideB) : null;
+      if (!winnerId && (match.winner === "a" || match.winner === "b")) winnerId = match.winner === "a" ? sideA : sideB;
+      if (!winnerId) continue;
+      const loserId = winnerId === sideA ? sideB : sideA;
+      const nameFor = id => usersById.get(id) || roster.find(player => player && (player.userId === id || player.id === id))?.name || "Jugador";
+      const involved = (userId && [sideA, sideB].includes(userId)) || (name && [nameFor(sideA), nameFor(sideB)].includes(name));
+      if (!involved) continue;
+      entries.push({
+        label: "Torneo",
+        winnerUserIds: [winnerId],
+        loserUserIds: [loserId],
+        winnerNames: [nameFor(winnerId)],
+        loserNames: [nameFor(loserId)],
+        score,
+        playedAt: match.date || tournament.date || tournament.updated || tournament.created || ""
+      });
+    }
+  }
+
+  return entries.sort((left, right) =>
+    String(right.playedAt || "").localeCompare(String(left.playedAt || "")));
 }
 
 function scrollProfileHistory(direction) {

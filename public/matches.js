@@ -723,20 +723,72 @@
     track.scrollLeft = Math.max(0, Number(track.scrollLeft || 0) + direction * step);
   }
 
-  function profileHistoryMarkup(results, profile) {
+  // Historial: resultados confirmados + tarjetas de torneo ya jugadas por el participante.
+  function profileHistoryMarkup(results, profile, reference) {
     const userId = profile?.userId || "";
     const name = profile?.name || "";
-    const history = (Array.isArray(results) ? results : []).filter(result => {
-      if (!isConfirmedResult(result)) return false;
+    const entries = [];
+    const seen = new Set();
+
+    for (const result of Array.isArray(results) ? results : []) {
+      if (!isConfirmedResult(result)) continue;
       const winners = resultUserIds(result, "winner");
       const losers = resultUserIds(result, "loser");
-      return winners.includes(userId) || losers.includes(userId) ||
-        resultNames(result, "winner", winners).includes(name) ||
-        resultNames(result, "loser", losers).includes(name);
-    }).sort((left, right) =>
-      String(right.playedAt || right.created || "").localeCompare(String(left.playedAt || left.created || ""))
-    );
-    if (!history.length) {
+      const winnerNames = resultNames(result, "winner", winners);
+      const loserNames = resultNames(result, "loser", losers);
+      const involved = (userId && (winners.includes(userId) || losers.includes(userId))) ||
+        (name && (winnerNames.includes(name) || loserNames.includes(name)));
+      if (!involved) continue;
+      if (result.tournamentId && result.matchId) seen.add(`${result.tournamentId}:${result.matchId}`);
+      entries.push({
+        label: resultLabel(result),
+        winners,
+        losers,
+        winnerNames,
+        loserNames,
+        score: result.score || "-",
+        playedAt: result.playedAt || result.created || ""
+      });
+    }
+
+    const tournaments = Array.isArray(reference?.tournaments) ? reference.tournaments : [];
+    const usersById = new Map((Array.isArray(reference?.users) ? reference.users : []).map(user => [user.id, user.name]));
+    for (const tournament of tournaments) {
+      for (const match of Array.isArray(tournament.matches) ? tournament.matches : []) {
+        const key = `${tournament.id}:${match.id}`;
+        if (seen.has(key)) continue;
+        const sideA = match.a || match.playerAId;
+        const sideB = match.b || match.playerBId;
+        if (!sideA || !sideB) continue;
+        const hasSets = Number.isInteger(match.sa) && Number.isInteger(match.sb) && match.sa !== match.sb;
+        const score = typeof match.score === "string" && match.score.trim()
+          ? match.score.trim()
+          : hasSets ? `${match.sa}-${match.sb}` : "";
+        if (!hasSets && !score) continue;
+        let winnerId = hasSets ? (match.sa > match.sb ? sideA : sideB) : null;
+        if (!winnerId && (match.winner === "a" || match.winner === "b")) winnerId = match.winner === "a" ? sideA : sideB;
+        if (!winnerId) continue;
+        const loserId = winnerId === sideA ? sideB : sideA;
+        const nameFor = id => usersById.get(id) || playerById(id)?.name ||
+          state.players.find(player => player && player.userId === id)?.name || "Jugador";
+        const involved = (userId && [sideA, sideB].includes(userId)) ||
+          (name && [nameFor(sideA), nameFor(sideB)].includes(name));
+        if (!involved) continue;
+        entries.push({
+          label: tr("Torneo"),
+          winners: [winnerId],
+          losers: [loserId],
+          winnerNames: [nameFor(winnerId)],
+          loserNames: [nameFor(loserId)],
+          score,
+          playedAt: match.date || tournament.date || tournament.updated || tournament.created || ""
+        });
+      }
+    }
+
+    entries.sort((left, right) => String(right.playedAt || "").localeCompare(String(left.playedAt || "")));
+
+    if (!entries.length) {
       return `<section class="match-profile-history"><h4>${tr("Historial")}</h4><div class="match-empty">${tr("No hay resultados registrados.")}</div></section>`;
     }
     return `<section class="match-profile-history">
@@ -748,19 +800,16 @@
         </div>
       </div>
       <div id="matchHistoryTrack" class="match-history-track" tabindex="0" aria-label="${tr("Historial")}">
-        ${history.map(result => {
-          const winners = resultUserIds(result, "winner");
-          const losers = resultUserIds(result, "loser");
-          const won = winners.includes(userId) || (Boolean(name) && resultNames(result, "winner", winners).includes(name));
-          const rivals = won
-            ? resultNames(result, "loser", losers)
-            : resultNames(result, "winner", winners);
-          const date = result.playedAt || result.created || "";
+        ${entries.map(entry => {
+          const won = (userId && entry.winners.includes(userId)) ||
+            (Boolean(name) && entry.winnerNames.includes(name));
+          const rivals = won ? entry.loserNames : entry.winnerNames;
+          const date = entry.playedAt || "";
           return `<article class="match-history-card">
-            <span class="match-history-type">${esc(resultLabel(result))}</span>
+            <span class="match-history-type">${esc(entry.label)}</span>
             <b>${tr(won ? "Victoria" : "Derrota")}</b>
             <span>${esc(rivals.join(" / ") || tr("Jugador"))}</span>
-            <small>${esc(result.score || "-")}${date ? ` · ${esc(String(date).slice(0, 10))}` : ""}</small>
+            <small>${esc(entry.score || "-")}${date ? ` · ${esc(String(date).slice(0, 10))}` : ""}</small>
           </article>`;
         }).join("")}
       </div>
@@ -1096,9 +1145,10 @@
 
   async function openProfile(playerId) {
     try {
-      const [profile, results] = await Promise.all([
+      const [profile, results, reference] = await Promise.all([
         request(`/api/players/${encodeURIComponent(playerId)}`),
-        request("/api/results").catch(() => [])
+        request("/api/results").catch(() => []),
+        request("/api/tournaments").catch(() => ({ tournaments: [], users: [] }))
       ]);
       state.profileId = playerId;
       state.detailId = null;
@@ -1130,7 +1180,7 @@
           <button class="btn btn-secondary" type="button" data-match-action="${profile.following ? "unfollow" : "follow"}" data-id="${esc(profile.id)}">${tr(profile.following ? "Dejar de seguir" : "Seguir")}</button>
           ${user()?.role === "admin" ? `<button class="btn btn-secondary" type="button" data-match-action="editPlayer" data-id="${esc(profile.id)}">${tr("Editar datos")}</button><button class="btn btn-dark" type="button" data-match-action="editStyle">${tr("Editar estilo")}</button>` : ""}
         </div>
-        ${profileHistoryMarkup(results, profile)}`;
+        ${profileHistoryMarkup(results, profile, reference)}`;
     } catch (error) {
       notify(error.message);
     }
