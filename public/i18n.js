@@ -2,6 +2,18 @@
   const translations = {
     en: {
       // Club · interfaz 2.0
+      "Editar publicación": "עריכת פרסום", "Guardar cambios": "שמירת שינויים", "Cambiar foto": "החלפת תמונה",
+      "Quitar foto": "הסרת תמונה", "Agregar foto": "הוספת תמונה", "Editado": "נערך",
+      "Publicación actualizada.": "הפרסום עודכן.", "Foto lista. Guarda los cambios.": "התמונה מוכנה. שמור שינויים.",
+      "Cancelar": "ביטול",
+      "Editar publicación": "Редактировать публикацию", "Guardar cambios": "Сохранить изменения", "Cambiar foto": "Изменить фото",
+      "Quitar foto": "Убрать фото", "Agregar foto": "Добавить фото", "Editado": "Изменено",
+      "Publicación actualizada.": "Публикация обновлена.", "Foto lista. Guarda los cambios.": "Фото готово. Сохраните изменения.",
+      "Cancelar": "Отмена",
+      "Editar publicación": "Edit post", "Guardar cambios": "Save changes", "Cambiar foto": "Change photo",
+      "Quitar foto": "Remove photo", "Agregar foto": "Add photo", "Editado": "Edited",
+      "Publicación actualizada.": "Post updated.", "Foto lista. Guarda los cambios.": "Photo ready. Save your changes.",
+      "Cancelar": "Cancel",
       "Ranking general": "דירוג כללי", "Ver todo": "הצג הכל", "jugadores en la liga": "שחקנים בליגה",
       "publicaciones": "פרסומים", "Hoy": "היום", "Ayer": "אתמול", "Ampliar foto": "הגדלת תמונה",
       "Ranking general": "Общий рейтинг", "Ver todo": "Все", "jugadores en la liga": "игроков в лиге",
