@@ -24,5 +24,5 @@ test("el modal crea el perfil con la API y refresca el gestor", () => {
   assert.match(main, /api\("\/api\/players", \{ method: "POST", body: JSON\.stringify\(body\) \}\)/);
   assert.match(main, /closeModal\("playerProfileRequiredModal"\);[\s\S]{0,120}await loadPlayers\(\);/);
   assert.match(main, /window\.MatchManager\?\.refresh/);
-  assert.match(main, /promptPhoneIfNeeded\(\);\s*promptPlayerProfileIfNeeded\(\);/);
+  assert.match(main, /promptPhoneIfNeeded\(\);\s*if \(!isClubPage\) promptPlayerProfileIfNeeded\(\);/);
 });

@@ -3,6 +3,10 @@
    Todo va prefijado con .club- / .c- para no heredar el diseño anterior.
    ========================================================================== */
 
+.club-page-main { padding-bottom: 8px; }
+.club-page .club-section { margin-top: 32px; }
+.club-page .footer { margin-top: 56px; }
+
 .club-section {
   --c-ink: #0d1117;
   --c-ink-soft: #3c4653;
@@ -71,20 +75,54 @@
   background: var(--c-accent);
   box-shadow: 0 0 0 4px rgba(194, 239, 90, .28);
 }
-.club-hero h2 {
+.club-hero-title {
   margin: 10px 0 6px;
-  font-size: clamp(34px, 5.4vw, 54px);
-  line-height: .98;
-  letter-spacing: -.035em;
+  font-size: clamp(36px, 5.6vw, 56px);
+  line-height: .96;
+  letter-spacing: -.04em;
   font-weight: 800;
   color: var(--c-ink);
 }
-.club-hero p {
+.club-hero-sub {
   margin: 0;
   max-width: 46ch;
   color: var(--c-muted);
   font-size: 14.5px;
   line-height: 1.55;
+}
+.club-hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.club-avatar-stack { display: inline-flex; flex: 0 0 auto; }
+.club-avatar-stack .club-avatar { box-shadow: 0 0 0 2px #f7f5ef; }
+.club-avatar-stack .club-avatar + .club-avatar { margin-left: -10px; }
+.club-hero-stat {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--c-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.club-hero-stat b {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--c-ink);
+  margin-right: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.club-hero-sep {
+  width: 4px;
+  height: 4px;
+  flex: 0 0 4px;
+  border-radius: 50%;
+  background: #cdd2d9;
 }
 .club-hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
 
@@ -173,6 +211,7 @@
   box-shadow: 0 1px 2px rgba(13, 17, 23, .04), 0 14px 30px -28px rgba(13, 17, 23, .4);
 }
 .club-tabs button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -205,6 +244,25 @@
   box-shadow: 0 10px 20px -14px rgba(13, 17, 23, .9);
 }
 .club-tabs button.is-active svg { color: var(--c-accent); }
+.club-tab-badge {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #ff2d55;
+  color: #fff;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: 0 0 0 2px #fff;
+}
+.club-tabs button.is-active .club-tab-badge { box-shadow: 0 0 0 2px var(--c-ink); }
 
 /* ---------- Layout ---------- */
 .club-layout {
@@ -239,6 +297,9 @@
   margin-bottom: 10px;
 }
 .club-panel-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   font-size: 12px;
   font-weight: 800;
@@ -247,6 +308,16 @@
   color: var(--c-muted);
   white-space: nowrap;
 }
+.club-panel-link {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--c-ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 1px solid #d7dae0;
+}
+.club-panel-link:hover { color: var(--c-ink); border-color: var(--c-ink); }
+.club-panel-head h3 svg { width: 13px; height: 13px; color: #98a1ab; flex: 0 0 auto; }
 .club-panel-count {
   display: inline-grid;
   place-items: center;
@@ -259,6 +330,60 @@
   font-size: 11px;
   font-weight: 800;
 }
+
+/* ---------- Ranking general ---------- */
+.club-rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.club-rank-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px;
+  border-radius: 12px;
+  min-width: 0;
+}
+.club-rank-item.is-me { background: #f3fbe3; }
+.club-rank-pos {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  flex: 0 0 20px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #8b939e;
+  font-variant-numeric: tabular-nums;
+}
+.club-rank-pos.is-podium { width: 20px; height: 20px; border-radius: 7px; color: #fff; }
+.club-rank-pos.podium-1 { background: linear-gradient(150deg, #e8c96a, #b98d1f); }
+.club-rank-pos.podium-2 { background: linear-gradient(150deg, #c9d2db, #8d99a6); }
+.club-rank-pos.podium-3 { background: linear-gradient(150deg, #d9a479, #a2663a); }
+.club-rank-main { flex: 1 1 auto; min-width: 0; }
+.club-rank-main b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--c-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.club-rank-main small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--c-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.club-rank-points {
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--c-ink);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.club-rank-points small { display: block; font-size: 9px; font-weight: 700; color: var(--c-muted); letter-spacing: .05em; }
 
 /* ---------- Avatares ---------- */
 .club-avatar {
@@ -316,55 +441,6 @@
 .club-chip.is-news { background: #eaf3ff; color: #1b5aa8; }
 .club-chip.is-challenge { background: #f1fbe0; color: #3f5c17; }
 .club-chip.is-live { background: #eaf3ff; color: #1b5aa8; }
-
-/* ---------- Jugadores (franja) ---------- */
-.club-members {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.club-members-track {
-  display: flex;
-  gap: 6px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 2px;
-}
-.club-members-track::-webkit-scrollbar { display: none; }
-.club-member {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  width: 68px;
-  flex: 0 0 68px;
-  padding: 6px 2px;
-  border: 0;
-  border-radius: 14px;
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
-  transition: background .16s ease;
-}
-.club-member:hover { background: #f2f3f5; }
-.club-member-name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--c-ink-soft);
-}
-.club-member-add .club-avatar {
-  background: #fff;
-  color: var(--c-ink);
-  border: 1.5px dashed #cfd4da;
-  box-shadow: none;
-}
-.club-member-add:hover .club-avatar { border-color: var(--c-blue); color: var(--c-blue); }
 
 /* ---------- Composer ---------- */
 .club-composer {
@@ -467,6 +543,9 @@
   overflow: hidden;
   transition: box-shadow .2s ease, transform .2s ease;
 }
+@media (hover: hover) {
+  .club-post:hover { transform: translateY(-1px); box-shadow: 0 18px 44px -34px rgba(13, 17, 23, .6); }
+}
 .club-post.is-highlight { box-shadow: 0 0 0 3px var(--c-accent), var(--c-shadow-lg); }
 .club-post-head {
   display: flex;
@@ -518,13 +597,62 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.club-media { position: relative; margin: 0; background: #f2f3f5; overflow: hidden; }
 .club-post-media {
   display: block;
   width: 100%;
   max-height: 560px;
   object-fit: cover;
   background: #f2f3f5;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.club-media-expand {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(9, 12, 16, .55);
+  color: #fff;
   cursor: zoom-in;
+  opacity: 0;
+  transform: scale(.9);
+  transition: opacity .16s ease, transform .16s ease, background .16s ease;
+  backdrop-filter: blur(6px);
+}
+.club-media-expand svg { width: 15px; height: 15px; }
+.club-media:hover .club-media-expand,
+.club-media-expand:focus-visible { opacity: 1; transform: none; }
+.club-media-expand:hover { background: rgba(9, 12, 16, .78); }
+@media (hover: none) { .club-media-expand { opacity: 1; transform: none; } }
+.club-heart-burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: clubBurst .8s ease forwards;
+}
+.club-heart-burst svg {
+  width: 92px;
+  height: 92px;
+  color: #fff;
+  fill: rgba(255, 45, 85, .92);
+  stroke: #fff;
+  stroke-width: 1.2;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .35));
+}
+@keyframes clubBurst {
+  0% { opacity: 0; transform: scale(.4); }
+  30% { opacity: 1; transform: scale(1.08); }
+  55% { transform: scale(.98); }
+  100% { opacity: 0; transform: scale(1.05); }
 }
 .club-post-actions {
   display: flex;
@@ -856,8 +984,21 @@
     #fff;
   overscroll-behavior: contain;
 }
+.club-day { display: flex; justify-content: center; margin: 10px 0 2px; }
+.club-day span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #f1f2f5;
+  color: var(--c-muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 .club-bubble-row { display: flex; justify-content: flex-start; }
 .club-bubble-row.is-own { justify-content: flex-end; }
+.club-bubble-row.is-grouped { margin-top: -4px; }
 .club-bubble {
   max-width: min(76%, 460px);
   padding: 9px 13px 7px;
@@ -982,6 +1123,54 @@
   animation: clubSpin .8s linear infinite;
 }
 @keyframes clubSpin { to { transform: rotate(360deg); } }
+
+/* ---------- Skeletons ---------- */
+.club-skeleton-card {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--c-radius-lg);
+  background: #fff;
+  overflow: hidden;
+}
+.club-post.club-skeleton-card { flex-direction: column; padding: 0; }
+.club-skeleton-head { display: flex; gap: 12px; padding: 14px 16px; }
+.club-skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 37%, #eef0f3 63%);
+  background-size: 400% 100%;
+  animation: clubShimmer 1.4s ease infinite;
+}
+.club-skeleton-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; justify-content: center; min-width: 0; }
+.club-skeleton-lines.pad { padding: 14px 16px; }
+.club-skeleton-line {
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 37%, #eef0f3 63%);
+  background-size: 400% 100%;
+  animation: clubShimmer 1.4s ease infinite;
+}
+.club-skeleton-line.w20 { width: 20%; }
+.club-skeleton-line.w30 { width: 30%; }
+.club-skeleton-line.w40 { width: 40%; }
+.club-skeleton-line.w50 { width: 50%; }
+.club-skeleton-line.w60 { width: 60%; }
+.club-skeleton-line.w80 { width: 80%; }
+.club-skeleton-media {
+  height: clamp(180px, 34vw, 320px);
+  background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 37%, #eef0f3 63%);
+  background-size: 400% 100%;
+  animation: clubShimmer 1.4s ease infinite;
+}
+@keyframes clubShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
 
 /* ---------- Acceso ---------- */
 .club-gate {
@@ -1196,6 +1385,25 @@
 }
 .club-lightbox[hidden] { display: none; }
 .club-lightbox img { max-width: 100%; max-height: 92vh; border-radius: 10px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+.club-lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .14);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.club-lightbox-close:hover { background: rgba(255, 255, 255, .24); }
+.club-lightbox-close svg { width: 18px; height: 18px; }
+html.club-modal-open, html.club-modal-open body { overflow: hidden; }
 
 @keyframes clubFade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes clubRise { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
@@ -1259,7 +1467,8 @@
 
 @media (max-width: 720px) {
   .club-hero { margin-bottom: 16px; gap: 12px; }
-  .club-hero h2 { margin-top: 8px; }
+  .club-hero-title { margin-top: 8px; }
+  .club-hero-meta { margin-top: 12px; gap: 8px; }
   .club-hero-actions .c-btn { height: 34px; padding: 0 13px; font-size: 12.5px; }
   .club-bar { margin-bottom: 14px; }
   .club-tabs button { gap: 6px; font-size: 12.5px; height: 38px; padding: 0 8px; }
@@ -1299,8 +1508,6 @@
   .club-profile-id h3 { font-size: 19px; }
   .club-stats div { padding: 10px 4px; }
   .club-stats small { font-size: 9px; letter-spacing: .04em; }
-  .club-member { width: 60px; flex-basis: 60px; }
-  .club-member-name { font-size: 10px; }
   .club-chat-layout { height: calc(100dvh - var(--header-h, 60px) - 170px); min-height: 420px; border-radius: 16px; }
   .club-thread-log { padding: 14px 12px; }
   .club-bubble { max-width: 84%; }

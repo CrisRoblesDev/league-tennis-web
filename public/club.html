@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="description" content="Club de la liga: comparte fotos, sigue las noticias fijadas y chatea con otros jugadores.">
+<title>Club · League Tennis Aventura</title>
+<link rel="icon" type="image/png" href="/league-tennis-favicon.png">
+<link rel="stylesheet" href="styles.css?v=51">
+<link rel="stylesheet" href="club.css?v=3">
+<script src="i18n.js?v=36" defer></script>
+<script src="score-editor.js?v=2" defer></script>
+<script src="main.js?v=64" defer></script>
+<script src="club.js?v=3" defer></script>
+</head>
+<body class="club-page" data-page="club">
+
+<header class="header" id="header">
+  <a class="brand" href="/" aria-label="League Tennis Aventura">
+    <img class="brand-logo" src="/league-tennis-logo.png" alt="Logo League Tennis Aventura">
+    <span class="brand-copy">
+      <span class="brand-name">LEAGUE TENNIS <span class="brand-accent">AVENTURA</span></span>
+      <span class="brand-sub">MIAMI · LIGA DE TENIS</span>
+    </span>
+  </a>
+  <nav class="nav" id="nav" aria-label="Secciones">
+    <div class="nav-group">
+      <a href="/#torneo" aria-label="Campeonatos" aria-haspopup="true"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4ZM7 6H4a3 3 0 0 0 3 3M17 6h3a3 3 0 0 1-3 3"/></svg><span>CAMPEONATOS</span><svg class="nav-group-caret" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg></a>
+      <div class="nav-sub">
+        <a href="/#main-draw" aria-label="Main Draw"><span>Main Draw</span></a>
+        <a href="/#ranking" aria-label="Ranking"><span>Ranking</span></a>
+      </div>
+    </div>
+    <a href="/#desafios" aria-label="DESAFÍOS" title="DESAFÍOS"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 4h12v5a6 6 0 0 1-12 0V4ZM6 6H3v2a4 4 0 0 0 4 4M18 6h3v2a4 4 0 0 1-4 4M9 20h6M12 15v5"/></svg><span>DESAFÍOS</span></a>
+    <a href="/club.html" aria-label="CLUB" title="CLUB" aria-current="page" class="is-active"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2M10 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM21 20v-2a4 4 0 0 0-3-3.9M16.5 3.6a3.5 3.5 0 0 1 0 6.8"/></svg><span>CLUB</span></a>
+    <a href="/#partner" aria-label="ENCUENTRA TU PARTNER" title="ENCUENTRA TU PARTNER"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg><span>ENCUENTRA TU PARTNER</span></a>
+    <a href="/#reglamento" aria-label="Reglamento" title="Reglamento"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7 8h10v8H7zM9 12H7l2 2 4-4"/></svg><span>REGLAMENTO</span></a>
+    <a href="/#accesorios" aria-label="Accesorios" title="Accesorios"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8h12l1 12H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2"/></svg><span>ACCESORIOS</span></a>
+    <a href="/#libros" aria-label="Libros" title="Libros"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>LIBROS</span></a>
+    <a href="/#membresia" aria-label="Membresía" title="Membresía"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m12 2 3 6.5 7 .8-5.2 4.7 1.5 7-6.3-3.7L5.7 21l1.5-7L2 9.3l7-.8L12 2Z"/></svg><span>MEMBRESÍA</span></a>
+  </nav>
+  <div class="header-actions">
+    <label class="language-picker-wrap">
+      <span class="sr-only">Idioma</span>
+      <select class="language-picker" aria-label="Idioma">
+        <option value="es">Español</option><option value="en">English</option>
+        <option value="ru">Русский</option><option value="he">עברית</option>
+      </select>
+    </label>
+    <div id="authButtons">
+      <button class="btn btn-sm" onclick="openModal('loginModal')">Iniciar sesión</button>
+      <button class="btn btn-sm btn-primary" onclick="openModal('registerModal')">Registrarse</button>
+    </div>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Menu" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+<div id="paymentReturnNotice" class="payment-return-notice" hidden aria-live="polite"></div>
+
+<main class="club-page-main">
+  <section class="section club-section" id="club">
+    <div class="club-app" id="clubApp">
+      <div class="club-panel club-loading"><span class="club-spinner"></span><span>Cargando el Club…</span></div>
+    </div>
+    <p class="club-toast-note" id="clubToast" role="status" aria-live="polite" hidden></p>
+    <div class="club-modal" id="clubModal" hidden></div>
+    <div class="club-lightbox" id="clubLightbox" hidden></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-brand"><img src="/league-tennis-logo.png" alt=""><span><b>LEAGUE TENNIS AVENTURA</b><br>Miami, Florida · Tu liga, tu juego.</span></div>
+  <div><a href="/#torneo">Campeonatos</a> · <a href="/#ranking">Ranking</a> · <a href="/tienda">Tienda</a></div>
+</footer>
+
+<!-- LOGIN MODAL -->
+<div class="modal" id="loginModal">
+  <div class="modal-box auth-modal-box">
+    <button class="close auth-close" aria-label="Cerrar" onclick="closeModal('loginModal')">×</button>
+    <div class="auth-visual">
+      <img class="auth-logo" src="/league-tennis-logo.png" alt="Logo League Tennis Aventura">
+      <span class="auth-eyebrow">LEAGUE TENNIS AVENTURA</span>
+      <h2>Tu próximo partido te espera.</h2>
+      <p>Entra para ver tus desafíos, seguir tu ranking y jugar con la comunidad.</p>
+      <div class="auth-decoration" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+    <div class="auth-content">
+      <span class="section-kicker">QUÉ BUENO VERTE</span>
+      <h2>Inicia sesión</h2>
+      <p class="auth-subtitle">Usa el email y la contraseña de tu cuenta.</p>
+      <form id="loginForm">
+        <label class="full">Email
+          <input name="email" type="email" autocomplete="email" required placeholder="tu@email.com">
+        </label>
+        <label class="full">Contraseña
+          <input name="password" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
+        </label>
+        <button class="btn btn-primary full auth-submit" type="submit">Entrar a mi cuenta <span aria-hidden="true">→</span></button>
+      </form>
+      <div id="loginNotice" class="notice-bar auth-notice" role="alert"></div>
+      <p class="auth-register"><a href="#" onclick="openRecoveryModal(); return false;">¿Olvidaste tu contraseña?</a></p>
+      <p class="auth-register">¿Aún no tienes cuenta? <a href="#" onclick="closeModal('loginModal');openModal('registerModal')">Crea una gratis</a></p>
+      <p class="auth-security"><span aria-hidden="true">●</span> Tu cuenta está protegida.</p>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal" id="registerModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div><span class="eyebrow">League Tennis Aventura</span><h2>Crear cuenta</h2></div>
+      <button class="close" onclick="closeModal('registerModal')">×</button>
+    </div>
+    <div id="registerNotice" class="notice-bar"></div>
+    <form id="registerForm">
+      <label>Nombre completo<input name="name" required placeholder="Tu nombre"></label>
+      <label>Email<input name="email" type="email" required placeholder="tu@email.com"></label>
+      <label>Contraseña<input name="password" type="password" minlength="8" maxlength="128" required placeholder="Mínimo 8 caracteres"></label>
+      <label class="full">Teléfono<input name="phone" type="tel" autocomplete="tel" required placeholder="Ej. +1 305 555 0123"></label>
+      <label>Nivel de tenis<select name="level"><option value="">Opcional</option><option>2.5</option><option>3.0</option><option>3.5</option><option>4.0</option><option>4.5</option><option>5.0</option></select></label>
+      <label>Zona de Miami<select name="zone"><option value="">Opcional</option><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label>
+      <label>Nacionalidad<input name="nationality" maxlength="60" placeholder="Ej. Argentina"></label>
+      <label class="full"><span><input type="checkbox" required> Acepto las reglas de la liga.</span></label>
+      <button class="btn btn-primary full" type="submit">Crear cuenta</button>
+    </form>
+  </div>
+</div>
+
+<!-- CREATE PLAYER MODAL - Enhanced -->
+<div class="modal" id="createPlayerModal">
+  <div class="modal-box" style="max-width:760px; width:92vw;">
+    <div class="modal-head"><h2 id="playerModalTitle">Mi perfil de jugador</h2><button class="close" onclick="closeModal('createPlayerModal')">×</button></div>
+    <div id="playerNotice" class="notice-bar" style="margin-bottom:12px;"></div>
+    <form id="playerForm" class="admin-form" style="display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+      <input type="hidden" name="playerId">
+
+      <!-- Core info grid -->
+      <div style="grid-column: 1 / -1; display:grid; grid-template-columns: 1fr 1fr; gap:16px;">
+        <label><span>Nombre para mostrar</span><input name="name" required placeholder="Ej. Juan Pérez" autocomplete="name"></label>
+
+        <label><span>Nivel de juego</span><select name="level" required><option value="">Seleccionar nivel</option><option>2.5</option><option>3.0</option><option>3.5</option><option>4.0</option><option>4.5</option><option>5.0</option></select></label>
+
+        <label><span>Categoría</span><select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label>
+
+        <label><span>Modalidad</span><select name="gender" required><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label>
+
+        <label><span>Zona de Miami</span><select name="zone" required><option value="">Seleccionar zona</option><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label>
+
+        <!-- Country Flag Selector - Visual grid -->
+        <label class="full" style="grid-column: 1 / -1;"><span>País / Bandera</span><div id="countryFlagSelector" class="country-flag-grid" role="listbox" aria-label="Seleccionar país"><!-- Populated by JS --></div><input type="hidden" name="country" id="playerCountryInput"><p class="muted" style="font-size:12px; margin-top:6px;">Click en una bandera para seleccionar</p></label>
+      </div>
+
+      <!-- Photo Upload with Drag & Drop -->
+      <div class="full" style="grid-column: 1 / -1;">
+        <label style="display:block; font-weight:700; margin-bottom:8px;">Foto de perfil</label>
+        <div class="photo-upload-zone" id="playerPhotoDropZone" style="border:2px dashed var(--line); border-radius:12px; padding:24px; text-align:center; cursor:pointer; transition:border-color 0.2s, background 0.2s; background:#fafafa; position:relative;">
+          <input name="photoFile" type="file" accept="image/png,image/jpeg,image/webp" id="playerPhotoFileInput" style="display:none;" onchange="previewPlayerPhotoFile(this)">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="color:var(--muted); margin-bottom:8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+          <p style="margin:0 0 4px; font-weight:600;">Arrastra tu foto aquí o haz click</p>
+          <p class="muted" style="font-size:12px; margin:0;">PNG, JPG o WebP · Máx 400 KB · Cuadrada recomendada</p>
+          <img id="playerPhotoPreview" alt="Vista previa" style="display:none; width:100px; height:100px; object-fit:cover; border-radius:50%; border:3px solid var(--accent); margin:12px auto 0; box-shadow:0 4px 12px rgba(0,0,0,0.15);">
+        </div>
+      </div>
+
+      <!-- Bio with character counter -->
+      <div class="full" style="grid-column: 1 / -1;">
+        <label style="display:block; font-weight:700; margin-bottom:6px;">Información sobre ti (bio)<span id="bioCharCount" class="muted" style="float:right; font-weight:400; font-size:13px;">0/300</span></label>
+        <textarea name="bio" rows="4" maxlength="300" placeholder="Cuéntanos sobre tu juego, experiencia, estilo favorito..." oninput="updateBioCharCount(this)"></textarea>
+      </div>
+
+      <!-- Actions with save indicator -->
+      <div class="full admin-form-actions" style="grid-column: 1 / -1; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;">
+        <div id="playerSaveIndicator" class="save-indicator saved" style="font-size:12px; padding:6px 12px; border-radius:20px; background:#e9f3d8; color:#3a5a1b; font-weight:600;">✓ Guardado</div>
+        <div style="display:flex; gap:10px;"><button class="btn btn-secondary" type="button" onclick="closeModal('createPlayerModal')">Cancelar</button><button class="btn btn-primary" type="submit" id="playerSubmitBtn">Guardar perfil de jugador</button></div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- RESULT MODAL — flujo canónico: torneo → partido → jugadores automáticos → marcador -->
+<div class="modal" id="resultModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Registrar resultado</h2><button class="close" onclick="closeModal('resultModal')">×</button></div>
+    <form id="resultForm">
+      <div class="full result-step">
+        <div class="result-step-head"><span class="result-step-num">1</span><span class="result-step-title">Elige el torneo</span></div>
+        <label style="display:flex; flex-direction:column; gap:6px;">Torneo
+          <select id="resultTournamentSelect" name="tournamentId" required><option value="">Seleccionar torneo</option></select>
+        </label>
+        <p class="muted" style="margin-top:6px;">Selecciona una tarjeta del MAIN DRAW.</p>
+      </div>
+      <div class="full result-step">
+        <div class="result-step-head"><span class="result-step-num">2</span><span class="result-step-title">Elige el partido</span></div>
+        <label style="display:flex; flex-direction:column; gap:6px;">Partido
+          <select id="resultMatchSelect" name="matchId" size="6" required><option value="">Seleccionar tarjeta del main draw</option></select>
+        </label>
+        <div id="resultPlayersBox" class="result-players" style="margin-top:10px;" aria-live="polite">
+          <div class="result-player"><b id="resultPlayerAName">—</b><small>Elige un partido del torneo…</small></div>
+          <span class="result-vs">vs</span>
+          <div class="result-player"><b id="resultPlayerBName">—</b><small>Los 2 jugadores se colocan solos</small></div>
+        </div>
+        <input type="hidden" name="winnerId" id="resultWinnerHidden">
+        <input type="hidden" name="loserId" id="resultLoserHidden">
+      </div>
+      <div class="full result-step">
+        <div class="result-step-head"><span class="result-step-num">3</span><span class="result-step-title">Marcador</span></div>
+        <div class="score-editor-root" id="resultScoreEditor"></div>
+        <input type="hidden" name="score" id="resultScoreHidden">
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <label style="display:flex; flex-direction:column; gap:6px;">Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label>
+        <label style="display:flex; flex-direction:column; gap:6px;">Fecha<input name="date" type="date" required></label>
+      </div>
+      <button class="btn btn-primary full">Guardar resultado</button>
+    </form>
+    <div id="resultNotice" class="muted"></div>
+  </div>
+</div>
+
+<!-- CHALLENGE RESULT MODAL -->
+<div class="modal" id="challengeResultModal">
+  <div class="modal-box challenge-result-box">
+    <div class="modal-head"><h2>Registrar resultado del desafío</h2><button class="close" onclick="closeModal('challengeResultModal')">×</button></div>
+    <p class="muted">Elige uno de tus desafíos. Los jugadores y el marcador se completan automáticamente.</p>
+    <form id="challengeResultForm" class="challenge-result-form"></form>
+  </div>
+</div>
+
+<!-- RECOVERY MODAL -->
+<div class="modal" id="recoveryModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div><span class="eyebrow">Recuperar acceso</span><h2>Recuperar contraseña</h2></div>
+      <button class="close" onclick="closeModal('recoveryModal')">×</button>
+    </div>
+    <p class="muted">Ingresa tu email, los <b>últimos 4 dígitos</b> del celular con el que te registraste y tu nueva contraseña.</p>
+    <form id="recoveryForm">
+      <label class="full">Email<input name="email" type="email" required placeholder="tu@email.com"></label>
+      <label>Últimos 4 dígitos del celular<input name="phoneLast4" inputmode="numeric" pattern="\d{4}" maxlength="4" required placeholder="Ej. 0123"></label>
+      <label>Nueva contraseña<input name="newPassword" type="password" minlength="8" maxlength="128" required placeholder="Mínimo 8 caracteres"></label>
+      <button class="btn btn-primary full" type="submit">Restablecer contraseña</button>
+    </form>
+    <div id="recoveryNotice" class="notice-bar"></div>
+    <p class="auth-register">¿Ya recuerdas tu clave? <a href="#" onclick="closeModal('recoveryModal');openModal('loginModal')">Inicia sesión</a></p>
+  </div>
+</div>
+
+<!-- CHALLENGE MODAL -->
+<div class="modal" id="challengeModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Crear desafío semanal</h2><button class="close" onclick="closeModal('challengeModal')">×</button></div>
+    <form id="challengeForm">
+      <label class="full">Disponibilidad<input name="availability" maxlength="200" required placeholder="Ej. tardes entre semana"></label>
+      <button class="btn btn-primary full" type="submit">Publicar desafío</button>
+    </form>
+    <div id="challengeNotice" class="muted"></div>
+  </div>
+</div>
+
+<!-- MATCH FILTERS MODAL -->
+<div class="modal" id="matchFilterModal">
+  <div class="modal-box match-filter-box">
+    <div class="modal-head">
+      <div><h2>Filtrar partidos</h2><p class="match-modal-intro">Ajusta nivel, zona, fecha u orden. El resultado se aplica al instante.</p></div>
+      <button class="close" onclick="closeModal('matchFilterModal')" aria-label="Cerrar">×</button>
+    </div>
+    <div class="match-filters" id="matchFilters">
+      <label><span>Nivel</span><select id="matchLevelFilter"><option value="">Todos</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
+      <label><span>Zona</span><input id="matchZoneFilter" list="matchZoneList" placeholder="Todas las zonas" autocomplete="off"><datalist id="matchZoneList"></datalist></label>
+      <label><span>Fecha</span><input type="date" id="matchDateFilter"></label>
+      <label><span>Orden</span><select id="matchOrderFilter"><option value="date">Más próximos</option><option value="newest">Más recientes</option></select></label>
+    </div>
+    <div class="match-filter-actions">
+      <button class="btn btn-secondary" type="button" onclick="MatchManager.resetFilters()">Limpiar filtros</button>
+      <button class="btn btn-primary" type="button" onclick="closeModal('matchFilterModal')">Ver partidos</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATCH MANAGER CREATE MODAL -->
+<div class="modal" id="matchCreateModal">
+  <div class="modal-box match-create-box">
+    <div class="modal-head">
+      <div><h2>Crear partido</h2><p class="match-modal-intro">Define a quién retas, cuándo se juega y cómo se verá la tarjeta. Podrás ajustar todo después desde el partido.</p></div>
+      <button class="close" onclick="closeModal('matchCreateModal')" aria-label="Cerrar">×</button>
+    </div>
+    <div class="match-create-steps" role="group" aria-label="Progreso del desafío">
+      <button class="is-active" type="button" data-create-step="0" aria-current="step"><span>1</span><b>Rival</b></button>
+      <button type="button" data-create-step="1" aria-current="false"><span>2</span><b>Fecha</b></button>
+      <button type="button" data-create-step="2" aria-current="false"><span>3</span><b>Detalles</b></button>
+      <p id="matchCreateProgress" aria-live="polite">Paso 1 de 3</p>
+    </div>
+    <form id="matchCreateForm" class="match-create-form" novalidate>
+      <section class="match-form-section is-active">
+        <h3>1 · Formato y jugadores</h3>
+        <p class="match-form-hint">En dobles puedes jugar sin compañero fijo. Si dejas un puesto abierto, cualquier jugador podrá pedir la plaza.</p>
+        <div class="match-form-grid">
+          <label><span>Formato</span><select name="format" id="matchCreateFormat"><option value="singles">Individual</option><option value="doubles">Dobles</option></select></label>
+          <label class="match-color-field"><span>Color de la tarjeta</span><input type="color" name="cardColor" value="#d8f3dc"></label>
+          <label class="full" id="matchTeammateLabel" hidden><span>Compañero</span><select id="matchCreateTeammate" name="teammatePlayerId"><option value="">Abierto a cualquier jugador</option></select></label>
+          <label class="full"><span>Rival</span><select id="matchCreateOpponent" name="opponentPlayerId"><option value="">Abierto a cualquier jugador</option></select></label>
+          <label class="full" id="matchOpponent2Label" hidden><span>Segundo rival</span><select id="matchCreateOpponent2" name="opponent2PlayerId"><option value="">Abierto a cualquier jugador</option></select></label>
+        </div>
+      </section>
+      <section class="match-form-section">
+        <h3>2 · Fecha y lugar</h3>
+        <p class="match-form-hint">Basta con la hora de inicio; añade la de fin si quieres reservar la cancha. El chat del grupo se cierra cinco días después de que el partido quede finalizado.</p>
+        <div class="match-form-grid">
+          <label><span>Fecha</span><input type="date" name="date" required></label>
+          <label><span>Inicio</span><input type="time" name="startTime" required></label>
+          <label><span>Fin (opcional)</span><input type="time" name="endTime"></label>
+          <label><span>Cancha</span><input name="court" maxlength="80" placeholder="Ej. Cancha 1"></label>
+          <label><span>Zona</span><input name="zone" list="matchZoneList" maxlength="80" placeholder="Mi zona" autocomplete="off"></label>
+        </div>
+      </section>
+      <section class="match-form-section">
+        <h3>3 · Configuración</h3>
+        <p class="match-form-hint">Ajusta el nivel, el número de sets y lo que el grupo debe saber antes de jugar.</p>
+        <div class="match-form-grid">
+          <label><span>Nivel</span><select name="level"><option value="">Mi nivel</option><option value="2.5">2.5</option><option value="3.0">3.0</option><option value="3.5">3.5</option><option value="4.0">4.0</option><option value="4.5">4.5</option><option value="5.0">5.0</option></select></label>
+          <label><span>Sets</span><select name="bestOf"><option value="1">1</option><option value="3" selected>3</option><option value="5">5</option></select></label>
+          <label class="full"><span>Notas para el grupo</span><textarea name="notes" maxlength="200" rows="2" placeholder="Ej. Lleva pelotas nuevas, se juega en pista dura"></textarea></label>
+        </div>
+      </section>
+      <div class="match-create-nav">
+        <button class="btn btn-secondary" type="button" id="matchCreateBack" disabled>Volver</button>
+        <button class="btn btn-primary" type="button" id="matchCreateNext">Continuar</button>
+      </div>
+      <button class="btn btn-primary full match-create-submit" type="submit">Crear partido</button>
+    </form>
+    <div id="matchCreateNotice" class="match-form-notice" role="status"></div>
+  </div>
+</div>
+
+<!-- PLAYER STYLE MODAL -->
+<div class="modal" id="playerStyleModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Editar estilo de jugador</h2><button class="close" onclick="closeModal('playerStyleModal')">×</button></div>
+    <p class="muted">Edita tu información y el estilo de tu tarjeta. La vista previa se actualiza mientras escribes.</p>
+    <form id="playerStyleForm" class="profile-form admin-form style-form"></form>
+    <datalist id="styleCountryList"></datalist>
+  </div>
+</div>
+
+<!-- ADMIN: EDICIÓN DE JUGADOR DESDE LA PÁGINA PÚBLICA -->
+<div class="modal" id="adminPlayerEditModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Editar jugador</h2><button class="close" onclick="closeModal('adminPlayerEditModal')">×</button></div>
+    <p class="muted">Solo administradores. Los cambios se reflejan en el ranking y en Desafíos.</p>
+    <form id="adminPlayerEditForm" class="profile-form admin-form">
+      <input type="hidden" name="playerId">
+      <label>Nombre<input name="name" maxlength="100" required></label>
+      <label>Nivel<select name="level"><option value="">—</option><option>2.5</option><option>3.0</option><option>3.5</option><option>4.0</option><option>4.5</option><option>5.0</option></select></label>
+      <label>Categoría<select name="category"><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label>
+      <label>Modalidad<select name="gender"><option value="hombres">Hombres</option><option value="mujeres">Mujeres</option></select></label>
+      <label class="full">Zona<select name="zone"><option value="">—</option><option>Aventura / Sunny Isles</option><option>North Miami / Miami Gardens</option><option>Downtown / Brickell</option><option>Kendall / Doral</option></select></label>
+      <label>País / Bandera<input name="country" list="adminCountryList" placeholder="Busca un país" autocomplete="off"></label>
+      <datalist id="adminCountryList"></datalist>
+      <label>Partidos<input name="matches" type="number" min="0" max="100000"></label>
+      <label>Puntos (base)<input name="manualPoints" type="number" min="0" max="1000000"></label>
+      <label class="full">Biografía<textarea name="bio" maxlength="300" rows="2"></textarea></label>
+      <div class="profile-form-actions full">
+        <span class="saved-indicator" id="adminPlayerEditNotice"></span>
+        <span style="display:flex; gap:8px;">
+          <button class="btn btn-secondary" type="button" onclick="closeModal('adminPlayerEditModal')">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Guardar cambios</button>
+        </span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PROFILE EDIT MODAL — rediseñado: encabezado + pestañas + guardado con indicador -->
+<div class="modal" id="profileEditModal">
+  <div class="modal-box">
+    <div class="modal-head"><h2>Mi perfil</h2><button class="close" onclick="closeModal('profileEditModal')">×</button></div>
+    <div class="profile-head" id="profileHead">
+      <div class="profile-head-avatar" id="profileHeadAvatar">
+        <img id="profileAvatarImg" alt="" hidden>
+        <span class="profile-head-initials" id="profileHeadInitials">—</span>
+      </div>
+      <div class="profile-head-info">
+        <b id="profileHeadName">Mi cuenta</b>
+        <span id="profileHeadEmail"></span>
+        <div class="profile-head-chips" id="profileHeadChips"></div>
+      </div>
+    </div>
+    <div class="profile-tabs" role="tablist" aria-label="Secciones de Mi perfil">
+      <button class="tab-btn is-active" onclick="showProfileTab('datos', this)" data-tab="datos" role="tab">Datos personales</button>
+      <button class="tab-btn" onclick="showProfileTab('jugador', this)" data-tab="jugador" role="tab">Perfil de jugador</button>
+      <button class="tab-btn" onclick="showProfileTab('foto', this)" data-tab="foto" role="tab">Foto de perfil</button>
+      <button class="tab-btn" onclick="showProfileTab('partidos', this)" data-tab="partidos" role="tab">Mis partidos</button>
+      <button class="tab-btn" onclick="showProfileTab('historial', this)" data-tab="historial" role="tab">Historial</button>
+      <button class="tab-btn" onclick="showProfileTab('reportar', this)" data-tab="reportar" role="tab">Reportar resultado</button>
+      <button class="tab-btn" onclick="showProfileTab('pendientes', this)" data-tab="pendientes" role="tab">Resultados pendientes</button>
+    </div>
+
+    <!-- Datos personales -->
+    <div id="profileTab-datos" class="profile-tab-panel" role="tabpanel">
+      <form id="profileEditForm" class="profile-form admin-form">
+        <label>Nombre<input name="name" maxlength="100" required autocomplete="name"></label>
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        <label>Teléfono<input name="phone" type="tel" placeholder="Ej. +1 305 555 0123" autocomplete="tel"></label>
+        <label>País / Bandera<select name="country" id="profileCountrySelect"><option value="">Selecciona un país</option></select></label>
+        <label class="full">Nueva contraseña (opcional)<input name="password" type="password" minlength="8" maxlength="128" placeholder="Dejar vacío para no cambiar la contraseña" autocomplete="new-password"></label>
+        <div class="profile-form-actions full">
+          <span class="saved-indicator" id="profileSavedIndicator">Sin cambios</span>
+          <span style="display:flex; gap:8px;"><button class="btn btn-secondary" type="button" onclick="closeModal('profileEditModal')">Cancelar</button><button class="btn btn-primary" type="submit">Guardar cambios</button></span>
+        </div>
+      </form>
+    </div>
+
+    <!-- Perfil de jugador (Desafíos / ENCUENTRA TU PARTNER) -->
+    <div id="profileTab-jugador" class="profile-tab-panel" role="tabpanel" hidden>
+      <div id="profilePlayerCard" class="profile-player-card"></div>
+    </div>
+
+    <!-- Foto de perfil -->
+    <div id="profileTab-foto" class="profile-tab-panel" role="tabpanel" hidden>
+      <div class="profile-photo-row">
+        <img id="profilePhotoPreview" class="profile-photo-preview" alt="Vista previa de tu foto" hidden>
+        <span class="profile-photo-empty" id="profilePhotoEmpty">⚽</span>
+        <div class="profile-dropzone">
+          <label class="full" style="display:flex; flex-direction:column; gap:6px; font-weight:800; font-size:12px;">Foto de perfil (PNG, JPG o WebP, máximo 400 KB)
+            <input name="photoFile" id="profilePhotoFileInput" type="file" accept="image/png,image/jpeg,image/webp" onchange="previewProfilePhotoFile(this)">
+          </label>
+          <button class="btn btn-primary" type="button" onclick="saveProfileEditHandler(event)">Guardar datos</button>
+          <p class="muted" style="margin-top:8px;">La foto y tus datos se guardan juntos al pulsar este botón.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mis partidos -->
+    <div id="profileTab-partidos" class="profile-tab-panel" role="tabpanel" hidden>
+      <div id="profileMatchesList" class="profile-cards"></div>
+    </div>
+
+    <!-- Historial de desafíos -->
+    <div id="profileTab-historial" class="profile-tab-panel" role="tabpanel" hidden>
+      <div class="profile-history-head">
+        <h3>Historial</h3>
+        <div class="profile-history-controls">
+          <button class="btn btn-sm btn-secondary" type="button" aria-label="Anterior" onclick="scrollProfileHistory(-1)">‹</button>
+          <button class="btn btn-sm btn-secondary" type="button" aria-label="Siguiente" onclick="scrollProfileHistory(1)">›</button>
+        </div>
+      </div>
+      <div id="profileHistoryList" class="profile-history-track" role="list" tabindex="0" aria-label="Historial de resultados"></div>
+    </div>
+
+    <!-- Reportar resultado — mismo flujo canónico que la página principal -->
+    <div id="profileTab-reportar" class="profile-tab-panel" role="tabpanel" hidden>
+      <form id="profileResultForm" class="profile-form admin-form">
+        <label class="full">Torneo<select id="profileTournamentSelect" name="tournamentId" required><option value="">Seleccionar torneo</option></select></label>
+        <label class="full">Elige el partido<select id="profileMatchSelect" name="matchId" size="6" required><option value="">Seleccionar tarjeta del main draw</option></select></label>
+        <div class="result-players full" id="profilePlayersBox" aria-live="polite">
+          <div class="result-player"><b id="profilePlayerAName">—</b><small>Elige un partido del torneo…</small></div>
+          <span class="result-vs">vs</span>
+          <div class="result-player"><b id="profilePlayerBName">—</b><small>Los 2 jugadores se colocan solos</small></div>
+        </div>
+        <input type="hidden" name="winnerId" id="profileWinnerHidden">
+        <input type="hidden" name="loserId" id="profileLoserHidden">
+        <div class="full" id="profileScoreEditor"></div>
+        <input type="hidden" name="score" id="profileScoreHidden">
+        <label>Categoría<select name="category" required><option value="singles">Singles</option><option value="dobles">Dobles</option><option value="dobles_mixtos">Dobles Mixtos</option></select></label>
+        <label>Fecha<input name="date" type="date" required></label>
+        <div class="profile-form-actions full">
+          <span class="saved-indicator" id="profileResultNotice" role="status"></span>
+          <span style="display:flex; gap:8px;"><button class="btn btn-secondary" type="button" id="profileResultResetBtn">Limpiar</button><button class="btn btn-primary" type="submit">Enviar resultado</button></span>
+        </div>
+      </form>
+    </div>
+
+    <!-- Resultados pendientes -->
+    <div id="profileTab-pendientes" class="profile-tab-panel" role="tabpanel" hidden>
+      <div id="profilePendingList" class="profile-cards"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

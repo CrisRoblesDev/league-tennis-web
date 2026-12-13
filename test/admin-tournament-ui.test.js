@@ -413,7 +413,7 @@ test("la imagen del draw ofrece diseños, resolución y formato vertical", () =>
 
   const main = read("../public/main.js");
   assert.match(main, /canExport: isStoreMember\(\)/);
-  assert.match(main, /if \(!isAdminPage && !isStorePage\) mountPublicTournament\(\)/);
+  assert.match(main, /if \(!isAdminPage && !isStorePage && !isClubPage\) mountPublicTournament\(\)/);
 
   const css = read("../public/tournament.css");
   assert.match(css, /\.tournament-app \.round-title \* \{ color: #f7f8f2; \}/);
