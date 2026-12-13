@@ -119,7 +119,7 @@ test("Club: la administración puede adjuntar enlaces a las publicaciones", () =
 });
 
 test("Club: afiches fijados de la administración en el feed", () => {
-  assert.equal(seedPosts.length, 4);
+  assert.equal(seedPosts.length, 5);
   for (const post of seedPosts) {
     assert.equal(post.kind, "news");
     assert.equal(post.pinned, true);
@@ -130,7 +130,7 @@ test("Club: afiches fijados de la administración en el feed", () => {
     assert.ok(post.linkLabel.length > 0 && post.linkLabel.length <= 40);
   }
   const images = seedPosts.map(post => post.image);
-  assert.equal(new Set(images).size, 4);
+  assert.equal(new Set(images).size, 5);
 });
 
 test("Club: usa rutas relativas y comprime imágenes antes de subir", () => {

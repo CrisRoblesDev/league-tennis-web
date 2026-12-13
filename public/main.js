@@ -1843,7 +1843,7 @@ function sortByRanking(list) {
 let rankingScope = "all";
 let rankingData = [];
 let rankingGender = "hombres";
-let rankingCategory = "dobles";
+let rankingCategory = "";
 
 async function loadRanking(scope = rankingScope) {
   const wanted = scope || "all";

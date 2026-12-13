@@ -7,14 +7,15 @@ import { onRequestPatch as updateAdminPlayer } from "../functions/api/admin/play
 const html = readFileSync(new URL("../public/index.html", import.meta.url), "utf8");
 const main = readFileSync(new URL("../public/main.js", import.meta.url), "utf8");
 
-test("el ranking público abre en Dobles y ofrece pestañas de categoría", () => {
+test("el ranking público abre en General y ofrece pestañas de categoría", () => {
   const tabs = html.match(/<div class="ranking-category-tabs"[\s\S]*?<\/div>/)?.[0] || "";
-  assert.match(tabs, /data-ranking-category=""[^>]*>General/);
+  assert.match(tabs, /class="active" data-ranking-category=""[^>]*>General/);
   assert.match(tabs, /data-ranking-category="singles"[^>]*>Singles/);
-  assert.match(tabs, /class="active" data-ranking-category="dobles"[^>]*>Dobles/);
+  assert.match(tabs, /data-ranking-category="dobles"[^>]*>Dobles/);
+  assert.doesNotMatch(tabs, /class="active" data-ranking-category="dobles"/, "Dobles no debe abrir activo");
   assert.match(tabs, /data-ranking-category="dobles_mixtos"[^>]*>Dobles Mixtos/);
   assert.doesNotMatch(html, /id="categoryFilter"/, "el selector duplicaba las pestañas");
-  assert.match(main, /let rankingCategory = "dobles";/);
+  assert.match(main, /let rankingCategory = "";/);
   assert.match(main, /function setRankingCategory\(value\) \{[\s\S]*?rankingCategory = value;/);
   assert.match(main, /rankingViewForCategory\(rankingData, rankingCategory\)/);
 });
