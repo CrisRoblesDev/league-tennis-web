@@ -668,5 +668,14 @@
     "nationality": "España",
     "created": "2026-12-06T22:30:28.809Z",
     "phone": "+17542869690"
+  },
+  {
+    "id": "user-365a6a0d-72e7-473b-894d-9b6ac0756d64",
+    "name": "Maggie Viktoria",
+    "email": "findingmagda@gmail.com",
+    "password": "pbkdf2$100000$ZQ39SFumZnpkWFCPU1QogQ$_HhUQLsKZxOglkMDhP4LTwaE33xnspjK18TLVdX0Vmw",
+    "role": "member",
+    "nationality": "Russia",
+    "created": "2026-12-13T14:32:42.900Z"
   }
 ]
