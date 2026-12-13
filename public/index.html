@@ -10,7 +10,7 @@
 <script src="i18n.js?v=36" defer></script>
 <script src="score-editor.js?v=2" defer></script>
 <script src="tournament.js?v=40" defer></script>
-<script src="main.js?v=64" defer></script>
+<script src="main.js?v=65" defer></script>
 <script src="matches.js?v=18" defer></script>
 <script src="bracket-engine.js?v=5" defer></script>
 </head>
@@ -149,9 +149,9 @@
       <button type="button" data-ranking-gender="mujeres" onclick="setRankingGender('mujeres')">Mujeres</button>
     </div>
     <div class="ranking-category-tabs" role="tablist" aria-label="Categoría del ranking">
-      <button type="button" data-ranking-category="" onclick="setRankingCategory('')">General</button>
+      <button type="button" class="active" data-ranking-category="" onclick="setRankingCategory('')">General</button>
       <button type="button" data-ranking-category="singles" onclick="setRankingCategory('singles')">Singles</button>
-      <button type="button" class="active" data-ranking-category="dobles" onclick="setRankingCategory('dobles')">Dobles</button>
+      <button type="button" data-ranking-category="dobles" onclick="setRankingCategory('dobles')">Dobles</button>
       <button type="button" data-ranking-category="dobles_mixtos" onclick="setRankingCategory('dobles_mixtos')">Dobles Mixtos</button>
     </div>
     <div class="filters">
