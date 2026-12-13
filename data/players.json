@@ -813,5 +813,20 @@
     "matches": 0,
     "points": 0,
     "created": "2026-12-06T22:31:37.116Z"
+  },
+  {
+    "id": "player-81360f58-3a4d-48d7-b6dc-f1efdaae3115",
+    "userId": "user-365a6a0d-72e7-473b-894d-9b6ac0756d64",
+    "name": "Maggie Viktoria",
+    "level": "2.5",
+    "zone": "Aventura / Sunny Isles",
+    "category": "singles",
+    "gender": "mujeres",
+    "country": "Rusia",
+    "bio": "",
+    "photo": null,
+    "matches": 0,
+    "points": 0,
+    "created": "2026-12-13T14:33:57.108Z"
   }
 ]
