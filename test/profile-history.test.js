@@ -18,7 +18,7 @@ function loadProfileHistoryFunctions() {
   );
 }
 
-function setup(results) {
+function setup(results, reference = { tournaments: [], users: [] }) {
   const track = { innerHTML: "", scrollLeft: 20, clientWidth: 300 };
   const document = {
     getElementById(id) {
@@ -26,7 +26,11 @@ function setup(results) {
       return null;
     }
   };
-  const api = async endpoint => endpoint === "/api/results" ? results : [];
+  const api = async endpoint => {
+    if (endpoint === "/api/results") return results;
+    if (endpoint === "/api/tournaments") return reference;
+    return [];
+  };
   const functions = loadProfileHistoryFunctions()(
     api,
     { id: "u1" },
@@ -73,6 +77,54 @@ test("el Historial del perfil muestra desafíos y torneos confirmados del jugado
   assert.match(track.innerHTML, /Torneo/);
   assert.match(track.innerHTML, /Carlos/);
   assert.match(track.innerHTML, /6-1/);
+});
+
+test("el Historial suma las tarjetas de torneo jugadas sin resultado guardado", async () => {
+  const reference = {
+    users: [
+      { id: "u1", name: "Ana" },
+      { id: "u5", name: "Carla" },
+      { id: "u6", name: "Dani" }
+    ],
+    tournaments: [{
+      id: "t1", name: "Round Robin", date: "2026-12-01",
+      matches: [
+        { id: "m1", a: "u1", b: "u6", sa: 0, sb: 2, score: "4-6, 3-6" },
+        { id: "m2", a: "u1", b: "u5", sa: 2, sb: 0, score: "6-3, 6-1" },
+        { id: "m3", a: "u1", b: "u6", sa: null, sb: null, date: "" }
+      ]
+    }]
+  };
+  const { track, loadProfileHistory } = setup([], reference);
+  await loadProfileHistory();
+
+  // El partido jugado aparece como Torneo, con rival y marcador.
+  assert.match(track.innerHTML, /Torneo/);
+  assert.match(track.innerHTML, /Carla/);
+  assert.match(track.innerHTML, /6-3, 6-1/);
+  // La derrota también se muestra, con su marcador.
+  assert.match(track.innerHTML, /Dani/);
+  assert.match(track.innerHTML, /4-6, 3-6/);
+  assert.doesNotMatch(track.innerHTML, /No hay resultados registrados/);
+});
+
+test("el Historial no duplica un partido que ya está guardado como resultado", async () => {
+  const results = [{
+    id: "r1", status: "confirmed", tournamentId: "t1", matchId: "m1",
+    score: "6-0, 6-0", playedAt: "2026-12-04",
+    winnerUserIds: ["u1"], loserUserIds: ["u2"],
+    winnerNames: ["Ana"], loserNames: ["Beto"]
+  }];
+  const reference = {
+    users: [{ id: "u1", name: "Ana" }, { id: "u2", name: "Beto" }],
+    tournaments: [{ id: "t1", name: "Torneo", matches: [{ id: "m1", a: "u1", b: "u2", sa: 2, sb: 0, score: "6-1, 6-1" }] }]
+  };
+  const { track, loadProfileHistory } = setup(results, reference);
+  await loadProfileHistory();
+
+  assert.equal((track.innerHTML.match(/Beto/g) || []).length, 1);
+  assert.match(track.innerHTML, /6-0, 6-0/);
+  assert.doesNotMatch(track.innerHTML, /6-1, 6-1/);
 });
 
 test("el control deslizante del Historial avanza y retrocede", () => {

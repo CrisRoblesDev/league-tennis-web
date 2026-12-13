@@ -57,6 +57,22 @@ test("el historial del perfil en Desafíos / Partner incluye los torneos confirm
       winnerNames: ["Ana Torres"], loserNames: ["Pendiente Pending"]
     }
   ];
+  const reference = {
+    users: [
+      { id: "u1", name: "Ana Torres" },
+      { id: "u2", name: "Rival Uno" },
+      { id: "u5", name: "Carla Mendez" }
+    ],
+    tournaments: [{
+      id: "t1", name: "Round Robin", date: "2026-12-02",
+      matches: [
+        // Misma tarjeta que el resultado guardado: no se duplica.
+        { id: "m1", a: "u1", b: "u2", sa: 0, sb: 2, score: "4-6, 3-6" },
+        // Partido jugado sin resultado guardado en /api/results.
+        { id: "m3", a: "u1", b: "u5", sa: 2, sb: 0, score: "6-3, 6-1" }
+      ]
+    }]
+  };
   const calls = [];
 
   globalThis.currentUser = { id: "u1" };
@@ -68,6 +84,7 @@ test("el historial del perfil en Desafíos / Partner incluye los torneos confirm
       calls.push(endpoint);
       if (endpoint === "/api/players/p1") return profile;
       if (endpoint === "/api/results") return results;
+      if (endpoint === "/api/tournaments") return reference;
       if (endpoint === "/api/matches") return [];
       return [];
     },
@@ -106,6 +123,12 @@ test("el historial del perfil en Desafíos / Partner incluye los torneos confirm
   // Los pendientes no cuentan como historial.
   assert.doesNotMatch(detailView.innerHTML, /Pendiente Pending/);
   assert.doesNotMatch(detailView.innerHTML, /No hay resultados registrados/);
+  // Tarjeta de torneo jugada sin resultado guardado: aparece en el historial.
+  assert.match(detailView.innerHTML, /Carla Mendez/);
+  assert.match(detailView.innerHTML, /6-3, 6-1/);
+  // La tarjeta que ya existía como resultado no se duplica.
+  assert.equal((detailView.innerHTML.match(/Rival Uno/g) || []).length, 1);
+  assert.doesNotMatch(detailView.innerHTML, /4-6, 3-6/);
 });
 
 test("el historial usa el nombre cuando el perfil no tiene cuenta vinculada", async () => {
@@ -130,6 +153,7 @@ test("el historial usa el nombre cuando el perfil no tiene cuenta vinculada", as
     api: async endpoint => {
       if (endpoint === "/api/players/p9") return profile;
       if (endpoint === "/api/results") return results;
+      if (endpoint === "/api/tournaments") return { tournaments: [], users: [] };
       return [];
     },
     leagueI18n: { translate: value => value },
