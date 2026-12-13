@@ -20,7 +20,10 @@ const FILES = {
   ranking2026: "ranking2026.json",
   matches: "matches.json",
   matchMessages: "matchMessages.json",
-  follows: "follows.json"
+  follows: "follows.json",
+  clubPosts: "clubPosts.json",
+  clubChats: "clubChats.json",
+  clubMessages: "clubMessages.json"
 };
 
 const DEFAULTS = {
@@ -41,7 +44,10 @@ const DEFAULTS = {
   ranking2026: [],
   matches: [],
   matchMessages: [],
-  follows: []
+  follows: [],
+  clubPosts: [],
+  clubChats: [],
+  clubMessages: []
 };
 
 function assertGitHubConfig(env) {
@@ -524,4 +530,34 @@ export function validateMatchScore(score) {
   const totals = [setWinners.filter(w => w === 0).length, setWinners.filter(w => w === 1).length];
   if (Math.max(...totals) !== majority) return null;
   return { setWinners, winnerIndex: totals[0] >= majority ? 0 : 1 };
+}
+
+// Club: cada desafío aceptado genera su propia conversación moderna.
+// Devuelve el chat existente o lo crea con los dos jugadores del desafío.
+export async function ensureChallengeChat(env, challenge) {
+  if (!challenge?.id) return null;
+  const chats = await gRead(env, "clubChats");
+  const list = Array.isArray(chats) ? chats : [];
+  const existing = list.find(chat => chat && chat.challengeId === challenge.id);
+  if (existing) return existing;
+  const members = [...new Set([challenge.creatorUserId, challenge.acceptedBy].filter(Boolean))];
+  if (members.length < 2) return null;
+  const users = await gRead(env, "users");
+  const nameOf = id => (Array.isArray(users) ? users : []).find(user => user && user.id === id)?.name || "Jugador";
+  const now = new Date().toISOString();
+  const chat = {
+    id: `chat-${crypto.randomUUID()}`,
+    kind: "challenge",
+    challengeId: challenge.id,
+    members,
+    title: `Desafío · ${nameOf(members[0])} vs ${nameOf(members[1])}`,
+    created: now,
+    updated: now,
+    lastMessage: "¡Desafío aceptado! Coordinen fecha, cancha y resultado por aquí.",
+    lastAuthorId: null,
+    reads: {}
+  };
+  list.push(chat);
+  await gWrite(env, "clubChats", list);
+  return chat;
 }
