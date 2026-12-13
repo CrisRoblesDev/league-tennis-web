@@ -1,6 +1,6 @@
 [
   {
-    "id": "chat-1ca4e116-7efd-4c8a-b66e-8a763bd4b0d8",
+    "id": "chat-cb766f5a-2cd3-4dae-a03c-59a5325b159c",
     "kind": "direct",
     "challengeId": null,
     "members": [
@@ -8,12 +8,12 @@
       "user-f3607eec-25f4-4775-a46e-bcdc45be58f0"
     ],
     "title": "",
-    "created": "2026-12-13T17:47:13.963Z",
-    "updated": "2026-12-13T17:47:13.963Z",
+    "created": "2026-12-13T17:47:15.550Z",
+    "updated": "2026-12-13T17:47:15.550Z",
     "lastMessage": "",
     "lastAuthorId": null,
     "reads": {
-      "user-7cfcae98-6a75-48d8-ae41-7846da06ca38": "2026-12-13T17:47:13.963Z"
+      "user-7cfcae98-6a75-48d8-ae41-7846da06ca38": "2026-12-13T17:47:15.550Z"
     }
   }
 ]
