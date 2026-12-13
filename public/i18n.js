@@ -1,6 +1,24 @@
 (() => {
   const translations = {
     en: {
+      // Club · interfaz 2.0
+      "Comunidad de la liga": "League community", "Mensajes": "Messages", "Buscar conversación": "Search chats",
+      "Tus mensajes": "Your messages", "Sin resultados": "No results", "Sin conversaciones": "No conversations",
+      "Sin fotos": "No photos", "Sin jugadores": "No players", "Nada fijado": "Nothing pinned", "Foto": "Photo",
+      "Sin mensajes": "No messages", "Desafío aceptado": "Challenge accepted",
+      "El Club está en silencio": "The Club is quiet",
+      "Publica la primera foto o comparte un resultado con la liga.": "Post the first photo or share a result with the league.",
+      "Noticias oficiales": "Official news",
+      "Cuando publiques una foto, aparecerá aquí.": "When you post a photo, it will show up here.",
+      "Cuando la administración publique algo, aparecerá aquí.": "When the admins post something, it will appear here.",
+      "Todavía no ha compartido fotos.": "They have not shared photos yet.",
+      "Escribe el primero para romper el hielo.": "Write the first message to break the ice.",
+      "Empieza una nueva con el botón +.": "Start a new one with the + button.",
+      "Elige a un jugador para comenzar una conversación.": "Pick a player to start a conversation.",
+      "Coordinen aquí la fecha, la cancha y el marcador.": "Coordinate the date, court and score here.",
+      "Publicación compartida.": "Post shared.", "Noticia publicada.": "News published.",
+      "Enlace copiado. ¡Compártelo!": "Link copied. Share it!",
+      "Sin nivel": "No level",
       // Club
       "COMUNIDAD DE LA LIGA": "LEAGUE COMMUNITY", "Noticias": "News", "Chats": "Chats",
       "Compartir": "Share", "Comentar": "Comment", "Publicar": "Publish", "Publicar noticia": "Publish news",
@@ -1206,6 +1224,18 @@
       "Por jugar": "טרם שוחק", "Cancelado": "בוטל",
     },
     ru: {
+      // Club · interfaz 2.0
+      "Comunidad de la liga": "Сообщество лиги", "Mensajes": "Сообщения", "Buscar conversación": "Поиск беседы",
+      "Tus mensajes": "Ваши сообщения", "Sin resultados": "Ничего не найдено", "Sin conversaciones": "Бесед нет",
+      "Sin fotos": "Фото нет", "Sin jugadores": "Игроков нет", "Nada fijado": "Ничего не закреплено", "Foto": "Фото",
+      "Sin mensajes": "Сообщений нет", "Desafío aceptado": "Вызов принят",
+      "El Club está en silencio": "В клубе тихо", "Noticias oficiales": "Официальные новости",
+      "Publica la primera foto o comparte un resultado con la liga.": "Опубликуйте первое фото или поделитесь результатом с лигой.",
+      "Escribe el primero para romper el hielo.": "Напишите первым, чтобы начать разговор.",
+      "Cuando publiques una foto, aparecerá aquí.": "Когда вы опубликуете фото, оно появится здесь.",
+      "Cuando la administración publique algo, aparecerá aquí.": "Когда администрация что-то опубликует, это появится здесь.",
+      "Todavía no ha compartido fotos.": "Пока нет фотографий.", "Empieza una nueva con el botón +.": "Начните новую кнопкой +.",
+      "Enlace copiado. ¡Compártelo!": "Ссылка скопирована. Поделитесь!",
       // Club
       "COMUNIDAD DE LA LIGA": "СООБЩЕСТВО ЛИГИ", "Noticias": "Новости", "Chats": "Чаты",
       "Compartir": "Поделиться", "Comentar": "Комментировать", "Publicar": "Опубликовать",
@@ -1364,6 +1394,18 @@
       "Selecciona una tarjeta del MAIN DRAW con sus 2 jugadores.": "Выберите карточку MAIN DRAW с двумя игроками."
     },
     he: {
+      // Club · interfaz 2.0
+      "Comunidad de la liga": "קהילת הליגה", "Mensajes": "הודעות", "Buscar conversación": "חיפוש שיחה",
+      "Tus mensajes": "ההודעות שלכם", "Sin resultados": "אין תוצאות", "Sin conversaciones": "אין שיחות",
+      "Sin fotos": "אין תמונות", "Sin jugadores": "אין שחקנים", "Nada fijado": "אין תוכן נעוץ", "Foto": "תמונה",
+      "Sin mensajes": "אין הודעות", "Desafío aceptado": "האתגר אושר",
+      "El Club está en silencio": "המועדון שקט", "Noticias oficiales": "חדשות רשמיות",
+      "Publica la primera foto o comparte un resultado con la liga.": "פרסמו את התמונה הראשונה או שתפו תוצאה עם הליגה.",
+      "Escribe el primero para romper el hielo.": "כתבו את ההודעה הראשונה כדי להתחיל.",
+      "Cuando publiques una foto, aparecerá aquí.": "כשתפרסמו תמונה היא תופיע כאן.",
+      "Cuando la administración publique algo, aparecerá aquí.": "כשההנהלה תפרסם משהו זה יופיע כאן.",
+      "Todavía no ha compartido fotos.": "עדיין אין תמונות.", "Empieza una nueva con el botón +.": "התחילו שיחה חדשה עם כפתור +.",
+      "Enlace copiado. ¡Compártelo!": "הקישור הועתק. שתפו אותו!",
       // Club
       "COMUNIDAD DE LA LIGA": "קהילת הליגה", "Noticias": "חדשות", "Chats": "צ\'אטים",
       "Compartir": "שיתוף", "Comentar": "תגובה", "Publicar": "פרסום", "Publicar noticia": "פרסום חדשה",
