@@ -3605,10 +3605,13 @@ function resultSideNames(result, side, ids) {
   return single ? [single] : ids;
 }
 
-function isProfileChallengeResult(result) {
-  return Boolean(result && result.status === "confirmed" &&
-    (result.source === "desafio" || result.type === "Partido desafío" ||
-      (result.challengeId && !result.tournamentId && !result.matchId)));
+// El historial del perfil muestra todos los resultados confirmados: desafíos y torneos.
+function isProfileConfirmedResult(result) {
+  if (!result) return false;
+  if (result.status && result.status !== "confirmed") return false;
+  const hasWinner = Boolean(result.winnerId || result.winnerIds?.length || resultSideIds(result, "winner").length);
+  const hasLoser = Boolean(result.loserId || result.loserIds?.length || resultSideIds(result, "loser").length);
+  return hasWinner && hasLoser;
 }
 
 async function loadProfileHistory() {
@@ -3618,7 +3621,7 @@ async function loadProfileHistory() {
   try {
     const results = await api("/api/results");
     const history = (Array.isArray(results) ? results : []).filter(result =>
-      isProfileChallengeResult(result) &&
+      isProfileConfirmedResult(result) &&
       [...resultSideIds(result, "winner"), ...resultSideIds(result, "loser")].includes(currentUser.id));
     if (!history.length) {
       container.innerHTML = '<p class="empty-note">No hay resultados registrados.</p>';
