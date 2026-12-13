@@ -14,8 +14,8 @@
     messages: [],
     loadingMessages: false,
     chatQuery: "",
-    composer: { text: "", image: null, uploading: false },
-    newsComposer: { text: "", image: null, pinned: true, uploading: false },
+    composer: { text: "", image: null, uploading: false, linkUrl: "", linkLabel: "" },
+    newsComposer: { text: "", image: null, pinned: true, uploading: false, linkUrl: "", linkLabel: "" },
     commentDrafts: {},
     openComments: new Set(),
     poll: null,
@@ -27,6 +27,33 @@
   /* ---------- Utilidades ---------- */
 
   const root = () => document.getElementById("clubApp");
+
+  const LINK_MAX = 500;
+  const LINK_LABEL_MAX = 40;
+
+  // Acepta https://… o rutas internas (/#torneo, /tienda).
+  function normalizeLink(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    if (/^https?:\/\/[^\s]+$/i.test(raw)) return raw.slice(0, LINK_MAX);
+    if (/^\/[^\s/][^\s]*$/.test(raw)) return raw.slice(0, LINK_MAX);
+    if (/^(?:[\w-]+\.)+[a-z]{2,}(?:\/[^\s]*)?$/i.test(raw)) return `https://${raw}`.slice(0, LINK_MAX);
+    return "";
+  }
+
+  function isExternalLink(url) {
+    return /^https?:\/\//i.test(String(url || ""));
+  }
+
+  function linkLabelFor(url) {
+    if (!url) return "";
+    if (!isExternalLink(url)) return "Ver en la web";
+    try {
+      return new URL(url).hostname.replace(/^www\./i, "");
+    } catch {
+      return "Abrir enlace";
+    }
+  }
   const esc = value => String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[character]));
@@ -54,7 +81,8 @@
     clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3.1 1.9"/>',
     image: '<rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.6"/><circle cx="8.7" cy="9.6" r="1.6"/><path d="M4.4 16.4 9.8 11l4 4 2.4-2.3 3.4 3.3"/>',
     info: '<circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2M12 8.1h.01"/>',
-    expand: '<path d="M9.2 4.2H4.2v5M14.8 4.2h5v5M14.8 19.8h5v-5M9.2 19.8h-5v-5"/>'
+    expand: '<path d="M9.2 4.2H4.2v5M14.8 4.2h5v5M14.8 19.8h5v-5M9.2 19.8h-5v-5"/>',
+    link: '<path d="M10.4 13.6a4.1 4.1 0 0 0 5.8 0l2.6-2.6a4.1 4.1 0 1 0-5.8-5.8L11.6 6.6"/><path d="M13.6 10.4a4.1 4.1 0 0 0-5.8 0l-2.6 2.6a4.1 4.1 0 1 0 5.8 5.8l1.4-1.4"/>'
   };
 
   function icon(name, extra = "") {
@@ -367,6 +395,15 @@
           <textarea id="${formId}-text" name="text" maxlength="${LIMITS.post}" rows="2"
             placeholder="${news ? "Escribe una noticia para la comunidad…" : `Comparte algo, ${esc((state.me?.name || "").split(" ")[0])}…`}">${esc(draft.text)}</textarea>
           ${draft.image ? `<div class="club-preview"><img src="${esc(draft.image)}" alt="Imagen adjunta"><button type="button" data-club-clear-image="${kind}" aria-label="Quitar imagen">${icon("x")}</button></div>` : ""}
+          ${state.isAdmin ? `<div class="club-composer-link">
+            <label class="club-link-field" for="${formId}-link">
+              ${icon("link")}
+              <input type="text" id="${formId}-link" name="linkUrl" maxlength="${LINK_MAX}" inputmode="url" autocomplete="off"
+                placeholder="Enlace (https://… o /#torneo)" value="${esc(draft.linkUrl || "")}">
+            </label>
+            <input type="text" id="${formId}-link-label" name="linkLabel" maxlength="${LINK_LABEL_MAX}" autocomplete="off"
+              placeholder="Texto del botón (opcional)" value="${esc(draft.linkLabel || "")}">
+          </div>` : ""}
           <div class="club-composer-tools">
             <input type="file" accept="image/png,image/jpeg,image/webp" hidden id="${formId}-file" data-club-file="${kind}">
             <button type="button" class="club-tool" data-club-pick-image="${kind}" ${draft.uploading ? "disabled" : ""}>
@@ -406,7 +443,7 @@
         </div>
       </header>
       ${post.image ? `<figure class="club-media" data-post-media="${esc(post.id)}">
-        <img class="club-post-media" src="${esc(post.image)}" alt="Foto compartida por ${esc(post.authorName)}" loading="lazy">
+        <img class="club-post-media" src="${esc(post.image)}" alt="${post.linkUrl ? "Afiche" : "Foto"} compartida por ${esc(post.authorName)}" loading="lazy">
         <button type="button" class="club-media-expand" data-club-photo="${esc(post.image)}" aria-label="Ampliar foto">${icon("expand")}</button>
       </figure>` : ""}
       <div class="club-post-actions">
@@ -421,6 +458,11 @@
         </button>
       </div>
       ${post.text ? `<p class="club-post-text">${esc(post.text)}</p>` : ""}
+      ${post.linkUrl ? `<a class="club-post-link" href="${esc(post.linkUrl)}"${isExternalLink(post.linkUrl) ? ' target="_blank" rel="noopener noreferrer"' : ""}>
+        <span class="club-post-link-icon">${icon("link")}</span>
+        <span class="club-post-link-text">${esc(post.linkLabel || linkLabelFor(post.linkUrl))}</span>
+        ${icon("arrow", "club-post-link-arrow")}
+      </a>` : ""}
       ${open ? `<div class="club-comments">
         ${comments.map(comment => `<div class="club-comment">
           ${avatar({ id: comment.userId, name: comment.name, photo: comment.photo }, "sm")}
@@ -682,6 +724,12 @@
       toast("Agrega un texto o una foto.");
       return;
     }
+    const rawLink = String(draft.linkUrl || "").trim();
+    const linkUrl = state.isAdmin ? normalizeLink(rawLink) : "";
+    if (rawLink && !linkUrl) {
+      toast("El enlace no es válido: usa https://… o /#torneo");
+      return;
+    }
     try {
       const data = await request("/api/club", {
         method: "POST",
@@ -689,12 +737,14 @@
           action: kind,
           text,
           image: draft.image,
+          linkUrl: linkUrl || undefined,
+          linkLabel: linkUrl ? String(draft.linkLabel || "").trim().slice(0, LINK_LABEL_MAX) : "",
           pinned: kind === "news" ? draft.pinned : false
         })
       });
       state.posts = [data.post, ...state.posts];
-      if (kind === "news") state.newsComposer = { text: "", image: null, pinned: true, uploading: false };
-      else state.composer = { text: "", image: null, uploading: false };
+      if (kind === "news") state.newsComposer = { text: "", image: null, pinned: true, uploading: false, linkUrl: "", linkLabel: "" };
+      else state.composer = { text: "", image: null, uploading: false, linkUrl: "", linkLabel: "" };
       render();
       toast(kind === "news" ? "Noticia publicada." : "Publicación compartida.");
     } catch (error) {
@@ -1069,6 +1119,10 @@
         const counter = host.querySelector('[data-club-counter="post"]');
         if (counter) counter.textContent = `${input.value.length}/${LIMITS.post}`;
       }
+      if (input.id === "clubPostForm-link") state.composer.linkUrl = input.value;
+      if (input.id === "clubPostForm-link-label") state.composer.linkLabel = input.value;
+      if (input.id === "clubNewsForm-link") state.newsComposer.linkUrl = input.value;
+      if (input.id === "clubNewsForm-link-label") state.newsComposer.linkLabel = input.value;
       if (input.id === "clubNewsForm-text") {
         state.newsComposer.text = input.value;
         const counter = host.querySelector('[data-club-counter="news"]');

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -10,12 +10,13 @@ const clubHtml = read("public/club.html");
 const clubJs = read("public/club.js");
 const clubCss = read("public/club.css");
 const i18n = read("public/i18n.js");
+const seedPosts = JSON.parse(read("data/clubPosts.json"));
 
 test("Club: página independiente con navegación propia", () => {
   assert.match(clubHtml, /<body class="club-page" data-page="club">/);
   assert.match(clubHtml, /id="clubApp"/);
-  assert.match(clubHtml, /club\.css\?v=3/);
-  assert.match(clubHtml, /club\.js\?v=3/);
+  assert.match(clubHtml, /club\.css\?v=4/);
+  assert.match(clubHtml, /club\.js\?v=4/);
   assert.match(clubHtml, /main\.js\?v=/);
   assert.match(clubHtml, /href="\/club\.html" aria-label="CLUB"[^>]*aria-current="page"/);
   // El inicio ya no embebe la sección del Club.
@@ -56,6 +57,33 @@ test("Club: las X cierran las ventanas y el buscador de chats filtra", () => {
   assert.match(clubJs, /club-lightbox-close/);
   assert.match(clubJs, /clubChatSearch/);
   assert.match(clubCss, /html\.club-modal-open/);
+});
+
+test("Club: la administración puede adjuntar enlaces a las publicaciones", () => {
+  assert.match(clubJs, /link: '<path/);
+  assert.match(clubJs, /function normalizeLink/);
+  assert.match(clubJs, /club-composer-link/);
+  assert.match(clubJs, /name="linkUrl"/);
+  assert.match(clubJs, /name="linkLabel"/);
+  assert.match(clubJs, /club-post-link/);
+  assert.match(clubJs, /rel="noopener noreferrer"/);
+  assert.match(clubCss, /\.club-post-link \{/);
+  assert.match(clubCss, /\.club-composer-link \{/);
+});
+
+test("Club: afiches fijados de la administración en el feed", () => {
+  assert.equal(seedPosts.length, 4);
+  for (const post of seedPosts) {
+    assert.equal(post.kind, "news");
+    assert.equal(post.pinned, true);
+    assert.equal(post.authorName, "Administración");
+    assert.match(post.image, /^\/images\/club\/[a-z0-9-]+\.jpg$/);
+    assert.ok(existsSync(`public${post.image}`), `falta ${post.image}`);
+    assert.ok(post.linkUrl.startsWith("/#") || post.linkUrl.startsWith("https://"), post.linkUrl);
+    assert.ok(post.linkLabel.length > 0 && post.linkLabel.length <= 40);
+  }
+  const images = seedPosts.map(post => post.image);
+  assert.equal(new Set(images).size, 4);
 });
 
 test("Club: usa rutas relativas y comprime imágenes antes de subir", () => {

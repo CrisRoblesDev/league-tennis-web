@@ -191,6 +191,40 @@ test("Club: noticias y fijado solo para administración", async () => {
   });
 });
 
+test("Club: enlaces en publicaciones solo desde administración", async () => {
+  const store = await setup();
+  await withStore(store, async () => {
+    const adminCookie = await cookieFor("u3");
+    const memberCookie = await cookieFor("u1");
+
+    const external = await postClub({ request: req("https://league.example/api/club", "POST", adminCookie, { action: "news", text: "Afiche Pink", linkUrl: "https://www.aventuratenisleague.com", linkLabel: "Inscribirme al Pink", pinned: true }), env });
+    assert.equal(external.status, 201);
+    const created = (await external.json()).post;
+    assert.equal(created.linkUrl, "https://www.aventuratenisleague.com");
+    assert.equal(created.linkLabel, "Inscribirme al Pink");
+
+    const internal = await postClub({ request: req("https://league.example/api/club", "POST", adminCookie, { action: "news", text: "Ver ranking", linkUrl: "/#ranking", linkLabel: "Ranking" }), env });
+    assert.equal(internal.status, 201);
+    assert.equal((await internal.json()).post.linkUrl, "/#ranking");
+
+    const invalid = await postClub({ request: req("https://league.example/api/club", "POST", adminCookie, { action: "news", text: "Malo", linkUrl: "javascript:alert(1)" }), env });
+    assert.equal(invalid.status, 400);
+    assert.match((await invalid.json()).error, /enlace/i);
+
+    const memberPost = await postClub({ request: req("https://league.example/api/club", "POST", memberCookie, { action: "post", text: "Hola", linkUrl: "https://spam.example", linkLabel: "spam" }), env });
+    assert.equal(memberPost.status, 201);
+    const memberCreated = (await memberPost.json()).post;
+    assert.equal(memberCreated.linkUrl, null);
+    assert.equal(memberCreated.linkLabel, "");
+
+    const list = await getClub({ request: req("https://league.example/api/club", "GET", adminCookie), env });
+    const posts = (await list.json()).posts;
+    const seeded = posts.find(post => post.id === created.id);
+    assert.equal(seeded.linkUrl, "https://www.aventuratenisleague.com");
+    assert.equal(seeded.linkLabel, "Inscribirme al Pink");
+  });
+});
+
 test("Club: eliminar publicaciones propias o desde administración", async () => {
   const posts = [
     { id: "own", kind: "post", authorUserId: "u1", authorName: "Ana", text: "mía", likes: [], comments: [], pinned: false, created: "2026-12-02T10:00:00.000Z" },
