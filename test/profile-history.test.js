@@ -14,12 +14,12 @@ function loadProfileHistoryFunctions() {
     "document",
     "escapeHtml",
     "formatLocalDate",
-    `${source.slice(start, end)}\nreturn { resultTypeLabel, loadProfileHistory, scrollProfileHistory };`
+    `${source.slice(start, end)}\nreturn { resultTypeLabel, loadProfileHistory };`
   );
 }
 
 function setup(results, reference = { tournaments: [], users: [] }) {
-  const track = { innerHTML: "", scrollLeft: 20, clientWidth: 300 };
+  const track = { innerHTML: "" };
   const document = {
     getElementById(id) {
       if (id === "profileHistoryList") return track;
@@ -127,13 +127,13 @@ test("el Historial no duplica un partido que ya está guardado como resultado", 
   assert.doesNotMatch(track.innerHTML, /6-1, 6-1/);
 });
 
-test("el control deslizante del Historial avanza y retrocede", () => {
-  const { track, scrollProfileHistory } = setup([]);
+test("el historial se presenta en una lista vertical sin desbordamiento horizontal", () => {
+  const stylesheet = readFileSync(new URL("../public/styles.css", import.meta.url), "utf8");
+  const trackRule = stylesheet.match(/\.match-history-track,\s*\.profile-history-track\s*\{([^}]+)\}/);
 
-  scrollProfileHistory(1);
-  assert.ok(track.scrollLeft > 20);
-  scrollProfileHistory(-1);
-  assert.equal(track.scrollLeft, 0);
+  assert.ok(trackRule, "Debe existir una regla compartida para las dos listas de historial");
+  assert.match(trackRule[1], /grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+  assert.doesNotMatch(trackRule[1], /overflow-x:\s*(auto|scroll)/);
 });
 
 test("la etiqueta de Resultados distingue desafíos de torneos", () => {
