@@ -1,5 +1,52 @@
 [
   {
+    "id": "xmxmaa62n6",
+    "name": "Christmas Tournament Consolidation",
+    "mode": "groups",
+    "capacity": 8,
+    "date": "2026-12-21",
+    "end": "",
+    "venue": "",
+    "category": "Singles",
+    "description": "",
+    "status": "abierto",
+    "stages": [
+      {
+        "id": "xmxma7ukx1",
+        "name": "Fase de grupos",
+        "kind": "groups"
+      },
+      {
+        "id": "xmxma7ukx2",
+        "name": "Semifinal",
+        "kind": "bracket"
+      },
+      {
+        "id": "xmxma7ukx3",
+        "name": "Final",
+        "kind": "bracket"
+      }
+    ],
+    "groups": [
+      {
+        "id": "xmxma7ukx4",
+        "name": "Grupo A"
+      },
+      {
+        "id": "xmxma7ukx5",
+        "name": "Grupo B"
+      }
+    ],
+    "participants": [
+      "user-f2c616c5-cb34-417a-9696-e131af91c372"
+    ],
+    "requests": [],
+    "matches": [],
+    "groupAssignments": {},
+    "connections": [],
+    "injured": []
+  },
+  {
     "id": "xmx3oq2gia",
     "name": "CHRISTMAS MEN'S TOURNAMENT",
     "mode": "knockout",
