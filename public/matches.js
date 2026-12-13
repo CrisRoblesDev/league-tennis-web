@@ -696,10 +696,24 @@
     return single ? [single] : ids.map(id => playerById(id)?.name).filter(Boolean);
   }
 
-  function isChallengeResult(result) {
-    return Boolean(result && (!result.status || result.status === "confirmed") &&
-      (result.source === "desafio" || result.type === "Partido desafío" ||
-        (result.challengeId && !result.tournamentId && !result.matchId)));
+  // Historial: todos los resultados confirmados (desafíos y torneos).
+  function isConfirmedResult(result) {
+    if (!result) return false;
+    if (result.status && result.status !== "confirmed") return false;
+    const winners = resultUserIds(result, "winner");
+    const losers = resultUserIds(result, "loser");
+    // Sirve cualquiera de las formas: ids de jugador, ids de cuenta o nombres.
+    const hasWinner = Boolean(result.winnerId || result.winnerIds?.length || winners.length ||
+      resultNames(result, "winner", winners).length);
+    const hasLoser = Boolean(result.loserId || result.loserIds?.length || losers.length ||
+      resultNames(result, "loser", losers).length);
+    return hasWinner && hasLoser;
+  }
+
+  function resultLabel(result) {
+    if (!result) return tr("Partido desafío");
+    if (result.type) return result.type;
+    return result.tournamentId ? tr("Torneo") : tr("Partido desafío");
   }
 
   function scrollProfileHistory(direction) {
@@ -713,13 +727,15 @@
     const userId = profile?.userId || "";
     const name = profile?.name || "";
     const history = (Array.isArray(results) ? results : []).filter(result => {
-      if (!isChallengeResult(result)) return false;
+      if (!isConfirmedResult(result)) return false;
       const winners = resultUserIds(result, "winner");
       const losers = resultUserIds(result, "loser");
       return winners.includes(userId) || losers.includes(userId) ||
         resultNames(result, "winner", winners).includes(name) ||
         resultNames(result, "loser", losers).includes(name);
-    });
+    }).sort((left, right) =>
+      String(right.playedAt || right.created || "").localeCompare(String(left.playedAt || left.created || ""))
+    );
     if (!history.length) {
       return `<section class="match-profile-history"><h4>${tr("Historial")}</h4><div class="match-empty">${tr("No hay resultados registrados.")}</div></section>`;
     }
@@ -735,13 +751,13 @@
         ${history.map(result => {
           const winners = resultUserIds(result, "winner");
           const losers = resultUserIds(result, "loser");
-          const won = winners.includes(userId);
+          const won = winners.includes(userId) || (Boolean(name) && resultNames(result, "winner", winners).includes(name));
           const rivals = won
             ? resultNames(result, "loser", losers)
             : resultNames(result, "winner", winners);
           const date = result.playedAt || result.created || "";
           return `<article class="match-history-card">
-            <span class="match-history-type">${esc(result.type || tr("Partido desafío"))}</span>
+            <span class="match-history-type">${esc(resultLabel(result))}</span>
             <b>${tr(won ? "Victoria" : "Derrota")}</b>
             <span>${esc(rivals.join(" / ") || tr("Jugador"))}</span>
             <small>${esc(result.score || "-")}${date ? ` · ${esc(String(date).slice(0, 10))}` : ""}</small>

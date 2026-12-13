@@ -37,7 +37,7 @@ function setup(results) {
   return { track, ...functions };
 }
 
-test("el Historial del perfil muestra solo los desafíos confirmados del jugador", async () => {
+test("el Historial del perfil muestra desafíos y torneos confirmados del jugador", async () => {
   const results = [
     {
       id: "r1",
@@ -69,7 +69,10 @@ test("el Historial del perfil muestra solo los desafíos confirmados del jugador
   assert.match(track.innerHTML, /Partido desafío/);
   assert.match(track.innerHTML, /Beto/);
   assert.match(track.innerHTML, /6-4, 6-2/);
-  assert.doesNotMatch(track.innerHTML, /Carlos/);
+  // Los partidos de torneo también son parte del historial del jugador.
+  assert.match(track.innerHTML, /Torneo/);
+  assert.match(track.innerHTML, /Carlos/);
+  assert.match(track.innerHTML, /6-1/);
 });
 
 test("el control deslizante del Historial avanza y retrocede", () => {
