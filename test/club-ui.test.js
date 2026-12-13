@@ -50,7 +50,7 @@ test("Club: página independiente con navegación propia", () => {
   assert.match(clubHtml, /<body class="club-page" data-page="club">/);
   assert.match(clubHtml, /id="clubApp"/);
   assert.match(clubHtml, /club\.css\?v=6/);
-  assert.match(clubHtml, /club\.js\?v=7/);
+  assert.match(clubHtml, /club\.js\?v=8/);
   assert.match(clubHtml, /main\.js\?v=/);
   assert.match(clubHtml, /href="\/club\.html" aria-label="CLUB"[^>]*aria-current="page"/);
   // El inicio ya no embebe la sección del Club.
@@ -91,6 +91,17 @@ test("Club: las X cierran las ventanas y el buscador de chats filtra", () => {
   assert.match(clubJs, /club-lightbox-close/);
   assert.match(clubJs, /clubChatSearch/);
   assert.match(clubCss, /html\.club-modal-open/);
+});
+
+test("Club: los botones dentro de las ventanas funcionan (mensajes, perfil, fotos)", () => {
+  // El delegado principal escucha en document para alcanzar #clubModal (fuera de #clubApp).
+  assert.match(clubJs, /document\.addEventListener\("click", event => \{\s*const target = event\.target\.closest\(CLICK_SELECTOR\);/);
+  assert.doesNotMatch(clubJs, /host\.addEventListener\("click"/);
+  assert.match(clubJs, /target\.dataset\.clubStartChat\b/);
+  assert.match(clubJs, /async function startChat\(userId\)/);
+  assert.match(clubJs, /body: JSON\.stringify\(\{ action: "open", userId \}\)/);
+  assert.match(clubJs, /target\.dataset\.clubEditProfile/);
+  assert.match(clubJs, /target\.dataset\.clubPhoto/);
 });
 
 test("Club: se pueden editar publicaciones desde el feed y el perfil", () => {

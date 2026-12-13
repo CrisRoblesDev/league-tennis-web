@@ -1148,7 +1148,8 @@
     if (!host || host.dataset.clubBound === "1") return;
     host.dataset.clubBound = "1";
 
-    host.addEventListener("click", event => {
+    // Delegado en document: las ventanas (perfil, nuevo chat) viven fuera de #clubApp.
+    document.addEventListener("click", event => {
       const target = event.target.closest(CLICK_SELECTOR);
       if (!target) return;
 
