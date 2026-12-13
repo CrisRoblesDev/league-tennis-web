@@ -6,23 +6,32 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf
 
 const html = read("public/index.html");
 const adminHtml = read("public/admin.html");
+const clubHtml = read("public/club.html");
 const clubJs = read("public/club.js");
 const clubCss = read("public/club.css");
 const i18n = read("public/i18n.js");
 
-test("Club: sección pública con navegación y assets", () => {
-  assert.match(html, /id="club"/);
-  assert.match(html, /class="section club-section"/);
-  assert.match(html, /club\.css\?v=2/);
-  assert.match(html, /club\.js\?v=2/);
-  assert.match(html, /id="clubApp"/);
-  assert.match(html, /href="#club"/);
-  assert.match(adminHtml, /href="\/#club"/);
-  // El script del Club se carga después de main.js para usar sus modales.
-  assert.ok(html.indexOf("main.js?v=") < html.indexOf("club.js?v=2"));
+test("Club: página independiente con navegación propia", () => {
+  assert.match(clubHtml, /<body class="club-page" data-page="club">/);
+  assert.match(clubHtml, /id="clubApp"/);
+  assert.match(clubHtml, /club\.css\?v=3/);
+  assert.match(clubHtml, /club\.js\?v=3/);
+  assert.match(clubHtml, /main\.js\?v=/);
+  assert.match(clubHtml, /href="\/club\.html" aria-label="CLUB"[^>]*aria-current="page"/);
+  // El inicio ya no embebe la sección del Club.
+  assert.doesNotMatch(html, /id="club"/);
+  assert.doesNotMatch(html, /club\.js\?v=/);
+  assert.doesNotMatch(html, /club\.css\?v=/);
+  assert.match(html, /href="\/club\.html" aria-label="CLUB"/);
+  assert.match(adminHtml, /href="\/club\.html" aria-label="CLUB"/);
+  // La página mantiene las ventanas de sesión y perfil.
+  assert.match(clubHtml, /id="loginModal"/);
+  assert.match(clubHtml, /id="profileEditModal"/);
+  assert.match(clubHtml, /id="clubModal"/);
+  assert.match(clubHtml, /id="clubLightbox"/);
 });
 
-test("Club: UI con pestañas, feed, noticias, chats y perfil", () => {
+test("Club: feed, noticias, chats, perfil y ranking general", () => {
   for (const tab of ['["feed", "Club"', '["news", "Noticias"', '["chats", "Chats"', '["me", "Mi perfil"']) {
     assert.ok(clubJs.includes(tab), `falta la pestaña ${tab}`);
   }
@@ -31,10 +40,22 @@ test("Club: UI con pestañas, feed, noticias, chats y perfil", () => {
   assert.match(clubJs, /clubNewsForm/);
   assert.match(clubJs, /clubChatForm/);
   assert.match(clubJs, /data-club-pin/);
-  assert.match(clubJs, /club-hero|club-bar/);
   assert.match(clubJs, /data-club-like/);
   assert.match(clubJs, /data-club-comment-form/);
   assert.match(clubJs, /data-club-profile/);
+  assert.match(clubJs, /Ranking general/);
+  assert.match(clubJs, /club-rank-item/);
+  // Ya no existe la franja tipo historias que no abría nada.
+  assert.doesNotMatch(clubJs, /membersStrip|club-members/);
+  assert.doesNotMatch(clubCss, /club-member/);
+});
+
+test("Club: las X cierran las ventanas y el buscador de chats filtra", () => {
+  assert.match(clubJs, /data-club-close-modal/);
+  assert.match(clubJs, /document\.addEventListener\("click", event => \{\s*if \(event\.target\.closest\("\[data-club-close-modal\]"\)\)/);
+  assert.match(clubJs, /club-lightbox-close/);
+  assert.match(clubJs, /clubChatSearch/);
+  assert.match(clubCss, /html\.club-modal-open/);
 });
 
 test("Club: usa rutas relativas y comprime imágenes antes de subir", () => {
@@ -55,6 +76,7 @@ test("Club: estilos responsive para escritorio y móvil", () => {
   assert.match(clubCss, /\.club-modal\[hidden\]/);
   assert.match(clubCss, /grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
   assert.match(clubCss, /safe-area-inset-bottom/);
+  assert.match(clubCss, /prefers-reduced-motion/);
 });
 
 test("Club: traducciones para los idiomas soportados", () => {

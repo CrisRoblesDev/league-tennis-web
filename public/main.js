@@ -97,6 +97,8 @@ let adminOrders = [];
 let paymentNoticeState = null;
 let currentAdminModule = "tournaments";
 const isStorePage = /\/tienda(?:\.html)?\/?$/.test(window.location.pathname);
+// Club es una página independiente: no monta torneos, tienda ni hub del inicio.
+const isClubPage = document.body.dataset.page === "club";
 
 // ============ API HELPER ============
 async function api(endpoint, options = {}) {
@@ -127,10 +129,10 @@ async function checkAuth() {
     document.body.classList.toggle("is-admin-user", isAdminUser());
     updateAuthUI();
     promptPhoneIfNeeded();
-    promptPlayerProfileIfNeeded();
+    if (!isClubPage) promptPlayerProfileIfNeeded();
     // La descarga pública depende de la membresía, así que se vuelve a montar
     // el cuadro cuando ya sabemos quién está autenticado.
-    if (!isAdminPage && !isStorePage) mountPublicTournament();
+    if (!isAdminPage && !isStorePage && !isClubPage) mountPublicTournament();
   }
 }
 
@@ -4042,10 +4044,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!event.matches) closeNavMenu();
   });
 
-  if (!isAdminPage && !isStorePage) handlePaymentReturn();
+  if (!isAdminPage && !isStorePage && !isClubPage) handlePaymentReturn();
   await checkAuth();
   initWhatsAppPromos();
   await loadCountries();
+  if (isClubPage) return;
   if (isAdminPage) {
     if (!currentUser) {
       window.location.replace("/?admin=login");

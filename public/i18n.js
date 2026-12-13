@@ -2,6 +2,12 @@
   const translations = {
     en: {
       // Club · interfaz 2.0
+      "Ranking general": "דירוג כללי", "Ver todo": "הצג הכל", "jugadores en la liga": "שחקנים בליגה",
+      "publicaciones": "פרסומים", "Hoy": "היום", "Ayer": "אתמול", "Ampliar foto": "הגדלת תמונה",
+      "Ranking general": "Общий рейтинг", "Ver todo": "Все", "jugadores en la liga": "игроков в лиге",
+      "publicaciones": "публикаций", "Hoy": "Сегодня", "Ayer": "Вчера", "Ampliar foto": "Увеличить фото",
+      "Ranking general": "Overall ranking", "Ver todo": "See all", "jugadores en la liga": "players in the league",
+      "publicaciones": "posts", "Hoy": "Today", "Ayer": "Yesterday", "Ampliar foto": "Expand photo",
       "Comunidad de la liga": "League community", "Mensajes": "Messages", "Buscar conversación": "Search chats",
       "Tus mensajes": "Your messages", "Sin resultados": "No results", "Sin conversaciones": "No conversations",
       "Sin fotos": "No photos", "Sin jugadores": "No players", "Nada fijado": "Nothing pinned", "Foto": "Photo",

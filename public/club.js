@@ -53,7 +53,8 @@
     arrow: '<path d="M4.8 12h14.4M13.4 6l6 6-6 6"/>',
     clock: '<circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l3.1 1.9"/>',
     image: '<rect x="3.6" y="4.6" width="16.8" height="14.8" rx="2.6"/><circle cx="8.7" cy="9.6" r="1.6"/><path d="M4.4 16.4 9.8 11l4 4 2.4-2.3 3.4 3.3"/>',
-    info: '<circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2M12 8.1h.01"/>'
+    info: '<circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.2M12 8.1h.01"/>',
+    expand: '<path d="M9.2 4.2H4.2v5M14.8 4.2h5v5M14.8 19.8h5v-5M9.2 19.8h-5v-5"/>'
   };
 
   function icon(name, extra = "") {
@@ -62,12 +63,11 @@
   }
 
   function toast(message) {
-    if (typeof window.showToast === "function") {
-      window.showToast(message);
+    const note = document.getElementById("clubToast");
+    if (!note) {
+      window.showToast?.(message);
       return;
     }
-    const note = document.getElementById("clubToast");
-    if (!note) return;
     note.textContent = message;
     note.hidden = false;
     clearTimeout(toast.timer);
@@ -196,12 +196,13 @@
     state.loading = true;
     state.error = "";
     render();
+    await loadRanking({ silent: true });
     try {
       const data = await request("/api/club");
       state.posts = Array.isArray(data.posts) ? data.posts : [];
       state.me = data.me || null;
       state.isAdmin = Boolean(data.isAdmin);
-      await Promise.all([loadChats({ silent: true }), loadRanking({ silent: true })]);
+      await loadChats({ silent: true });
     } catch (error) {
       state.error = error.message;
       if (error.status === 401) state.me = null;
@@ -227,7 +228,6 @@
   }
 
   async function loadRanking({ silent = false } = {}) {
-    if (!state.me) return;
     try {
       const players = await request("/api/players");
       state.ranking = Array.isArray(players) ? players : [];
@@ -236,8 +236,25 @@
     }
   }
 
-  const playerByUserId = userId => state.ranking.find(player => player && player.userId === userId) || null;
-  const myPlayer = () => (state.me ? playerByUserId(state.me.id) : null);
+  const normalizeName = value => String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+
+  // El ranking general se resuelve por userId y, si falta, por nombre.
+  function findRanked(userId, name) {
+    if (userId) {
+      const byUser = state.ranking.find(player => player && player.userId === userId);
+      if (byUser) return byUser;
+    }
+    const key = normalizeName(name);
+    if (!key) return null;
+    return state.ranking.find(player => normalizeName(player.name) === key) || null;
+  }
+
+  const playerByUserId = (userId, name) => findRanked(userId, name);
+  const myPlayer = () => (state.me ? findRanked(state.me.id, state.me.name) : null);
   const rankOf = player => {
     if (!player) return null;
     const index = state.ranking.findIndex(item => item.id === player.id);
@@ -253,8 +270,9 @@
       ["chats", "Chats", "chat"],
       ["me", "Mi perfil", "user"]
     ];
+    const unread = state.chats.reduce((total, chat) => total + (Number(chat.unread) || 0), 0);
     return `<div class="club-bar"><nav class="club-tabs" role="tablist" aria-label="Secciones del Club">${tabs.map(([key, label, iconName]) =>
-      `<button type="button" role="tab" aria-selected="${state.tab === key}" class="${state.tab === key ? "is-active" : ""}" data-club-tab="${key}">${icon(iconName)}<span>${label}</span></button>`
+      `<button type="button" role="tab" aria-selected="${state.tab === key}" class="${state.tab === key ? "is-active" : ""}" data-club-tab="${key}">${icon(iconName)}<span>${label}</span>${key === "chats" && unread ? `<i class="club-tab-badge">${unread > 9 ? "9+" : unread}</i>` : ""}</button>`
     ).join("")}</nav></div>`;
   }
 
@@ -270,20 +288,70 @@
     </div>`;
   }
 
-  function membersStrip() {
-    const players = state.players.slice(0, 12);
-    return `<div class="club-members" aria-label="Jugadores del club">
-      <button type="button" class="club-member club-member-add" data-club-new-chat>
-        <span class="club-avatar">${icon("plus")}</span>
-        <span class="club-member-name">Nuevo</span>
-      </button>
-      <div class="club-members-track">
-        ${players.map(player => `<button type="button" class="club-member" data-club-profile="${esc(player.id)}">
-          ${avatar({ name: player.name, photo: player.photo }, "md")}
-          <span class="club-member-name">${esc((player.name || "").split(" ")[0])}</span>
-        </button>`).join("")}
+  function heroMarkup() {
+    const players = state.ranking.length;
+    const posts = state.posts.length;
+    const stack = state.ranking.slice(0, 4)
+      .map(player => avatar({ name: player.name, photo: player.photo }, "sm"))
+      .join("");
+    return `<header class="club-hero">
+      <div class="club-hero-copy">
+        <span class="club-eyebrow"><span class="club-eyebrow-dot" aria-hidden="true"></span>Comunidad de la liga</span>
+        <h1 class="club-hero-title">Club</h1>
+        <p class="club-hero-sub">Comparte fotos, sigue las noticias fijadas y chatea con otros jugadores.</p>
+        <div class="club-hero-meta">
+          ${stack ? `<span class="club-avatar-stack" aria-hidden="true">${stack}</span>` : ""}
+          <span class="club-hero-stat"><b>${players || "—"}</b> jugadores en la liga</span>
+          ${state.me ? `<span class="club-hero-sep" aria-hidden="true"></span><span class="club-hero-stat"><b>${posts}</b> publicaciones</span>` : ""}
+        </div>
+      </div>
+      <div class="club-hero-actions">
+        ${state.me
+          ? `<button type="button" class="c-btn" data-club-compose>${icon("plus")}Publicar</button>`
+          : `<button type="button" class="c-btn" data-club-login>Iniciar sesión</button>`}
+        <a class="c-btn is-ghost" href="/#ranking">${icon("sparkle")}Ranking</a>
+      </div>
+    </header>`;
+  }
+
+  function skeletonMarkup() {
+    return `<div class="club-layout">
+      <div class="club-main">
+        <div class="club-composer club-skeleton-card">
+          <div class="club-skeleton-avatar"></div>
+          <div class="club-skeleton-lines"><span class="club-skeleton-line w60"></span><span class="club-skeleton-line w40"></span></div>
+        </div>
+        <div class="club-post club-skeleton-card">
+          <div class="club-skeleton-head">
+            <div class="club-skeleton-avatar"></div>
+            <div class="club-skeleton-lines"><span class="club-skeleton-line w30"></span><span class="club-skeleton-line w20"></span></div>
+          </div>
+          <div class="club-skeleton-media"></div>
+          <div class="club-skeleton-lines pad"><span class="club-skeleton-line w80"></span><span class="club-skeleton-line w50"></span></div>
+        </div>
       </div>
     </div>`;
+  }
+
+  function rankingPanel() {
+    const top = state.ranking.slice(0, 5);
+    return `<section class="club-panel">
+      <div class="club-panel-head">
+        <h3>${icon("sparkle")}Ranking general</h3>
+        <a class="club-panel-link" href="/#ranking">Ver todo</a>
+      </div>
+      ${top.length ? `<ol class="club-rank">${top.map((player, index) => {
+        const position = index + 1;
+        const isMe = Boolean(state.me && player.userId === state.me.id);
+        const zone = player.zone ? String(player.zone).split("/")[0].trim() : "";
+        return `<li class="club-rank-item ${isMe ? "is-me" : ""}">
+          <span class="club-rank-pos ${position <= 3 ? `is-podium podium-${position}` : ""}">${position}</span>
+          ${avatar({ id: player.userId || "", name: player.name, photo: player.photo }, "sm")}
+          <span class="club-rank-main"><b>${esc(player.name)}</b><small>${esc(player.level || "Sin nivel")}${zone ? ` · ${esc(zone)}` : ""}</small></span>
+          <span class="club-rank-points">${Number(player.points || 0)}<small>pts</small></span>
+        </li>`;
+      }).join("")}</ol>` : emptyState("Ranking en juego", "Aún no hay puntos registrados esta temporada.", "sparkle")}
+    </section>`;
   }
 
   function composerMarkup({ news = false } = {}) {
@@ -337,7 +405,10 @@
             aria-label="Eliminar publicación" title="Eliminar publicación">${icon("trash")}</button>` : ""}
         </div>
       </header>
-      ${post.image ? `<img class="club-post-media" src="${esc(post.image)}" alt="Foto compartida por ${esc(post.authorName)}" loading="lazy" data-club-photo="${esc(post.image)}">` : ""}
+      ${post.image ? `<figure class="club-media" data-post-media="${esc(post.id)}">
+        <img class="club-post-media" src="${esc(post.image)}" alt="Foto compartida por ${esc(post.authorName)}" loading="lazy">
+        <button type="button" class="club-media-expand" data-club-photo="${esc(post.image)}" aria-label="Ampliar foto">${icon("expand")}</button>
+      </figure>` : ""}
       <div class="club-post-actions">
         <button type="button" class="club-act ${liked ? "is-liked" : ""}" data-club-like="${esc(post.id)}" aria-pressed="${liked}" aria-label="Me gusta">
           ${icon("heart")}<span>${post.likeCount || 0}</span>
@@ -366,10 +437,9 @@
 
   function sideMarkup() {
     const pinned = state.posts.filter(post => post.pinned).slice(0, 3);
-    const players = state.players.slice(0, 6);
     return `<aside class="club-side">
       <section class="club-panel">
-        <div class="club-panel-head"><h3>Fijado en el club</h3><span class="club-panel-count">${pinned.length}</span></div>
+        <div class="club-panel-head"><h3>${icon("pin")}Fijado en el club</h3><span class="club-panel-count">${pinned.length}</span></div>
         ${pinned.length ? pinned.map(post => `<button type="button" class="club-side-item" data-club-goto-post="${esc(post.id)}">
           ${avatar({ name: post.authorName, photo: post.authorPhoto }, "sm")}
           <span class="club-side-item-main">
@@ -379,16 +449,7 @@
           ${icon("arrow", "c-side-arrow")}
         </button>`).join("") : emptyState("Nada fijado", "La administración aún no fijó contenido.", "pin")}
       </section>
-      <section class="club-panel">
-        <div class="club-panel-head"><h3>Jugadores</h3>
-          <button type="button" class="c-btn is-ghost is-sm" data-club-tab="chats">Chats</button>
-        </div>
-        ${players.length ? players.map(player => `<button type="button" class="club-side-item" data-club-profile="${esc(player.id)}">
-          ${avatar({ name: player.name, photo: player.photo }, "sm")}
-          <span class="club-side-item-main"><b>${esc(player.name)}</b><small>Mensaje directo</small></span>
-          ${icon("arrow", "c-side-arrow")}
-        </button>`).join("") : emptyState("Sin jugadores", "Todavía no hay otros miembros disponibles.", "users")}
-      </section>
+      ${rankingPanel()}
     </aside>`;
   }
 
@@ -396,7 +457,6 @@
     const posts = state.posts;
     return `<div class="club-layout">
       <div class="club-main">
-        ${membersStrip()}
         ${composerMarkup()}
         ${posts.length
           ? posts.map(post => postCard(post)).join("")
@@ -481,12 +541,21 @@
         <small>${isChallenge ? chip("Desafío", "challenge", "sparkle") : "Mensaje directo"}</small>
       </div>
     </div>
-    <div class="club-thread-log" id="clubThreadLog">${messagesMarkup()}</div>
+    <div class="club-thread-log" id="clubThreadLog" aria-live="polite">${messagesMarkup()}</div>
     <form class="club-chat-composer" id="clubChatForm">
       <label class="sr-only" for="clubChatInput">Mensaje</label>
       <input id="clubChatInput" name="text" type="text" maxlength="${LIMITS.message}" autocomplete="off" placeholder="Escribe un mensaje…">
       <button type="submit" class="club-send" aria-label="Enviar mensaje">${icon("send")}</button>
     </form>`;
+  }
+
+  function dayLabel(date) {
+    const today = new Date();
+    const yesterday = new Date(today.getTime() - 86400000);
+    const sameDay = (a, b) => a.toDateString() === b.toDateString();
+    if (sameDay(date, today)) return "Hoy";
+    if (sameDay(date, yesterday)) return "Ayer";
+    return date.toLocaleDateString("es-CL", { day: "numeric", month: "long" });
   }
 
   function messagesMarkup() {
@@ -499,15 +568,30 @@
           ? "Coordinen aquí la fecha, la cancha y el marcador."
           : "Escribe el primero para romper el hielo."}</span></div>`;
     }
+    let lastDay = "";
+    let lastAuthor = "";
+    let lastTime = 0;
     return state.messages.map(message => {
       const own = state.me && message.userId === state.me.id;
-      return `<div class="club-bubble-row ${own ? "is-own" : ""}">
+      const date = new Date(message.created);
+      const validDate = Number.isFinite(date.getTime());
+      let output = "";
+      if (validDate && date.toDateString() !== lastDay) {
+        output += `<div class="club-day"><span>${esc(dayLabel(date))}</span></div>`;
+        lastDay = date.toDateString();
+        lastAuthor = "";
+      }
+      const grouped = lastAuthor === message.userId && validDate && date.getTime() - lastTime < 5 * 60000;
+      output += `<div class="club-bubble-row ${own ? "is-own" : ""} ${grouped ? "is-grouped" : ""}">
         <div class="club-bubble">
-          <strong>${esc(own ? "Tú" : message.name || "Jugador")}</strong>
+          ${grouped ? "" : `<strong>${esc(own ? "Tú" : message.name || "Jugador")}</strong>`}
           ${esc(message.text)}
           <time datetime="${esc(message.created)}">${esc(clock(message.created))}</time>
         </div>
       </div>`;
+      lastAuthor = message.userId;
+      lastTime = validDate ? date.getTime() : lastTime;
+      return output;
     }).join("");
   }
 
@@ -538,6 +622,7 @@
               <input type="file" accept="image/png,image/jpeg,image/webp" hidden id="clubPhotoFile">
               <button type="button" class="c-btn is-light is-sm" data-club-change-photo>${icon("camera")}Cambiar foto</button>
               <button type="button" class="c-btn is-ghost is-sm" data-club-tab="feed">Ir al feed</button>
+              <a class="c-btn is-ghost is-sm" href="/#ranking">Ranking general</a>
             </div>
             <p class="club-hint" style="margin-top:12px">Tu nombre, foto, estilo de tarjeta y datos deportivos se editan desde “Personalizar perfil”.</p>
           </div>
@@ -557,19 +642,20 @@
   function render() {
     const host = root();
     if (!host) return;
+    const hero = heroMarkup();
     if (state.loading) {
-      host.innerHTML = `${tabsMarkup()}<div class="club-panel club-loading"><span class="club-spinner"></span><span>Cargando el Club…</span></div>`;
+      host.innerHTML = `${hero}${tabsMarkup()}${skeletonMarkup()}`;
       return;
     }
     if (!state.me) {
-      host.innerHTML = `${tabsMarkup()}${gateMarkup()}`;
+      host.innerHTML = `${hero}${tabsMarkup()}${gateMarkup()}`;
       return;
     }
     const body = state.tab === "news" ? newsMarkup()
       : state.tab === "chats" ? chatsMarkup()
       : state.tab === "me" ? meMarkup()
       : feedMarkup();
-    host.innerHTML = `${tabsMarkup()}${body}`;
+    host.innerHTML = `${hero}${tabsMarkup()}${body}`;
     if (state.tab === "chats") {
       const log = document.getElementById("clubThreadLog");
       if (log) log.scrollTop = log.scrollHeight;
@@ -772,6 +858,8 @@
   function openNewChatModal() {
     const modal = document.getElementById("clubModal");
     if (!modal) return;
+    modal.hidden = false;
+    lockScroll(true);
     modal.innerHTML = `<div class="club-modal-box" role="dialog" aria-modal="true" aria-label="Nuevo chat">
       <button type="button" class="club-modal-close" data-club-close-modal aria-label="Cerrar">${icon("x")}</button>
       <div class="club-modal-profile">
@@ -786,7 +874,6 @@
         </div>
       </div>
     </div>`;
-    modal.hidden = false;
   }
 
   async function startChat(userId) {
@@ -800,6 +887,10 @@
     }
   }
 
+  function lockScroll(locked) {
+    document.documentElement.classList.toggle("club-modal-open", locked);
+  }
+
   function closeModals() {
     const modal = document.getElementById("clubModal");
     if (modal) {
@@ -811,26 +902,32 @@
       lightbox.hidden = true;
       lightbox.innerHTML = "";
     }
+    lockScroll(false);
   }
 
   function openLightbox(url) {
     const lightbox = document.getElementById("clubLightbox");
     if (!lightbox) return;
-    lightbox.innerHTML = `<img src="${esc(url)}" alt="Imagen ampliada">`;
+    lightbox.innerHTML = `<button type="button" class="club-lightbox-close" data-club-close-modal aria-label="Cerrar">${icon("x")}</button>
+      <img src="${esc(url)}" alt="Imagen ampliada">`;
     lightbox.hidden = false;
+    lockScroll(true);
   }
 
   function openProfile(userId) {
     const modal = document.getElementById("clubModal");
     if (!modal || !userId) return;
-    const player = playerByUserId(userId);
     const posts = state.posts.filter(post => post.authorUserId === userId);
     const photos = posts.filter(post => post.image);
     const member = state.players.find(item => item.id === userId) || (state.me?.id === userId ? state.me : null);
-    const name = player?.name || member?.name || posts[0]?.authorName || "Jugador";
+    const name = member?.name || posts[0]?.authorName || "Jugador";
+    // Ranking general por userId (y respaldo por nombre para perfiles antiguos).
+    const player = findRanked(userId, name);
     const photo = player?.photo || member?.photo || posts[0]?.authorPhoto || "";
     const isMe = state.me?.id === userId;
     const position = rankOf(player);
+    modal.hidden = false;
+    lockScroll(true);
     modal.innerHTML = `<div class="club-modal-box" role="dialog" aria-modal="true" aria-label="Perfil de ${esc(name)}">
       <div class="club-modal-profile">
         <button type="button" class="club-modal-close" data-club-close-modal aria-label="Cerrar">${icon("x")}</button>
@@ -859,7 +956,6 @@
           : emptyState("Sin fotos", "Todavía no ha compartido fotos.", "image")}
       </div>
     </div>`;
-    modal.hidden = false;
   }
 
   async function changeMyPhoto(file) {
@@ -876,7 +972,7 @@
 
   /* ---------- Eventos ---------- */
 
-  const CLICK_SELECTOR = "[data-club-tab],[data-club-like],[data-club-comments],[data-club-share],[data-club-delete],[data-club-pin],[data-club-profile],[data-club-open-chat],[data-club-back],[data-club-new-chat],[data-club-start-chat],[data-club-close-modal],[data-club-login],[data-club-edit-profile],[data-club-change-photo],[data-club-pick-image],[data-club-clear-image],[data-club-toggle-pinned],[data-club-photo],[data-club-goto-post]";
+  const CLICK_SELECTOR = "[data-club-tab],[data-club-like],[data-club-comments],[data-club-share],[data-club-delete],[data-club-pin],[data-club-profile],[data-club-open-chat],[data-club-back],[data-club-new-chat],[data-club-start-chat],[data-club-close-modal],[data-club-login],[data-club-edit-profile],[data-club-change-photo],[data-club-pick-image],[data-club-clear-image],[data-club-toggle-pinned],[data-club-photo],[data-club-goto-post],[data-club-compose]";
 
   function bind() {
     const host = root();
@@ -894,6 +990,14 @@
           stopPolling();
         }
         render();
+        return;
+      }
+      if (target.dataset.clubCompose !== undefined) {
+        state.tab = "feed";
+        render();
+        const textarea = document.getElementById("clubPostForm-text");
+        textarea?.scrollIntoView({ block: "center", behavior: "smooth" });
+        textarea?.focus({ preventScroll: true });
         return;
       }
       if (target.dataset.clubLogin !== undefined) {
@@ -1008,12 +1112,40 @@
       if (event.key === "Escape") closeModals();
     });
 
-    const modal = document.getElementById("clubModal");
-    modal?.addEventListener("click", event => {
-      if (event.target === modal) closeModals();
+    // La X y el fondo funcionan aunque el modal viva fuera de #clubApp.
+    document.addEventListener("click", event => {
+      if (event.target.closest("[data-club-close-modal]")) {
+        closeModals();
+        return;
+      }
+      const modal = document.getElementById("clubModal");
+      if (modal && !modal.hidden && event.target === modal) {
+        closeModals();
+        return;
+      }
+      const lightbox = document.getElementById("clubLightbox");
+      if (lightbox && !lightbox.hidden && event.target === lightbox) {
+        closeModals();
+      }
     });
-    const lightbox = document.getElementById("clubLightbox");
-    lightbox?.addEventListener("click", () => closeModals());
+
+    // Doble toque en la foto = me gusta, con corazón animado.
+    host.addEventListener("dblclick", event => {
+      const image = event.target.closest(".club-post-media");
+      if (!image) return;
+      const postId = image.closest("[data-post]")?.dataset.post;
+      if (!postId) return;
+      const figure = image.closest(".club-media");
+      if (figure && !figure.querySelector(".club-heart-burst")) {
+        const burst = document.createElement("span");
+        burst.className = "club-heart-burst";
+        burst.innerHTML = icon("heart");
+        figure.appendChild(burst);
+        setTimeout(() => burst.remove(), 800);
+      }
+      const post = state.posts.find(item => item.id === postId);
+      if (post && !post.likedByMe) toggleLike(postId);
+    });
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState !== "visible") return;
