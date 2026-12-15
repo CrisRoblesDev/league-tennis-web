@@ -89,5 +89,20 @@
     "likes": [],
     "comments": [],
     "created": "2026-12-15T19:31:50.897Z"
+  },
+  {
+    "id": "post-788632ec-4c97-4b1f-9492-e017969af8b3",
+    "kind": "news",
+    "authorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "authorName": "Administración",
+    "authorPhoto": "/api/uploads/1794481660716-profile-user-7cfcae98-6a75-48d8-ae41-7846da06ca38.jpg",
+    "text": "Felipe takes the victory this time against Diogo. Congratulations to both!",
+    "image": "/api/uploads/1797363248421-club-06ca38-bbb6658c.jpg",
+    "linkUrl": null,
+    "linkLabel": "",
+    "pinned": true,
+    "likes": [],
+    "comments": [],
+    "created": "2026-12-15T19:35:15.567Z"
   }
 ]
