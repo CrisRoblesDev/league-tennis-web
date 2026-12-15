@@ -74,5 +74,20 @@
     "likes": [],
     "comments": [],
     "created": "2026-12-07T14:55:00.000Z"
+  },
+  {
+    "id": "post-dab6a7fe-ef61-4478-b448-70c5dea6c233",
+    "kind": "news",
+    "authorUserId": "user-7cfcae98-6a75-48d8-ae41-7846da06ca38",
+    "authorName": "Administración",
+    "authorPhoto": "/api/uploads/1794481660716-profile-user-7cfcae98-6a75-48d8-ae41-7846da06ca38.jpg",
+    "text": "Julieta def Daya 6-1 6-4 in an excellent match",
+    "image": "/api/uploads/1797363038064-club-06ca38-f3a7784c.jpg",
+    "linkUrl": null,
+    "linkLabel": "",
+    "pinned": true,
+    "likes": [],
+    "comments": [],
+    "created": "2026-12-15T19:31:50.897Z"
   }
 ]
